@@ -1,0 +1,93 @@
+% Reusable vector figures for the Robot Arm/VLA report.
+\tikzset{
+    reportBlock/.style={draw=ReportBlue,rounded corners=2pt,minimum height=9mm,minimum width=30mm,align=center,thick,font=\small},
+    reportInput/.style={reportBlock,fill=red!10,draw=red!60!black},
+    reportAI/.style={reportBlock,fill=violet!12,draw=violet!65!black},
+    reportPerception/.style={reportBlock,fill=cyan!12,draw=cyan!55!black},
+    reportPlanning/.style={reportBlock,fill=yellow!22,draw=orange!75!black},
+    reportSafety/.style={reportBlock,fill=green!12,draw=green!55!black},
+    reportRobot/.style={reportBlock,fill=orange!15,draw=orange!80!black},
+    reportFeedback/.style={reportBlock,fill=gray!12,draw=gray!70!black},
+    reportArrow/.style={-{Latex[length=2.5mm,width=2mm]},thick,draw=gray!75!black},
+    reportDecision/.style={diamond,draw=green!55!black,fill=green!12,thick,align=center,aspect=2,font=\small}
+}
+
+\newcommand{\SystemArchitectureFigure}{%
+\begin{tikzpicture}[node distance=8mm and 10mm]
+\node[reportInput] (language) {Natural-language\\command};
+\node[reportInput,below=of language] (camera) {RGB / RGB-D\\camera};
+\node[reportAI,right=of language] (vla) {VLA / VLM\\reasoning};
+\node[reportPerception,right=of camera] (perception) {Object\\perception};
+\node[reportAI,right=of vla] (schema) {Structured\\action schema};
+\node[reportPlanning,right=of schema] (ik) {Inverse\\kinematics};
+\node[reportPlanning,right=of ik] (motion) {Motion\\planning};
+\node[reportSafety,right=of motion] (safety) {Safety\\verifier};
+\node[reportRobot,right=of safety,yshift=7mm] (arm) {6-DoF\\robot arm};
+\node[reportRobot,right=of safety,yshift=-7mm] (hand) {Robotic hand\\/ gripper};
+\node[reportFeedback,right=of arm,xshift=8mm] (feedback) {Execution feedback\\and monitoring};
+\draw[reportArrow] (language)--(vla); \draw[reportArrow] (camera)--(perception);
+\draw[reportArrow] (vla)--(schema); \draw[reportArrow] (perception)--(schema);
+\draw[reportArrow] (schema)--(ik); \draw[reportArrow] (ik)--(motion); \draw[reportArrow] (motion)--(safety);
+\draw[reportArrow] (safety)--(arm); \draw[reportArrow] (safety)--(hand);
+\draw[reportArrow] (arm)--(feedback); \draw[reportArrow] (hand)-|(feedback);
+\draw[reportArrow] (feedback.north)|-(vla.north);
+\end{tikzpicture}%
+}
+
+\newcommand{\VLAPipelineFigure}{%
+\begin{tikzpicture}[node distance=7mm]
+\node[reportInput] (language) {Language\\instruction};
+\node[reportInput,right=12mm of language] (image) {Camera image\\sequence};
+\node[reportInput,right=12mm of image] (state) {Robot state};
+\node[reportPerception,below=of language] (langEnc) {Language\\encoder};
+\node[reportPerception,below=of image] (visionEnc) {Vision\\encoder};
+\node[reportPerception,below=of state] (stateEnc) {State\\encoder};
+\node[reportAI,below=12mm of visionEnc] (fusion) {Multimodal\\fusion};
+\node[reportAI,below=of fusion] (backbone) {Transformer policy\\backbone};
+\node[reportRobot,below=of backbone] (expert) {Action\\expert};
+\node[reportRobot,below=of expert] (chunk) {Action chunk};
+\node[reportSafety,below=of chunk] (safety) {Validity and\\safety check};
+\node[reportFeedback,below=of safety] (execute) {Execute safe\\action};
+\node[reportFeedback,below=of execute] (observe) {Observe next\\state};
+\draw[reportArrow] (language)--(langEnc); \draw[reportArrow] (image)--(visionEnc); \draw[reportArrow] (state)--(stateEnc);
+\draw[reportArrow] (langEnc)|-(fusion); \draw[reportArrow] (visionEnc)--(fusion); \draw[reportArrow] (stateEnc)|-(fusion);
+\draw[reportArrow] (fusion)--(backbone); \draw[reportArrow] (backbone)--(expert); \draw[reportArrow] (expert)--(chunk);
+\draw[reportArrow] (chunk)--(safety); \draw[reportArrow] (safety)--(execute); \draw[reportArrow] (execute)--(observe);
+\draw[reportArrow] (observe.east)-|++(18mm,0)|-(backbone.east);
+\end{tikzpicture}%
+}
+
+\newcommand{\SafetyRecoveryFigure}{%
+\begin{tikzpicture}[node distance=8mm and 9mm]
+\node[reportInput] (goal) {Task goal}; \node[reportAI,right=of goal] (planner) {Task\\planner};
+\node[reportAI,right=of planner] (skill) {Skill\\policy}; \node[reportPlanning,right=of skill] (motion) {IK and motion\\planning};
+\node[reportDecision,right=of motion] (check) {Safe and\\reachable?};
+\node[reportRobot,right=of check,yshift=8mm] (control) {Arm and hand\\controller};
+\node[reportPlanning,right=of check,yshift=-8mm] (reject) {Reject or revise\\command};
+\node[reportRobot,right=of control] (robot) {Robot\\execution}; \node[reportFeedback,right=of robot] (feedback) {Visual and state\\feedback};
+\node[reportDecision,right=of feedback] (success) {Task\\successful?};
+\node[reportSafety,right=of success,yshift=8mm] (complete) {Complete}; \node[reportFeedback,right=of success,yshift=-8mm] (recover) {Recovery\\policy};
+\draw[reportArrow] (goal)--(planner); \draw[reportArrow] (planner)--(skill); \draw[reportArrow] (skill)--(motion); \draw[reportArrow] (motion)--(check);
+\draw[reportArrow,draw=green!70!black] (check)--node[above,font=\scriptsize]{Yes}(control);
+\draw[reportArrow,draw=red!70!black] (check)--node[below,font=\scriptsize]{No}(reject);
+\draw[reportArrow] (control)--(robot); \draw[reportArrow] (robot)--(feedback); \draw[reportArrow] (feedback)--(success);
+\draw[reportArrow,draw=green!70!black] (success)--node[above,font=\scriptsize]{Yes}(complete);
+\draw[reportArrow,draw=red!70!black] (success)--node[below,font=\scriptsize]{No}(recover);
+\draw[reportArrow] (recover.south)|- ++(0,-8mm)-|(planner.south);
+\end{tikzpicture}%
+}
+
+\newcommand{\ControlPipelineFigure}{%
+\begin{tikzpicture}[node distance=8mm]
+\node[reportInput] (command) {Natural-language command};
+\node[reportAI,below=of command] (model) {VLA / VLM or command parser};
+\node[reportAI,below=of model] (schema) {Structured action schema};
+\node[reportPerception,below=of schema] (perception) {Object perception and localization};
+\node[reportPlanning,below=of perception] (planning) {Inverse kinematics and motion planning};
+\node[reportSafety,below=of planning] (safety) {Safety verifier};
+\node[reportRobot,below=of safety] (controller) {Arm and hand controllers};
+\node[reportFeedback,below=of controller] (execution) {Robot execution and camera feedback};
+\foreach \source/\target in {command/model,model/schema,schema/perception,perception/planning,planning/safety,safety/controller,controller/execution}
+\draw[reportArrow](\source)--(\target);
+\end{tikzpicture}%
+}

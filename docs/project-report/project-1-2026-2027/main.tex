@@ -1,0 +1,380 @@
+\documentclass[a4paper,12pt]{article}
+
+\usepackage{iftex}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{vietnam}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb}
+\usepackage{geometry}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\usepackage{caption}
+\usepackage{float}
+\usepackage{siunitx}
+\usepackage{fancyhdr}
+\usepackage{lastpage}
+\usepackage{titlesec}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric,fit,calc,backgrounds,matrix,decorations.pathreplacing}
+\usepackage[backend=bibtex,style=numeric,sorting=nyt,maxbibnames=99]{biblatex}
+
+\geometry{top=25mm,bottom=23mm,left=25mm,right=20mm,headheight=28pt}
+\addbibresource{references.bib}
+\definecolor{ReportBlue}{HTML}{0B3B8F}
+\definecolor{SoftBlue}{HTML}{EAF2FB}
+\definecolor{SoftGray}{HTML}{F3F5F7}
+\hypersetup{colorlinks=true,linkcolor=ReportBlue,citecolor=ReportBlue,urlcolor=ReportBlue,pdftitle={Đề cương Đồ án 1 - Robot Arm VLA},pdfauthor={[Họ và tên]}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.45em}
+\renewcommand{\arraystretch}{1.12}
+\newcommand{\code}[1]{\texttt{#1}}
+\captionsetup{font=small,labelfont={bf,color=ReportBlue},justification=centering}
+\titleformat{\section}{\Large\bfseries\color{ReportBlue}}{\thesection}{.6em}{}
+\titleformat{\subsection}{\large\bfseries\color{ReportBlue}}{\thesubsection}{.5em}{}
+\titleformat{\subsubsection}{\normalsize\bfseries\color{ReportBlue}}{\thesubsubsection}{.45em}{}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[C]{\small\bfseries\color{ReportBlue}Đề cương Đồ án 1 -- Robot Arm VLA}
+\fancyfoot[R]{\footnotesize Trang \thepage\ / \pageref*{LastPage}}
+\renewcommand{\headrulewidth}{.4pt}
+\input{tikz-figures.tex}
+
+\title{\textbf{BÁO CÁO KỸ THUẬT ĐỒ ÁN 1}} 
+\author{Sinh viên: [Họ và tên] \\ MSSV: [MSSV] \\ Giảng viên hướng dẫn: ThS. Nguyễn Duy Xuân Bách}
+\date{Học kỳ 1, năm học 2026--2027}
+
+\begin{document}
+
+\hypersetup{pageanchor=false}
+\begin{titlepage}
+\centering
+\vspace*{10mm}
+{\large ĐẠI HỌC QUỐC GIA THÀNH PHỐ HỒ CHÍ MINH\\}
+{\large TRƯỜNG ĐẠI HỌC CÔNG NGHỆ THÔNG TIN\\}
+\vspace{25mm}
+{\Large \textbf{BÁO CÁO KỸ THUẬT ĐỒ ÁN 1}\\}
+\vspace{15mm}
+{\LARGE \textbf{THIẾT KẾ HỆ THỐNG ĐIỀU KHIỂN PHÂN TẦNG CÁNH TAY ROBOT 6 BẬC TỰ DO VÀ BÀN TAY ROBOT BẰNG LỆNH NGÔN NGỮ TỰ NHIÊN KẾT HỢP THÔNG TIN HÌNH ẢNH}\\}
+\vfill
+\begin{flushleft}
+\textbf{Sinh viên:} [Họ và tên]\\
+\textbf{MSSV:} [MSSV]\\
+\textbf{Lớp:} [Lớp]\\
+\textbf{Giảng viên hướng dẫn:} ThS. Nguyễn Duy Xuân Bách
+\end{flushleft}
+\vfill
+{\large Thành phố Hồ Chí Minh, 2026}
+\end{titlepage}
+
+\hypersetup{pageanchor=true}
+\pagenumbering{roman}
+\tableofcontents
+\clearpage
+\listoftables
+\clearpage
+\pagenumbering{arabic}
+
+\section{Thông tin tài liệu và định nghĩa hệ thống}
+
+\begin{longtable}{p{0.28\textwidth}p{0.64\textwidth}}
+\toprule
+\textbf{Nội dung} & \textbf{Thông tin} \\
+\midrule
+Tên đề tài tiếng Việt & Thiết kế hệ thống điều khiển phân tầng cánh tay robot 6 bậc tự do và bàn tay robot bằng lệnh ngôn ngữ tự nhiên kết hợp thông tin hình ảnh \\
+Tên đề tài tiếng Anh & Design of a Hierarchical Control System for a 6-DoF Robotic Arm and Robotic Hand Using Natural-Language Commands and Visual Information \\
+Học phần & Đồ án 1 -- CE201/CE206 \\
+Thời gian thực hiện & Học kỳ 1, năm học 2026--2027 \\
+Giảng viên hướng dẫn & ThS. Nguyễn Duy Xuân Bách \\
+Sinh viên thực hiện & [Họ và tên, MSSV] \\
+\bottomrule
+\end{longtable}
+
+\section{Giới thiệu và bài toán kỹ thuật}
+
+Robot hiện đại cần có khả năng tiếp nhận yêu cầu của con người, quan sát môi trường và thực hiện thao tác trong thế giới thực. Các mô hình Vision-Language-Action (VLA) mở ra hướng tiếp cận trong đó robot có thể kết hợp thông tin ngôn ngữ, hình ảnh và trạng thái vận động để thực hiện tác vụ thao tác. Những nghiên cứu gần đây như OpenVLA và $\pi_0$ cho thấy tiềm năng của việc dùng mô hình pretrained và dữ liệu demonstration để xây dựng chính sách điều khiển tổng quát \cite{kim2024openvla,black2024pi0}.
+
+Tuy nhiên, một hệ thống robot thực tế không thể chỉ dựa vào mô hình VLA. Lệnh do mô hình sinh ra cần được chuyển thành hành động có cấu trúc, kiểm tra khả năng thực hiện, lập kế hoạch chuyển động và giám sát an toàn. Vì vậy, Đồ án 1 tập trung xây dựng nền tảng điều khiển phân tầng cho cánh tay robot 6 bậc tự do và bàn tay robot ở mức abstraction đơn giản.
+
+Đồ án ưu tiên môi trường mô phỏng và tác vụ pick-and-place. Kết quả của đồ án sẽ là nền tảng cho việc thu thập dữ liệu, imitation learning và fine-tuning VLA trong Đồ án 2, đồng thời có thể mở rộng thành nghiên cứu Safe Hierarchical VLA trong khóa luận tốt nghiệp.
+
+\section{Mục tiêu kỹ thuật}
+
+\subsection{Mục tiêu tổng quát}
+
+Thiết kế và hiện thực một hệ thống điều khiển phân tầng có khả năng nhận lệnh ngôn ngữ tự nhiên kết hợp thông tin hình ảnh, nhận diện vật thể, lập kế hoạch chuyển động và điều khiển cánh tay robot 6 bậc tự do thực hiện tác vụ gắp--đặt an toàn trong môi trường mô phỏng.
+
+\subsection{Mục tiêu cụ thể}
+
+\begin{enumerate}[label=\arabic*.]
+    \item Dựng mô hình cánh tay robot 6 bậc tự do và bàn tay/gripper trong simulator.
+    \item Tích hợp động học thuận, động học ngược và lập kế hoạch chuyển động.
+    \item Nhận diện và định vị một số vật thể bằng camera cố định, màu sắc, hình dạng hoặc ArUco marker.
+    \item Chuyển một tập lệnh ngôn ngữ tự nhiên giới hạn thành action schema có cấu trúc.
+    \item Tích hợp thao tác mở, đóng, gắp, thả và di chuyển vật thể.
+    \item Bổ sung giới hạn khớp, giới hạn workspace, kiểm tra va chạm, timeout và dừng khẩn cấp.
+    \item Đánh giá hệ thống bằng các chỉ số định lượng và ghi nhận các trường hợp lỗi.
+\end{enumerate}
+
+\section{Phạm vi khảo sát và giới hạn}
+
+\subsection{Phạm vi thực hiện}
+
+\begin{itemize}
+    \item Một cánh tay robot 6 bậc tự do trong môi trường mô phỏng.
+    \item Một gripper hoặc abstraction đơn giản của bàn tay robot với các lệnh \texttt{open}, \texttt{close}, \texttt{grasp}, \texttt{release}.
+    \item Một camera RGB hoặc RGB-D cố định.
+    \item Ba đến năm loại vật thể và một số vị trí đích được xác định trước.
+    \item Các tác vụ cơ bản: \textit{pick}, \textit{place}, \textit{move\_to}, \textit{open\_hand}, \textit{close\_hand} và \textit{stop}.
+\end{itemize}
+
+\subsection{Giới hạn}
+
+Đồ án 1 không tập trung vào việc huấn luyện VLA từ đầu, điều khiển phức tạp từng ngón tay, điều khiển nhiều robot, fine-tune mô hình rất lớn hoặc hoàn thiện toàn bộ quy trình sim-to-real. Các nội dung này được để dành cho Đồ án 2 và khóa luận.
+
+\section{Kiến trúc điều khiển phân tầng}
+
+Hình~\ref{fig:system-architecture} trình bày kiến trúc tổng thể của hệ thống. Hình~\ref{fig:vla-pipeline} mô tả riêng pipeline VLA từ dữ liệu đa phương thức đến action chunk, trong khi Hình~\ref{fig:safety-loop} thể hiện vòng lặp kiểm tra an toàn, thực thi và phục hồi. Ba hình được tách theo từng câu hỏi kỹ thuật để tránh làm một sơ đồ duy nhất quá tải thông tin.
+
+\begin{figure}[H]
+    \centering
+    \resizebox{\textwidth}{!}{\SystemArchitectureFigure}
+    \caption{Kiến trúc tổng thể của hệ thống điều khiển cánh tay robot 6 bậc tự do và bàn tay robot.}
+    \label{fig:system-architecture}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \resizebox{0.72\textwidth}{!}{\VLAPipelineFigure}
+    \caption{Pipeline VLA: mã hóa ngôn ngữ, hình ảnh và trạng thái robot để sinh chuỗi hành động.}
+    \label{fig:vla-pipeline}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \resizebox{\textwidth}{!}{\SafetyRecoveryFigure}
+    \caption{Vòng lặp điều khiển phân tầng, kiểm tra an toàn và phục hồi sau lỗi.}
+    \label{fig:safety-loop}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \ControlPipelineFigure
+    \caption{Luồng xử lý chính của Đồ án 1 từ lệnh ngôn ngữ tự nhiên đến phản hồi thực thi robot.}
+    \label{fig:project-1-control-pipeline}
+\end{figure}
+
+\begin{longtable}{p{0.18\textwidth}p{0.32\textwidth}p{0.38\textwidth}}
+\toprule
+\textbf{Tầng} & \textbf{Chức năng} & \textbf{Đầu ra} \\
+\midrule
+Hiểu lệnh & Phân tích ngôn ngữ tự nhiên và hình ảnh & Ý định và vật thể cần thao tác \\
+Lập kế hoạch tác vụ & Chuyển ý định thành chuỗi hành động & \texttt{pick}, \texttt{place}, \texttt{move\_to} \\
+Nhận thức & Phát hiện và định vị vật thể & Tọa độ/pose trong hệ tọa độ robot \\
+Lập kế hoạch chuyển động & Tính IK và quỹ đạo không va chạm & Joint trajectory \\
+Kiểm tra an toàn & Kiểm tra giới hạn và khả năng thực hiện & Cho phép, từ chối hoặc dừng \\
+Điều khiển & Gửi lệnh đến cánh tay và bàn tay & Chuyển động robot \\
+Phản hồi & Xác nhận kết quả và phục hồi lỗi & Thành công, retry hoặc stop \\
+\bottomrule
+\end{longtable}
+
+\section{Các phương pháp và module hệ thống}
+
+Phần phương pháp được tổ chức theo câu hỏi kỹ thuật cần trả lời, thay vì theo thứ tự phát triển phần mềm. Mỗi hạng mục được mô tả bằng mục tiêu, điều kiện thực hiện, bằng chứng cần thu thập, cách diễn giải và quyết định kỹ thuật tương ứng. Do Đồ án 1 đang ở giai đoạn đề xuất, các mục ``kết quả'' trong tài liệu này là tiêu chí xác nhận dự kiến; chúng sẽ được thay bằng số liệu thực nghiệm sau khi hệ thống được triển khai.
+
+\subsection{Mô phỏng robot}
+
+Robot và môi trường thao tác sẽ được dựng trong một simulator phù hợp như Gazebo, Isaac Sim hoặc PyBullet. Mô hình cần mô tả khớp, giới hạn chuyển động, end-effector, bàn tay/gripper, vật thể và camera.
+
+\subsection{Động học và lập kế hoạch}
+
+Với pose mục tiêu của end-effector, hệ thống sử dụng inverse kinematics để tính cấu hình joint phù hợp. Motion planner sau đó tạo quỹ đạo, kiểm tra giới hạn và tránh va chạm trước khi gửi đến controller.
+
+\subsection{Nhận diện vật thể}
+
+Giai đoạn đầu sử dụng ArUco marker hoặc nhận diện dựa trên màu sắc/hình dạng để giảm độ phức tạp. Tọa độ vật thể được chuyển qua chuỗi hệ tọa độ:
+
+\begin{verbatim}
+world -> camera -> robot_base -> end_effector -> object
+\end{verbatim}
+
+\subsection{Xử lý ngôn ngữ}
+
+Hệ thống hỗ trợ tập lệnh giới hạn, ví dụ “Gắp khối màu đỏ” hoặc “Đặt khối đỏ vào hộp xanh”. Lệnh được chuyển thành dạng:
+
+\begin{verbatim}
+{
+  "action": "pick",
+  "object": "red_cube"
+}
+\end{verbatim}
+
+Đồ án có thể sử dụng parser luật hoặc VLM có sẵn. VLA được xem là module thử nghiệm ở mức hiểu lệnh, không được phép bỏ qua lớp kiểm tra an toàn.
+
+\subsection{Tác vụ pick-and-place}
+
+Flow chính của hệ thống là:
+
+\begin{enumerate}
+    \item Nhận lệnh người dùng.
+    \item Tìm vật thể và vị trí đích.
+    \item Tính pose gắp.
+    \item Lập quỹ đạo không va chạm.
+    \item Di chuyển đến vật thể và đóng gripper/bàn tay.
+    \item Di chuyển đến vị trí đích.
+    \item Mở gripper/bàn tay và xác nhận kết quả.
+\end{enumerate}
+
+\section{Phương pháp validation và thiết kế thí nghiệm}
+
+Mục tiêu của validation không chỉ là chứng minh robot có thể di chuyển, mà là xác định pipeline có chuyển lệnh ngôn ngữ thành thao tác an toàn và có thể lặp lại hay không.
+
+\begin{longtable}{p{0.25\textwidth}p{0.30\textwidth}p{0.32\textwidth}}
+\toprule
+\textbf{Câu hỏi kỹ thuật} & \textbf{Bằng chứng cần thu thập} & \textbf{Tiêu chí/ý nghĩa kỹ thuật} \\
+\midrule
+Lệnh có được chuyển đúng thành action không? & Nhãn lệnh, action dự đoán, độ chính xác và lỗi parse & Xác định độ tin cậy của tầng hiểu lệnh \\
+Vật thể có được định vị đủ chính xác không? & Pose dự đoán, pose tham chiếu, sai số vị trí/hướng & Xác định độ phù hợp cho thao tác gắp \\
+Robot có đạt được pose mục tiêu không? & Trạng thái joint, pose cuối, planning status & Đánh giá khả năng thực hiện và workspace \\
+Quỹ đạo có an toàn không? & Collision check, giới hạn joint, vận tốc và trạng thái stop & Loại bỏ hành động không hợp lệ trước khi chạy \\
+Tác vụ có lặp lại được không? & Success rate trên nhiều episode và failure cases & Đánh giá độ ổn định trong điều kiện khảo sát \\
+Tầng nào là nguyên nhân lỗi? & Log theo từng module và trạng thái cuối & Hỗ trợ quyết định cải tiến ở Đồ án 2 \\
+\bottomrule
+\end{longtable}
+
+\subsection{Nguyên tắc thiết kế thí nghiệm}
+
+Mỗi thí nghiệm phải ghi rõ robot model, scene, camera, vật thể, vị trí ban đầu, simulator, timestep, controller, seed nếu có, số episode, thời gian đánh giá và phiên bản mã nguồn. So sánh giữa hai cấu hình chỉ được xem là so sánh trực tiếp khi các điều kiện độc lập với controller được giữ nguyên, bao gồm scene, route, vật thể, initial state, timestep và evaluator.
+
+Nếu các điều kiện không được ghép cặp, kết quả chỉ được trình bày như bằng chứng độ nhạy hoặc quan sát độc lập, không dùng để kết luận mô hình này tốt hơn mô hình kia.
+
+\subsection{Phân biệt quan sát và diễn giải}
+
+Báo cáo cần tách rõ ba cấp độ:
+
+\begin{enumerate}
+    \item \textbf{Quan sát:} chỉ ghi những gì đo được, chẳng hạn tỷ lệ tác vụ thành công, sai số pose hoặc số lần collision.
+    \item \textbf{Diễn giải:} giải thích thận trọng điều quan sát gợi ý, dùng các cụm như ``cho thấy'', ``phù hợp với'' hoặc ``có thể liên quan đến''.
+    \item \textbf{Hệ quả kỹ thuật:} nêu quyết định thiết kế, ví dụ cần thêm confidence threshold, calibration hoặc recovery policy.
+\end{enumerate}
+
+Không được trình bày nguyên nhân giả định như một nguyên nhân đã được chứng minh. Nếu dữ liệu chưa đủ để xếp hạng hai cấu hình, báo cáo phải ghi rõ rằng chưa có cơ sở định lượng cho kết luận đó.
+
+\subsection{Các chỉ số báo cáo}
+
+Chỉ số chính gồm task success rate, grasp success rate, position/orientation error, task completion time, command interpretation accuracy, perception/planning latency, collision count và recovery success rate. Phần thảo luận chỉ nên nhấn mạnh các chỉ số trả lời trực tiếp câu hỏi kỹ thuật; không liệt kê mọi mẫu dữ liệu đã thu thập.
+
+\subsection{Quyết định lựa chọn cấu hình}
+
+Việc lựa chọn parser, VLM/VLA, motion planner hoặc hand interface không dựa trên một chỉ số duy nhất. Quyết định cuối cùng cần cân bằng độ chính xác, độ trễ, khả năng tái lập, độ phức tạp tích hợp, mức độ an toàn và phạm vi validation. Nếu một cấu hình có tracking tốt hơn nhưng chi phí tính toán cao hơn, báo cáo phải nêu rõ trade-off thay vì tuyên bố cấu hình đó tốt nhất trong mọi tiêu chí.
+
+\section{Kế hoạch triển khai và mốc bàn giao}
+
+\begin{longtable}{p{0.12\textwidth}p{0.48\textwidth}p{0.30\textwidth}}
+\toprule
+\textbf{Thời gian} & \textbf{Công việc} & \textbf{Kết quả} \\
+\midrule
+Tuần 1--2 & Chốt robot, bàn tay, camera, simulator, GPU và yêu cầu & Đặc tả hệ thống \\
+Tuần 3--4 & Dựng robot và môi trường mô phỏng & Robot chạy trong simulator \\
+Tuần 5--6 & Tích hợp FK/IK và điều khiển pose & Điều khiển end-effector \\
+Tuần 7 & Motion planning, giới hạn joint, collision checking & Quỹ đạo an toàn \\
+Tuần 8 & Gripper/bàn tay abstraction & Open, close, grasp, release \\
+Tuần 9 & Nhận diện và định vị vật thể & Pose vật thể \\
+Tuần 10 & Action schema và command parser & Lệnh thành action \\
+Tuần 11--12 & Tích hợp toàn bộ pipeline & Prototype end-to-end \\
+Tuần 13 & Kiểm thử pick-and-place & Demo chính \\
+Tuần 14 & Safety, xử lý lỗi và recovery & Kết quả robustness \\
+Tuần 15 & Đánh giá, báo cáo và video & Sản phẩm bàn giao \\
+\bottomrule
+\end{longtable}
+
+\section{Chỉ số đánh giá và tiêu chí nghiệm thu}
+
+\begin{itemize}
+    \item Tỷ lệ hoàn thành tác vụ.
+    \item Tỷ lệ gắp thành công.
+    \item Sai số vị trí và hướng của end-effector.
+    \item Thời gian hoàn thành tác vụ.
+    \item Độ chính xác chuyển lệnh thành action.
+    \item Độ trễ nhận thức, lập kế hoạch và điều khiển.
+    \item Số lần va chạm và vi phạm giới hạn.
+    \item Tỷ lệ phục hồi sau lỗi perception, planning hoặc grasp.
+\end{itemize}
+
+Nên so sánh ba cấu hình: (1) script cố định, (2) parser ngôn ngữ kết hợp motion planning và (3) VLM/VLA kết hợp motion planning.
+
+\section{Kết quả dự kiến và bằng chứng cần đạt}
+
+Ở thời điểm lập đề cương, chưa có số liệu thực nghiệm để kết luận hiệu năng. Các kết quả dưới đây là đầu ra cần được xác nhận sau khi triển khai:
+
+\begin{enumerate}
+    \item Một môi trường mô phỏng robot arm 6 bậc tự do.
+    \item Một pipeline từ lệnh ngôn ngữ đến robot thực thi.
+    \item Module perception, IK, motion planning, hand control và safety.
+    \item Tác vụ pick-and-place hoạt động trên nhiều vị trí/vật thể.
+    \item Bộ test, bảng số liệu và phân tích failure cases theo từng module.
+    \item Mã nguồn, báo cáo kỹ thuật và video demo.
+\end{enumerate}
+
+\section{Phân tích trade-off và rủi ro kỹ thuật}
+
+\begin{longtable}{p{0.27\textwidth}p{0.60\textwidth}}
+\toprule
+\textbf{Rủi ro} & \textbf{Phương án giảm thiểu} \\
+\midrule
+Phạm vi quá rộng & Chỉ dùng một robot, một camera, ít vật thể và gripper đơn giản \\
+Sai hệ tọa độ & Viết test riêng cho từng phép biến đổi và thống nhất đơn vị \\
+Không lập được quỹ đạo & Kiểm tra workspace, pose hợp lệ và có trạng thái lỗi rõ ràng \\
+VLA hiểu sai lệnh & Dùng action schema, confidence threshold và xác nhận trước khi chạy \\
+Va chạm robot & Collision checking, workspace limit và emergency stop \\
+Thiếu dữ liệu & Đồ án 1 dùng parser/perception đơn giản; thu thập dataset ở Đồ án 2 \\
+\bottomrule
+\end{longtable}
+
+\section{Hướng phát triển sau Đồ án 1}
+
+Ở Đồ án 2, hệ thống sẽ được mở rộng bằng cách thu thập demonstration, chuẩn hóa dữ liệu camera--joint--action, huấn luyện imitation learning và fine-tune một VLA nhỏ như SmolVLA. Các kết quả sẽ được so sánh với baseline motion planning của Đồ án 1.
+
+Ở khóa luận tốt nghiệp, hướng nghiên cứu đề xuất là Safe Hierarchical VLA: VLA tạo kế hoạch cấp cao, verifier kiểm tra ngữ nghĩa và hình học, motion planner kiểm tra khả năng thực hiện, safety layer kiểm soát rủi ro và feedback loop xử lý lỗi.
+
+\section{Tổng hợp quyết định kỹ thuật}
+
+Các quyết định dưới đây xác định baseline được đánh giá trong Đồ án 1. Đây là quyết định về kiến trúc và khả năng validation, không phải tuyên bố rằng một công nghệ luôn tốt hơn các công nghệ khác.
+
+\begin{table}[H]
+\centering
+\caption{Baseline kỹ thuật được đề xuất cho Đồ án 1.}
+\label{tab:architecture_decision}
+\small
+\begin{tabularx}{\textwidth}{@{}p{0.23\textwidth}XX@{}}
+\toprule
+\textbf{Hạng mục} & \textbf{Baseline} & \textbf{Lý do kỹ thuật} \\
+\midrule
+Môi trường & Simulation-first & Giảm rủi ro phần cứng và cho phép lặp lại thí nghiệm \\
+Hiểu lệnh & Parser có cấu trúc, mở rộng bằng VLM/VLA & Dễ kiểm thử action schema và cô lập lỗi ngôn ngữ \\
+Nhận thức & Camera cố định, marker/màu sắc trước & Giảm độ phức tạp calibration và định vị ban đầu \\
+Điều khiển chuyển động & IK kết hợp motion planning & Tách quyết định tác vụ khỏi giới hạn vật lý của robot \\
+Bàn tay & Gripper hoặc hand abstraction & Giữ phạm vi phù hợp trước khi điều khiển từng ngón tay \\
+An toàn & Safety verifier độc lập với VLA & Ngăn hành động không hợp lệ đi thẳng xuống controller \\
+Đánh giá & Pick-and-place nhiều episode & Đo được success rate, latency, pose error và failure cases \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Trong phạm vi khảo sát của Đồ án 1, baseline này được ưu tiên vì có thể tái lập và phân tích theo từng module. Việc thay parser bằng VLA, thay perception đơn giản bằng detector học sâu hoặc thay gripper bằng bàn tay nhiều ngón chỉ nên được đánh giá sau khi baseline đạt tiêu chí nghiệm thu.
+
+\section{Kết luận và phạm vi kết luận}
+
+Đồ án 1 được định nghĩa là một baseline kỹ thuật cho hệ thống robot có khả năng nhận lệnh bằng ngôn ngữ tự nhiên, quan sát vật thể và thực hiện tác vụ gắp--đặt an toàn trong môi trường mô phỏng. Việc ưu tiên simulation, motion planning, perception đơn giản và safety giúp phạm vi có thể kiểm chứng.
+
+Kết luận về controller, VLA hoặc khả năng tổng quát hóa chỉ được đưa ra sau khi hoàn thành các thí nghiệm có điều kiện phù hợp và công bố đầy đủ metric, cấu hình, số episode và failure cases. Nếu dữ liệu không đủ để so sánh hoặc đánh giá một điều kiện, báo cáo sẽ ghi nhận đây là giới hạn của nghiên cứu và chuyển thành hạng mục tiếp theo cho Đồ án 2.
+
+\printbibliography[heading=bibintoc,title={Tài liệu tham khảo}]
+
+\end{document}

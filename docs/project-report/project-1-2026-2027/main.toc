@@ -1,0 +1,28 @@
+\contentsline {section}{\numberline {1}Thông tin tài liệu và định nghĩa hệ thống}{1}{section.1}%
+\contentsline {section}{\numberline {2}Giới thiệu và bài toán kỹ thuật}{1}{section.2}%
+\contentsline {section}{\numberline {3}Mục tiêu kỹ thuật}{1}{section.3}%
+\contentsline {subsection}{\numberline {3.1}Mục tiêu tổng quát}{1}{subsection.3.1}%
+\contentsline {subsection}{\numberline {3.2}Mục tiêu cụ thể}{2}{subsection.3.2}%
+\contentsline {section}{\numberline {4}Phạm vi khảo sát và giới hạn}{2}{section.4}%
+\contentsline {subsection}{\numberline {4.1}Phạm vi thực hiện}{2}{subsection.4.1}%
+\contentsline {subsection}{\numberline {4.2}Giới hạn}{2}{subsection.4.2}%
+\contentsline {section}{\numberline {5}Kiến trúc điều khiển phân tầng}{2}{section.5}%
+\contentsline {section}{\numberline {6}Các phương pháp và module hệ thống}{5}{section.6}%
+\contentsline {subsection}{\numberline {6.1}Mô phỏng robot}{5}{subsection.6.1}%
+\contentsline {subsection}{\numberline {6.2}Động học và lập kế hoạch}{5}{subsection.6.2}%
+\contentsline {subsection}{\numberline {6.3}Nhận diện vật thể}{5}{subsection.6.3}%
+\contentsline {subsection}{\numberline {6.4}Xử lý ngôn ngữ}{5}{subsection.6.4}%
+\contentsline {subsection}{\numberline {6.5}Tác vụ pick-and-place}{5}{subsection.6.5}%
+\contentsline {section}{\numberline {7}Phương pháp validation và thiết kế thí nghiệm}{6}{section.7}%
+\contentsline {subsection}{\numberline {7.1}Nguyên tắc thiết kế thí nghiệm}{6}{subsection.7.1}%
+\contentsline {subsection}{\numberline {7.2}Phân biệt quan sát và diễn giải}{7}{subsection.7.2}%
+\contentsline {subsection}{\numberline {7.3}Các chỉ số báo cáo}{7}{subsection.7.3}%
+\contentsline {subsection}{\numberline {7.4}Quyết định lựa chọn cấu hình}{7}{subsection.7.4}%
+\contentsline {section}{\numberline {8}Kế hoạch triển khai và mốc bàn giao}{7}{section.8}%
+\contentsline {section}{\numberline {9}Chỉ số đánh giá và tiêu chí nghiệm thu}{8}{section.9}%
+\contentsline {section}{\numberline {10}Kết quả dự kiến và bằng chứng cần đạt}{8}{section.10}%
+\contentsline {section}{\numberline {11}Phân tích trade-off và rủi ro kỹ thuật}{9}{section.11}%
+\contentsline {section}{\numberline {12}Hướng phát triển sau Đồ án 1}{9}{section.12}%
+\contentsline {section}{\numberline {13}Tổng hợp quyết định kỹ thuật}{9}{section.13}%
+\contentsline {section}{\numberline {14}Kết luận và phạm vi kết luận}{10}{section.14}%
+\contentsline {section}{Tài liệu tham khảo}{10}{section.14}%

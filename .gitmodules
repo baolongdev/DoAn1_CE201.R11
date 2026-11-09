@@ -1,0 +1,6 @@
+[submodule "control"]
+	path = control
+	url = https://github.com/Unray12/RobotArm-VR-VLA.git
+[submodule "firmware"]
+	path = firmware
+	url = https://github.com/baolongdev/stm32-as5600-step-control.git
