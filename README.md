@@ -1,8 +1,9 @@
 # Đồ án 1 - CE201.R11 (HK1 2026-2027)
 
-**Môn học:** Kỹ thuật điều khiển robot / Robot Control  
-**Nhóm:** [Điền thông tin nhóm]  
-**GVHD:** [Điền tên giảng viên]
+**Môn học:** CE201.R11 - Đồ án 1–2 HK1 2026–2027 (ĐH Công nghệ Thông tin - UIT)  
+**Nhóm:** N07 - Hệ thống điều khiển phân tầng đa phương thức cho cánh tay robot 6 bậc tự do dựa trên thị giác và ngôn ngữ  
+**Thành viên:** Lê Bảo Long (24520998) – Phạm Duy Hưng (24520619)  
+**GVHD:** Nguyễn Duy Xuân Bách
 
 ---
 
