@@ -1,0 +1,24 @@
+# Parent repo .gitignore
+# Build artifacts
+out/
+target/
+*.elf
+*.map
+*.bin
+*.hex
+
+# Zip files (large assets)
+*.zip
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+Thumbs.db
+.DS_Store
+
+# Logs
+*.log
