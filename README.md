@@ -46,10 +46,10 @@ DoAn1_CE201.R11/
 
 ```bash
 # Clone với submodules
-git clone --recurse-submodules https://github.com/<your-org>/DoAn1_CE201.R11.git
+git clone --recurse-submodules https://github.com/baolongdev/DoAn1_CE201.R11.git
 
 # Hoặc clone rồi init submodules
-git clone https://github.com/<your-org>/DoAn1_CE201.R11.git
+git clone https://github.com/baolongdev/DoAn1_CE201.R11.git
 cd DoAn1_CE201.R11
 git submodule update --init --recursive
 ```
