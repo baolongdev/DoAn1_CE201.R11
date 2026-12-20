@@ -1,0 +1,6 @@
+#!/usr/bin/env bash
+# Redraw all figures from the raw results and rebuild the web report.   refresh.sh [site folder]
+set -euo pipefail
+HERE=$(cd "$(dirname "$0")" && pwd); DATA="${VLA_ROOT:-$HOME/robotarm-vla}"; OUT="${1:-$DATA/report_web}"
+"$DATA/plot-venv/bin/python" "$HERE/../../../../control/VlaRunner/report_figures.py" --data "$DATA" --out "$DATA/report_study/plots" | grep -v "^figure" || true
+python3 "$HERE/build.py" --plots "$DATA/report_study/plots" --photos "$DATA/report_study/photos" --data "$DATA" --out "$OUT"

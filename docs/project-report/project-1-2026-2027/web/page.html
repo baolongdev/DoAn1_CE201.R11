@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Báo cáo Đồ án 1 - Robot Arm VLA</title>
+<link rel="stylesheet" href="report.css">
+</head>
+<body>
+<header class="bar">
+  <button id="menu" type="button" aria-expanded="false" aria-controls="side">Mục lục</button>
+  <strong>Báo cáo Đồ án 1</strong>
+  <nav><a href="#{{RESULTS_ID}}">Kết quả</a><a href="#gallery">Video</a><button id="mode" type="button">Xem liền</button><button id="print" type="button">In / PDF</button></nav>
+</header>
+<aside id="side" aria-label="Mục lục nhanh"><ol>{{CONTENTS}}</ol><p>Cập nhật lúc {{BUILT}}</p></aside>
+<main class="sheet">
+{{COVER}}
+<section class="front"><h2 class="plain">MỤC LỤC</h2><ol class="toc">{{CONTENTS}}</ol></section>
+<section class="front"><h2 class="plain">DANH MỤC HÌNH</h2><ol class="toc">{{FIGURES}}</ol></section>
+<section class="front follow"><h2 class="plain">DANH MỤC BẢNG</h2><ol class="toc">{{TABLES}}</ol></section>
+<article>
+{{BODY}}
+{{RESULTS}}
+<h2 id="tai-lieu-tham-khao">Tài liệu tham khảo</h2>
+{{REFERENCES}}
+</article>
+</main>
+<script src="paginate.js"></script>
+<script src="report.js"></script>
+</body>
+</html>
