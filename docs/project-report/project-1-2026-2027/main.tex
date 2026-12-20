@@ -186,19 +186,19 @@ Phản hồi & Xác nhận kết quả và phục hồi lỗi & Thành công, re
 
 \section{Các phương pháp và module hệ thống}
 
-Phần phương pháp được tổ chức theo câu hỏi kỹ thuật cần trả lời, thay vì theo thứ tự phát triển phần mềm. Mỗi hạng mục được mô tả bằng mục tiêu, điều kiện thực hiện, bằng chứng cần thu thập, cách diễn giải và quyết định kỹ thuật tương ứng. Do Đồ án 1 đang ở giai đoạn đề xuất, các mục ``kết quả'' trong tài liệu này là tiêu chí xác nhận dự kiến; chúng sẽ được thay bằng số liệu thực nghiệm sau khi hệ thống được triển khai.
+Phần phương pháp được tổ chức theo câu hỏi kỹ thuật cần trả lời, thay vì theo thứ tự phát triển phần mềm. Mỗi hạng mục được mô tả bằng mục tiêu, điều kiện thực hiện, bằng chứng cần thu thập, cách diễn giải và quyết định kỹ thuật tương ứng. Hệ thống đã được hiện thực và đo trong mô phỏng; số liệu thực nghiệm được trình bày ở mục~\ref{muc-15}.
 
 \subsection{Mô phỏng robot}
 
-Robot và môi trường thao tác sẽ được dựng trong một simulator phù hợp như Gazebo, Isaac Sim hoặc PyBullet. Mô hình cần mô tả khớp, giới hạn chuyển động, end-effector, bàn tay/gripper, vật thể và camera.
+Robot và môi trường thao tác được dựng trong máy chủ mô phỏng riêng của đồ án, viết bằng Rust và dùng thư viện vật lý Rapier. Mô hình mô tả khớp, giới hạn chuyển động, end-effector, gripper và vật thể. Ảnh của camera RGB-D cố định được dựng từ trạng thái của cảnh mô phỏng.
 
 \subsection{Động học và lập kế hoạch}
 
-Với pose mục tiêu của end-effector, hệ thống sử dụng inverse kinematics để tính cấu hình joint phù hợp. Motion planner sau đó tạo quỹ đạo, kiểm tra giới hạn và tránh va chạm trước khi gửi đến controller.
+Với pose mục tiêu của end-effector, hệ thống sử dụng inverse kinematics để tính cấu hình joint phù hợp. Quỹ đạo sau đó được kiểm tra giới hạn khớp, va chạm với bàn và tự va chạm trước khi gửi đến controller. Quỹ đạo không hợp lệ bị từ chối; phiên bản hiện tại chưa tự tìm đường vòng qua vật cản.
 
 \subsection{Nhận diện vật thể}
 
-Giai đoạn đầu sử dụng ArUco marker hoặc nhận diện dựa trên màu sắc/hình dạng để giảm độ phức tạp. Tọa độ vật thể được chuyển qua chuỗi hệ tọa độ:
+Để giảm độ phức tạp, hệ thống nhận diện khối lập phương dựa trên màu sắc và lon dựa trên hình dạng từ ảnh RGB-D, không dùng ArUco marker. Tọa độ vật thể được chuyển qua chuỗi hệ tọa độ:
 
 \begin{verbatim}
 world -> camera -> robot_base -> end_effector -> object
@@ -206,7 +206,7 @@ world -> camera -> robot_base -> end_effector -> object
 
 \subsection{Xử lý ngôn ngữ}
 
-Hệ thống hỗ trợ tập lệnh giới hạn, ví dụ “Gắp khối màu đỏ” hoặc “Đặt khối đỏ vào hộp xanh”. Lệnh được chuyển thành dạng:
+Hệ thống hỗ trợ tập lệnh giới hạn, ví dụ “Gắp khối màu đỏ” hoặc “Đặt khối đỏ sang bên trái”. Lệnh được chuyển thành dạng:
 
 \begin{verbatim}
 {
@@ -215,7 +215,7 @@ Hệ thống hỗ trợ tập lệnh giới hạn, ví dụ “Gắp khối màu
 }
 \end{verbatim}
 
-Đồ án có thể sử dụng parser luật hoặc VLM có sẵn. VLA được xem là module thử nghiệm ở mức hiểu lệnh, không được phép bỏ qua lớp kiểm tra an toàn.
+Đồ án sử dụng parser luật. VLA chỉ được thử nghiệm như một cấu hình so sánh và không được phép bỏ qua lớp kiểm tra an toàn.
 
 \subsection{Tác vụ pick-and-place}
 
@@ -225,10 +225,10 @@ Flow chính của hệ thống là:
     \item Nhận lệnh người dùng.
     \item Tìm vật thể và vị trí đích.
     \item Tính pose gắp.
-    \item Lập quỹ đạo không va chạm.
+    \item Lập quỹ đạo và kiểm tra va chạm.
     \item Di chuyển đến vật thể và đóng gripper/bàn tay.
     \item Di chuyển đến vị trí đích.
-    \item Mở gripper/bàn tay và xác nhận kết quả.
+    \item Mở gripper/bàn tay, xác nhận kết quả bằng camera và thử lại nếu chưa đạt.
 \end{enumerate}
 
 \section{Phương pháp validation và thiết kế thí nghiệm}
@@ -309,17 +309,17 @@ Tuần 15 & Đánh giá, báo cáo và video & Sản phẩm bàn giao \\
 
 Nên so sánh ba cấu hình: (1) script cố định, (2) parser ngôn ngữ kết hợp motion planning và (3) VLM/VLA kết hợp motion planning.
 
-\section{Kết quả dự kiến và bằng chứng cần đạt}
+\section{Kết quả đạt được và bằng chứng}
 
-Ở thời điểm lập đề cương, chưa có số liệu thực nghiệm để kết luận hiệu năng. Các kết quả dưới đây là đầu ra cần được xác nhận sau khi triển khai:
+Đề cương đặt ra sáu đầu ra cần được xác nhận sau khi triển khai. Tình trạng của từng đầu ra được tóm tắt dưới đây; số liệu chi tiết nằm ở mục~\ref{muc-15}.
 
 \begin{enumerate}
-    \item Một môi trường mô phỏng robot arm 6 bậc tự do.
-    \item Một pipeline từ lệnh ngôn ngữ đến robot thực thi.
-    \item Module perception, IK, motion planning, hand control và safety.
-    \item Tác vụ pick-and-place hoạt động trên nhiều vị trí/vật thể.
-    \item Bộ test, bảng số liệu và phân tích failure cases theo từng module.
-    \item Mã nguồn, báo cáo kỹ thuật và video demo.
+    \item \textbf{Môi trường mô phỏng robot arm 6 bậc tự do:} đã có, gồm robot, bàn, ba khối màu, một lon và camera RGB-D cố định.
+    \item \textbf{Pipeline từ lệnh ngôn ngữ đến robot thực thi:} đã có. Với khối cao su, pipeline đạt 59/60 cảnh quen và 60/60 cảnh lạ.
+    \item \textbf{Module perception, IK, motion planning, hand control và safety:} đã hiện thực. Phần motion planning kiểm tra và từ chối quỹ đạo va chạm, chưa tự tìm đường vòng.
+    \item \textbf{Tác vụ pick-and-place trên nhiều vị trí/vật thể:} đạt một phần. Với khối lập phương, robot hoàn thành 244/264 lượt trên lưới vùng làm việc; với lon 150 g chỉ đạt 26/60.
+    \item \textbf{Bộ test, bảng số liệu và phân tích failure cases:} đã có, trình bày theo từng module.
+    \item \textbf{Mã nguồn, báo cáo kỹ thuật và video demo:} đã có; video nằm trong bản web của báo cáo.
 \end{enumerate}
 
 \section{Phân tích trade-off và rủi ro kỹ thuật}
@@ -373,7 +373,11 @@ Trong phạm vi khảo sát của Đồ án 1, baseline này được ưu tiên 
 
 Đồ án 1 được định nghĩa là một baseline kỹ thuật cho hệ thống robot có khả năng nhận lệnh bằng ngôn ngữ tự nhiên, quan sát vật thể và thực hiện tác vụ gắp--đặt an toàn trong môi trường mô phỏng. Việc ưu tiên simulation, motion planning, perception đơn giản và safety giúp phạm vi có thể kiểm chứng.
 
-Kết luận về controller, VLA hoặc khả năng tổng quát hóa chỉ được đưa ra sau khi hoàn thành các thí nghiệm có điều kiện phù hợp và công bố đầy đủ metric, cấu hình, số episode và failure cases. Nếu dữ liệu không đủ để so sánh hoặc đánh giá một điều kiện, báo cáo sẽ ghi nhận đây là giới hạn của nghiên cứu và chuyển thành hạng mục tiếp theo cho Đồ án 2.
+Trong mô phỏng và với các vật đã đo, pipeline phân tầng hoàn thành 59/60 cảnh quen và 60/60 cảnh lạ, nhiều hơn kịch bản cố định (31/60 và 0/60) và SmolVLA v4 (28/60 và 0/60) trên cùng các cảnh. So sánh với SmolVLA không hoàn toàn ngang nhau, vì pipeline được cho biết trước màu, kích thước vật và vị trí camera. Bước kiểm tra bằng camera và thử lại có đóng góp rõ: khi bỏ cả hai, kết quả với khối cao su giảm từ 59/60 xuống 44/60, và robot báo nhầm là đã xong ở 16 lượt.
+
+Các kết quả này chưa cho phép kết luận về robot thật hoặc về những vật chưa đo. Ba điểm yếu đã thấy là lon 150 g (26/60), khối nhựa trơn (46/60 trong thí nghiệm bỏ thành phần) và việc giữ vật khi dừng khẩn cấp. Những nội dung này, cùng với việc kiểm chứng trên robot thật và khả năng tổng quát hóa của VLA, là hạng mục tiếp theo cho Đồ án 2.
+
+\input{results.tex}
 
 \printbibliography[heading=bibintoc,title={Tài liệu tham khảo}]
 

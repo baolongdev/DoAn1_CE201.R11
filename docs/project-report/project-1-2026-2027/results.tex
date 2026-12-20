@@ -1,0 +1,426 @@
+% Sinh tự động bởi web/build.py từ số liệu đo. Không sửa tay; sửa web/results.py rồi chạy web/refresh.sh.
+
+\section{Kết quả thực nghiệm}
+\label{muc-15}
+
+Phần này ghi số liệu đo được sau khi hệ thống đã được hiện thực. Toàn bộ thí nghiệm chạy trong mô phỏng của đồ án (máy chủ điều khiển viết bằng Rust, bước vật lý 5 ms). Mỗi lượt được chấm bằng vị trí thật của vật trong mô phỏng, là thông tin mà robot không được dùng. Một lượt đạt khi vật đã được nhấc lên, nằm cách đích không quá 4 cm (2 cm khi xếp chồng), đúng độ cao và tay kẹp đã thả. Cách đo được viết ra trước khi chạy và chương trình không được chỉnh sau khi xem kết quả.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth,height=0.78\textheight,keepaspectratio]{Figures/results/chuoi-thao-tac.png}
+\caption{Một lượt thực hiện lệnh ``gắp rồi đặt'', dựng lại từ dữ liệu chuyển động đã ghi.}
+\label{hinh-chuoi-thao-tac}
+\end{figure}
+
+\subsection{So sánh ba phương pháp}
+\label{muc-15-1}
+
+Ba cấu hình được đề xuất trong đề cương chạy trên cùng các cảnh: kịch bản cố định không dùng camera; pipeline của đồ án (hiểu lệnh, camera, động học ngược, kiểm tra và thử lại tối đa hai lần); và mô hình SmolVLA tự huấn luyện. ``Cảnh quen'' có vật lệch tối đa 2 cm so với vị trí chuẩn, đúng kiểu cảnh mà SmolVLA v4 đã học. ``Cảnh lạ'' đặt vật ở vị trí và hướng bất kỳ trong tầm với.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth,height=0.78\textheight,keepaspectratio]{Figures/results/ket-qua-ba-phuong-phap.pdf}
+\caption{Tỉ lệ thành công của các phương pháp trên cùng cảnh. Vạch đen là khoảng tin cậy 95\%.}
+\label{hinh-ket-qua-ba-phuong-phap}
+\end{figure}
+
+Pipeline đạt 59/60 cảnh quen và 60/60 cảnh lạ. Kịch bản cố định đạt 31/60 và 0/60, vì nó không biết vật đã bị dời đi. SmolVLA v4 đạt 28/60 cảnh quen và 0/60 cảnh lạ. Bản v5, được huấn luyện thêm trên cảnh đa dạng, đạt 11/60 và 0/60.
+
+\begin{table}[H]
+\centering\footnotesize\setlength{\tabcolsep}{4pt}
+\caption{Kết quả trên cùng 60 cảnh cho mỗi điều kiện.}
+\label{bang-ba-phuong-phap}
+\begin{tabularx}{\textwidth}{@{}Xrrrrrr@{}}
+\toprule
+Phương pháp và điều kiện & Thành công & Tỉ lệ & KTC 95\% & Nhấc được & Sai số đặt (cm) & Thời gian (s) \\
+\midrule
+Pipeline, cảnh quen & 59/60 & 98,3\% & 91-100\% & 60/60 & 0,7 & 13,4 \\
+Kịch bản cố định, cảnh quen & 31/60 & 51,7\% & 39-64\% & 47/60 & 0,5 & 11,1 \\
+SmolVLA v4, cảnh quen & 28/60 & 46,7\% & 35-59\% & 44/60 & 0,9 & 40 (giới hạn) \\
+SmolVLA v5, cảnh quen & 11/60 & 18,3\% & 11-30\% & 17/60 & 1,0 & 40 (giới hạn) \\
+Pipeline, cảnh lạ & 60/60 & 100,0\% & 94-100\% & 60/60 & 0,6 & 13,6 \\
+Kịch bản cố định, cảnh lạ & 0/60 & 0,0\% & 0-6\% & 0/60 & - & 10,9 \\
+SmolVLA v4, cảnh lạ & 0/60 & 0,0\% & 0-6\% & 1/60 & - & 40 (giới hạn) \\
+SmolVLA v5, cảnh lạ & 0/60 & 0,0\% & 0-6\% & 0/60 & - & 40 (giới hạn) \\
+Pipeline, khối nhựa trơn & 56/60 & 93,3\% & 84-97\% & 60/60 & 0,5 & 21,7 \\
+Pipeline, phòng lab & 59/60 & 98,3\% & 91-100\% & 60/60 & 0,7 & 13,6 \\
+Pipeline, xếp chồng & 59/60 & 98,3\% & 91-100\% & 60/60 & 0,5 & 12,6 \\
+Pipeline, lon 150 g & 26/60 & 43,3\% & 32-56\% & 58/60 & 1,3 & 13,0 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{table}[H]
+\centering\footnotesize\setlength{\tabcolsep}{4pt}
+\caption{Kiểm định McNemar chính xác trên từng cặp cảnh, hiệu chỉnh Holm.}
+\label{bang-kiem-dinh-phuong-phap}
+\begin{tabularx}{\textwidth}{@{}Xrrrr@{}}
+\toprule
+So sánh & Số cặp & Chỉ pipeline đạt & Chỉ bên kia đạt & p (Holm) \\
+\midrule
+Pipeline - Kịch bản cố định, cảnh quen & 60 & 29 & 1 & $<$ 0,001 \\
+Pipeline - SmolVLA v4, cảnh quen & 60 & 31 & 0 & $<$ 0,001 \\
+Pipeline - Kịch bản cố định, cảnh lạ & 60 & 60 & 0 & $<$ 0,001 \\
+Pipeline - SmolVLA v4, cảnh lạ & 60 & 60 & 0 & $<$ 0,001 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+So sánh này không hoàn toàn ngang nhau. Pipeline được cho biết trước màu, kích thước vật và vị trí camera, và không bị giới hạn thời gian; SmolVLA chỉ có ảnh, câu lệnh và 40 giây. Kết quả vì vậy chỉ áp dụng cho tác vụ và môi trường đã đo.
+
+\subsection{Pipeline trong các điều kiện khác nhau}
+\label{muc-15-2}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth,height=0.78\textheight,keepaspectratio]{Figures/results/pipeline-theo-dieu-kien.pdf}
+\caption{Kết quả của pipeline theo điều kiện. Phần nhạt là các lượt đạt được nhờ bước kiểm tra và thử lại.}
+\label{hinh-pipeline-theo-dieu-kien}
+\end{figure}
+
+Với khối lập phương, pipeline đạt từ 56/60 (nhựa trơn) tới 60/60 (cao su, cảnh lạ). Điểm yếu rõ nhất là lon 150 g: tay kẹp nhấc được 58/60 lần nhưng chỉ hoàn thành 26/60. Trong 34 lượt hỏng, 33 lượt kết thúc vì camera không còn nhận ra lon. Điều này phù hợp với việc lon bị tuột rồi đổ nằm, trong khi bộ định vị chỉ nhận lon đang đứng.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth,height=0.78\textheight,keepaspectratio]{Figures/results/nguyen-nhan-hong.pdf}
+\caption{Lý do kết thúc của các lượt hỏng, theo điều kiện (chỉ hiện điều kiện có từ 5 lượt hỏng).}
+\label{hinh-nguyen-nhan-hong}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth,height=0.78\textheight,keepaspectratio]{Figures/results/thoi-gian.pdf}
+\caption{Thời gian thực hiện một nhiệm vụ và phần thời gian dành cho tính toán.}
+\label{hinh-thoi-gian}
+\end{figure}
+
+Một nhiệm vụ ở cảnh lạ mất trung vị 13,6 giây, gần như toàn bộ là thời gian tay robot di chuyển. Nhìn, định vị và tính động học ngược cộng lại dưới nửa giây.
+
+\subsection{Đóng góp của từng thành phần}
+\label{muc-15-3}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth,height=0.78\textheight,keepaspectratio]{Figures/results/bo-tung-thanh-phan.pdf}
+\caption{Tỉ lệ thành công khi bỏ dần từng thành phần, trên cùng 60 cảnh lạ.}
+\label{hinh-bo-tung-thanh-phan}
+\end{figure}
+
+Với khối cao su, bản đủ đạt 59/60; bỏ thử lại còn 49/60; bỏ cả kiểm tra còn 44/60; bỏ camera còn 1/60. Với khối nhựa trơn, các số tương ứng là 46/60, 29/60, 28/60 và 0/60.
+
+Bước kiểm tra còn có tác dụng khác: khi bỏ nó, robot báo ``đã xong'' dù thật ra hỏng ở 48/120 lượt. Với bản đủ, con số này là 0/120.
+
+Khối nhựa ở đây đạt 46/60, thấp hơn 56/60 ở phần trước. Hai lần đo dùng cảnh khác nhau, và khối nhựa ở phần trước có ma sát nghỉ 0,45 thay vì 0,35, nên không so trực tiếp hai con số này được.
+
+\begin{table}[H]
+\centering\footnotesize\setlength{\tabcolsep}{4pt}
+\caption{Bỏ từng thành phần của pipeline trên cùng 60 cảnh. ``Báo nhầm'': robot báo xong nhưng thật ra hỏng. p so với bản đủ, McNemar và Holm.}
+\label{bang-bo-thanh-phan}
+\begin{tabularx}{\textwidth}{@{}Xrrrrrr@{}}
+\toprule
+Cấu hình & Thành công & Tỉ lệ & KTC 95\% & Báo nhầm & Thời gian (s) & p \\
+\midrule
+Đủ thành phần, cao su & 59/60 & 98,3\% & 91-100\% & 0 & 13,6 & - \\
+Bỏ thử lại, cao su & 49/60 & 81,7\% & 70-89\% & 0 & 13,2 & 0,007 \\
+Bỏ kiểm tra và thử lại, cao su & 44/60 & 73,3\% & 61-83\% & 16 & 11,2 & $<$ 0,001 \\
+Bỏ cả camera, cao su & 1/60 & 1,7\% & 0-9\% & 59 & 10,8 & $<$ 0,001 \\
+Đủ thành phần, nhựa & 46/60 & 76,7\% & 65-86\% & 0 & 21,8 & - \\
+Bỏ thử lại, nhựa & 29/60 & 48,3\% & 36-61\% & 0 & 7,4 & 0,007 \\
+Bỏ kiểm tra và thử lại, nhựa & 28/60 & 46,7\% & 35-59\% & 32 & 11,1 & 0,006 \\
+Bỏ cả camera, nhựa & 0/60 & 0,0\% & 0-6\% & 60 & 10,8 & $<$ 0,001 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Độ bền với sai số và vật liệu}
+\label{muc-15-4}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth,height=0.78\textheight,keepaspectratio]{Figures/results/do-ben.pdf}
+\caption{Kết quả khi camera hiệu chuẩn lệch, khi khối trơn hơn và khi khối nặng hơn. Dải nhạt là khoảng tin cậy 95\%.}
+\label{hinh-do-ben}
+\end{figure}
+
+Pipeline không hỏng lượt nào khi camera lệch tới 10 mm (40/40), rồi giảm còn 32/40 ở 15 mm và 21/40 ở 30 mm. Với ma sát từ 0,6 trở lên, số lượt đạt là 39/40 hoặc cao hơn; ở 0,4 còn 33/40 và ở 0,3 còn 11/40.
+
+Khối 60 g và 100 g đạt 30/30 và 29/30. Từ 200 g trở lên hầu như không mang được (2/30), phù hợp với giới hạn lực kẹp 2 N.
+
+Khối 30 g lại chỉ đạt 6/30, dù lần nào cũng nhấc lên được. Dữ liệu chuyển động cho thấy khối trượt khỏi tay kẹp sau khoảng một giây. Một khối nhẹ hơn đáng lẽ phải dễ giữ hơn, nên nhiều khả năng đây là hạn chế của cách mô phỏng tiếp xúc với vật rất nhẹ, chưa phải tính chất của robot thật. Nguyên nhân chưa được kiểm chứng.
+
+\begin{table}[H]
+\centering\footnotesize\setlength{\tabcolsep}{4pt}
+\caption{Ảnh hưởng của sai số hiệu chuẩn camera.}
+\label{bang-do-ben-calibration}
+\begin{tabularx}{\textwidth}{@{}Xrrrr@{}}
+\toprule
+Camera lệch (mm) & Thành công & Tỉ lệ & KTC 95\% & Nhấc được \\
+\midrule
+0 & 40/40 & 100,0\% & 91-100\% & 100\% \\
+5 & 40/40 & 100,0\% & 91-100\% & 100\% \\
+10 & 40/40 & 100,0\% & 91-100\% & 100\% \\
+15 & 32/40 & 80,0\% & 65-90\% & 92\% \\
+20 & 27/40 & 67,5\% & 52-80\% & 98\% \\
+30 & 21/40 & 52,5\% & 37-67\% & 60\% \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{table}[H]
+\centering\footnotesize\setlength{\tabcolsep}{4pt}
+\caption{Ảnh hưởng của ma sát giữa khối và tay kẹp.}
+\label{bang-do-ben-friction}
+\begin{tabularx}{\textwidth}{@{}Xrrrr@{}}
+\toprule
+Hệ số ma sát & Thành công & Tỉ lệ & KTC 95\% & Nhấc được \\
+\midrule
+0,1 & 0/40 & 0,0\% & 0-9\% & 0\% \\
+0,2 & 9/40 & 22,5\% & 12-38\% & 75\% \\
+0,3 & 11/40 & 27,5\% & 16-43\% & 75\% \\
+0,4 & 33/40 & 82,5\% & 68-91\% & 100\% \\
+0,6 & 39/40 & 97,5\% & 87-100\% & 100\% \\
+0,8 & 40/40 & 100,0\% & 91-100\% & 100\% \\
+1 & 40/40 & 100,0\% & 91-100\% & 100\% \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{table}[H]
+\centering\footnotesize\setlength{\tabcolsep}{4pt}
+\caption{Ảnh hưởng của khối lượng khối, lực kẹp 2 N.}
+\label{bang-do-ben-mass}
+\begin{tabularx}{\textwidth}{@{}Xrrrr@{}}
+\toprule
+Khối lượng (g) & Thành công & Tỉ lệ & KTC 95\% & Nhấc được \\
+\midrule
+30 & 6/30 & 20,0\% & 10-37\% & 100\% \\
+60 & 30/30 & 100,0\% & 89-100\% & 100\% \\
+100 & 29/30 & 96,7\% & 83-99\% & 100\% \\
+150 & 22/30 & 73,3\% & 56-86\% & 87\% \\
+200 & 2/30 & 6,7\% & 2-21\% & 33\% \\
+300 & 2/30 & 6,7\% & 2-21\% & 37\% \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Định vị vật bằng camera}
+\label{muc-15-5}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth,height=0.78\textheight,keepaspectratio]{Figures/results/anh-nhan-dien.png}
+\caption{Ảnh màu với các vật robot tìm được (trái) và ảnh độ sâu tương ứng (phải; càng đậm càng gần, trắng là không có số đo).}
+\label{hinh-anh-nhan-dien}
+\end{figure}
+
+Trên 400 cảnh mới, robot tìm được 1200/1200 khối với sai số trung vị từ 1,10 đến 1,15 mm. Lon được tìm thấy 400/400 lần trong cảnh đơn giản và 377/400 lần trong phòng lab. Mỗi ảnh xử lý trong 24 ms.
+
+Với mức nhiễu 6 mm ở khoảng cách 1 m, robot vẫn tìm được trên 90\% số vật. Khi nhiễu lên 12 mm, tỉ lệ này giảm mạnh, nhất là với lon.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth,height=0.78\textheight,keepaspectratio]{Figures/results/nhan-dien.pdf}
+\caption{Sai số định vị và tỉ lệ tìm thấy khi nhiễu độ sâu tăng dần.}
+\label{hinh-nhan-dien}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth,height=0.78\textheight,keepaspectratio]{Figures/results/ban-do-sai-so-nhan-dien.pdf}
+\caption{Sai số định vị khối theo vị trí trên bàn.}
+\label{hinh-ban-do-sai-so-nhan-dien}
+\end{figure}
+
+\begin{table}[H]
+\centering\footnotesize\setlength{\tabcolsep}{4pt}
+\caption{Định vị vật từ một ảnh RGB-D trên 400 cảnh mới (nhiễu 1,5 mm ở khoảng cách 1 m).}
+\label{bang-nhan-dien}
+\begin{tabularx}{\textwidth}{@{}Xrrrr@{}}
+\toprule
+Vật và cảnh & Tìm thấy & Sai số trung vị (mm) & Sai số 95\% (mm) & Sai góc trung vị (độ) \\
+\midrule
+Khối đỏ, cảnh đơn giản & 400/400 & 1,15 & 1,99 & 0,82 \\
+Khối xanh dương, cảnh đơn giản & 400/400 & 1,10 & 2,01 & 0,80 \\
+Khối xanh lá, cảnh đơn giản & 400/400 & 1,10 & 2,19 & 0,83 \\
+Lon, cảnh đơn giản & 400/400 & 1,91 & 3,56 & - \\
+Khối đỏ, phòng lab & 400/400 & 1,17 & 2,24 & 0,84 \\
+Khối xanh dương, phòng lab & 400/400 & 1,32 & 2,43 & 0,83 \\
+Khối xanh lá, phòng lab & 400/400 & 1,32 & 2,40 & 0,80 \\
+Lon, phòng lab & 377/400 & 1,61 & 3,22 & - \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Hiểu câu lệnh}
+\label{muc-15-6}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth,height=0.78\textheight,keepaspectratio]{Figures/results/hieu-cau-lenh.pdf}
+\caption{Tỉ lệ câu được xử lý đúng, theo loại câu.}
+\label{hinh-hieu-cau-lenh}
+\end{figure}
+
+Bộ phân tích xử lý đúng 86/86 câu dùng khi phát triển và 74/78 câu viết thêm sau đó, chỉ chạy một lần và không sửa luật. Trong bộ câu mới, 4 câu hợp lệ bị từ chối vì có từ lạ, và 0 câu bị hiểu thành hành động sai. Khi không hiểu, robot từ chối chứ không đoán. Các câu mới do nhóm phát triển viết, nên chưa thay được thử nghiệm với người dùng thật.
+
+\subsection{Vùng làm việc và động học ngược}
+\label{muc-15-7}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth,height=0.78\textheight,keepaspectratio]{Figures/results/vung-lam-viec.pdf}
+\caption{Tầm với tính bằng động học ngược (trái) và kết quả gắp, đặt thật trong mô phỏng (phải). Tam giác là chân robot.}
+\label{hinh-vung-lam-viec}
+\end{figure}
+
+Trong vùng thí nghiệm chính, pipeline đạt 69/70 lượt; tính cả lưới 48 $\times$ 80 cm là 244/264. Động học ngược trả lời trong 2,6 ms (trung vị), sai số vị trí của nghiệm không quá 0,10 mm.
+
+\subsection{Độ chính xác đặt và tính lặp lại}
+\label{muc-15-8}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth,height=0.78\textheight,keepaspectratio]{Figures/results/sai-so-dat.pdf}
+\caption{Vị trí đặt so với đích, gộp các lượt thành công với khối cao su.}
+\label{hinh-sai-so-dat}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth,height=0.78\textheight,keepaspectratio]{Figures/results/lap-lai.pdf}
+\caption{Ba cảnh, mỗi cảnh chạy 30 lần: vị trí đặt so với đích.}
+\label{hinh-lap-lai}
+\end{figure}
+
+Trên 606 lượt thành công, sai số đặt có trung vị 7,0 mm và 95\% số lượt không quá 23,9 mm. Khi lặp lại cùng một cảnh 30 lần, số lượt đạt là 30/30, 30/30, 30/30.
+
+\subsection{Lệnh nhiều bước}
+\label{muc-15-9}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth,height=0.78\textheight,keepaspectratio]{Figures/results/xep-thap.png}
+\caption{Robot xếp tháp ba khối theo một câu lệnh.}
+\label{hinh-xep-thap}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth,height=0.78\textheight,keepaspectratio]{Figures/results/nhieu-buoc.pdf}
+\caption{Phần trăm số cảnh hoàn thành được ít nhất một, hai và đủ ba khối.}
+\label{hinh-nhieu-buoc}
+\end{figure}
+
+Từ một câu lệnh duy nhất, robot xếp đủ tháp ba khối trong 31/40 cảnh và chia ba khối về đúng ba chỗ trong 38/40 cảnh, mất trung vị 47 và 49 giây.
+
+\subsection{An toàn}
+\label{muc-15-10}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth,height=0.78\textheight,keepaspectratio]{Figures/results/an-toan.pdf}
+\caption{Thời gian dừng, quãng đường tay đi thêm, và cách máy chủ xử lý các đích khớp ngẫu nhiên.}
+\label{hinh-an-toan}
+\end{figure}
+
+Cả 30 lệnh dừng và 30/30 lần dừng khẩn cấp đều được nhận và nhiệm vụ bị hủy. Tay robot dừng hẳn sau trung vị 432 ms (lâu nhất 1204 ms) với lệnh dừng và 592 ms (lâu nhất 1418 ms) với dừng khẩn cấp. Quãng đường đi thêm có trung vị 19,0 mm và 9,4 mm, lớn nhất 73,1 mm và 34,7 mm.
+
+Tiêu chí đặt trước đòi hỏi tay phải đứng yên trong vòng 1 mm ở cuối lượt. Lệnh dừng đạt 30/30, dừng khẩn cấp đạt 27/30. Trong 3 lượt không đạt, robot vẫn ở trạng thái dừng khẩn; một lượt tay đang khép vào khối còn nằm trên bàn, hai lượt khối đang cầm bị trượt khỏi tay kẹp, và đầu kẹp dịch tới 11,7 mm khi đo ở cuối lượt.
+
+Kết quả trên dẫn tới một phép đo bổ sung: dừng khẩn cấp đúng lúc robot đang mang khối, trên 60 cảnh mới, với bộ điều khiển ban đầu và một bản sửa thử. Bộ điều khiển ban đầu lấy vị trí đang võng vì sức nặng của vật làm mốc giữ mới, nên tay võng thêm khi dừng và khi nhả dừng khẩn; sau khi nhả, đầu kẹp hạ trung vị 19,2 mm. Bản sửa giữ lại phần lực đang nâng vật (tối đa 1 N$\cdot$m mỗi khớp), và độ hạ còn 0,04 mm.
+
+Bản sửa không làm giảm số lần rơi vật: khối rơi ở 10/59 lượt, so với 5/59 lượt của bản ban đầu. Khác biệt này chưa đủ để kết luận (p = 0,23, McNemar). Vì vậy bản sửa chưa được dùng trong hệ thống, và việc giữ vật khi dừng khẩn cấp vẫn là vấn đề còn mở. Các số liệu khác trong báo cáo đều đo với bộ điều khiển ban đầu.
+
+Khi gửi 300 đích khớp ngẫu nhiên, máy chủ chặn 94 đích. Với các đích được nhận, đầu kẹp thấp nhất vẫn cách mặt bàn 37,7 mm.
+
+\begin{table}[H]
+\centering\footnotesize\setlength{\tabcolsep}{4pt}
+\caption{Từ chối lệnh không thực hiện được. Đúng: robot báo lý do và không vật nào bị xê dịch quá 5 mm.}
+\label{bang-tu-choi}
+\begin{tabularx}{\textwidth}{@{}Xrr@{}}
+\toprule
+Tình huống & Từ chối đúng & Thời gian trả lời (s) \\
+\midrule
+Vật không có trên bàn & 15/15 & 0,31 \\
+Chỗ đặt đang có vật & 15/15 & 0,04 \\
+Vật ngoài tầm với & 15/15 & 0,16 \\
+Câu không hiểu, thiếu ý hoặc phủ định & 15/15 & 0,00 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Chuyển động của robot}
+\label{muc-15-11}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth,height=0.78\textheight,keepaspectratio]{Figures/results/quy-dao-khop.pdf}
+\caption{Góc, tốc độ, mô-men các khớp và độ cao của vật trong một lượt gắp và đặt.}
+\label{hinh-quy-dao-khop}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth,height=0.78\textheight,keepaspectratio]{Figures/results/duong-di-dau-kep.pdf}
+\caption{Đường đi của đầu kẹp trong nhiều lượt thành công.}
+\label{hinh-duong-di-dau-kep}
+\end{figure}
+
+Trong lượt ví dụ, tốc độ khớp lớn nhất là 59,4 độ/giây, và mô-men lớn nhất trên sáu khớp là 0,8; 7,7; 4,0; 0,8; 0,0; 0,0 N$\cdot$m.
+
+\subsection{Thử nghiệm với SmolVLA}
+\label{muc-15-12}
+
+Huấn luyện VLA thuộc phạm vi Đồ án 2. Phần này chỉ ghi lại các thử nghiệm ban đầu dùng làm cấu hình so sánh thứ ba.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth,height=0.78\textheight,keepaspectratio]{Figures/results/smolvla-huan-luyen.pdf}
+\caption{Loss khi huấn luyện ba bản SmolVLA, và tỉ lệ thành công của bản v4 theo số bước huấn luyện.}
+\label{hinh-smolvla-huan-luyen}
+\end{figure}
+
+Trên cùng 30 cảnh quen, bản v4 đạt 1/30 sau 5 nghìn bước và 12/30 sau 50 nghìn bước. Trong khoảng 20 đến 40 nghìn bước, kết quả gần như không đổi dù loss vẫn thấp dần hoặc đi ngang, nên loss không đủ để dự đoán tỉ lệ thành công.
+
+Bản v5 được huấn luyện thêm trên cảnh đa dạng, nhưng vẫn không hoàn thành cảnh lạ nào (0/60) và kém v4 ở cảnh quen (11/60 so với 28/60). Với dữ liệu và cách huấn luyện hiện tại, SmolVLA chưa tổng quát được sang vị trí mới của vật.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth,height=0.78\textheight,keepaspectratio]{Figures/results/xu-ly-tu-choi.pdf}
+\caption{So sánh các cách xử lý khi máy chủ từ chối đích của mô hình vì sắp chạm bàn, 150 cảnh cho mỗi cách.}
+\label{hinh-xu-ly-tu-choi}
+\end{figure}
+
+Bốn cách xử lý khi máy chủ từ chối đích cho kết quả gần nhau; với 150 cảnh, dữ liệu chưa đủ để kết luận cách nào tốt hơn.
+
+\subsection{Hình ảnh hệ thống}
+\label{muc-15-13}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth,height=0.78\textheight,keepaspectratio]{Figures/results/web-dieu-khien.png}
+\caption{Trang web điều khiển và theo dõi robot.}
+\label{hinh-web-dieu-khien}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth,height=0.78\textheight,keepaspectratio]{Figures/results/web-thu-vla.png}
+\caption{Trang thử mô hình SmolVLA.}
+\label{hinh-web-thu-vla}
+\end{figure}
+
+\subsection{Video các lượt chạy}
+\label{muc-15-14}
+
+2124 video của các lượt chạy được trình bày trong bản web của báo cáo, kèm câu lệnh, điều kiện và kết quả của từng lượt.
+
+\subsection{Giới hạn của kết quả}
+\label{muc-15-15}
+
+\begin{itemize}
+    \item Mọi số liệu đo trong mô phỏng, chưa kiểm chứng trên tay robot thật.
+    \item Ảnh camera và nhiễu độ sâu là mô phỏng; mức nhiễu là giả định, không đo từ một camera cụ thể.
+    \item Vật thể giới hạn ở ba khối màu và một lon; màu và kích thước được cho biết trước.
+    \item Mỗi điều kiện có từ 30 đến 60 cảnh, nên các khác biệt nhỏ có thể không phát hiện được.
+\end{itemize}

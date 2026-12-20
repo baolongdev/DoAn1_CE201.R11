@@ -5,6 +5,8 @@ Folder này là workspace report riêng cho Đồ án 1, học kỳ 1 năm học
 ## Nội dung
 
 - `main.tex`: mẫu đề cương/báo cáo tổng thể bằng tiếng Việt.
+- `results.tex`, `Figures/results/`: phần kết quả thực nghiệm, sinh tự động bởi `web/refresh.sh`; không sửa tay.
+- `web/`: mã nguồn bản web của báo cáo.
 - `tikz-figures.tex`: các figure vector TikZ, có thể chỉnh trực tiếp trong LaTeX.
 - `references.bib`: tài liệu tham khảo VLA và robot learning.
 - `Figures/fig-system-architecture-standalone.png`: kiến trúc tổng thể hệ thống.

@@ -1,4 +1,5 @@
 """Build the web version of the report: main.tex word for word, then the measured results.
+Also writes the same results as ../results.tex, which main.tex includes.
 
     python3 build.py --plots <figures of report_figures.py> --photos <pictures> --data <results and videos> --out <site>
 
@@ -17,6 +18,7 @@ from pathlib import Path
 
 from gallery import publish
 from results import Results
+from results_tex import write as write_tex
 from tex2html import FIGURES, Document
 
 HERE = Path(__file__).resolve().parent
@@ -67,6 +69,10 @@ def main() -> int:
     player = '<div id="gallery" data-count="%d"></div>' % len(clips) if clips else '<p class="pending">Video đang được dựng từ dữ liệu ghi lại của từng lượt.</p>'
     results = Results(doc, args.plots, args.photos)
     added = results.build(player)
+    printed = Document(REPORT / "main.tex", REPORT / "references.bib")
+    printed.convert()
+    paper = Results(printed, args.plots, args.photos)
+    write_tex(paper.build(f"<p>{len(clips)} video của các lượt chạy được trình bày trong bản web của báo cáo, kèm câu lệnh, điều kiện và kết quả của từng lượt.</p>"), paper.used, REPORT)
     figures = args.out / "figures"
     figures.mkdir(parents=True, exist_ok=True)
     for name in FIGURES.values():

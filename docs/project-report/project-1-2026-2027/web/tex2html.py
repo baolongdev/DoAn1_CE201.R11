@@ -38,7 +38,8 @@ class Document:
         for kind, body in re.findall(r"\\begin\{(figure|table)\}(.*?)\\end\{\1\}", self.body, re.S):
             count[kind] += 1
             found[re.search(r"\\label\{(.*?)\}", body).group(1)] = count[kind]
-        return found
+        results = self.body.count(r"\section{") + 1            # results.tex follows the sections written by hand
+        return found | {f"muc-{results}": results}
 
     def _bibliography(self, path: Path) -> list[dict]:
         cited = {key.strip() for keys in re.findall(r"\\cite\{(.*?)\}", self.body) for key in keys.split(",")}
@@ -145,7 +146,7 @@ class Document:
 
     def convert(self) -> str:
         """Everything after the cover and the automatic lists, up to the bibliography."""
-        text = self.body[self.body.index(r"\pagenumbering{arabic}") + len(r"\pagenumbering{arabic}"):self.body.index(r"\printbibliography")]
+        text = self.body[self.body.index(r"\pagenumbering{arabic}") + len(r"\pagenumbering{arabic}"):self.body.index(r"\input{results.tex}")]
         out = []
         pattern = re.compile(r"\\begin\{(\w+)\}(\[[^\]]*\])?(.*?)\\end\{\1\}|\\(sub)?section\{", re.S)
         at = 0
