@@ -16,6 +16,7 @@ import struct
 from datetime import datetime
 from pathlib import Path
 
+from data_page import publish as publish_data
 from gallery import publish
 from results import Results
 from results_tex import write as write_tex
@@ -82,13 +83,14 @@ def main() -> int:
     (args.out / "videos.json").write_text(json.dumps(clips, ensure_ascii=False))
     for name in ("report.css", "report.js", "paginate.js"):
         shutil.copy2(HERE / name, args.out / name)
+    runs = publish_data(args.data, args.out)
     page = (HERE / "page.html").read_text()
     for key, value in {"COVER": front, "CONTENTS": contents(doc), "FIGURES": captions(doc, "figure", "Hình"), "TABLES": captions(doc, "table", "Bảng"), "BODY": text, "RESULTS": added,
                        "REFERENCES": doc.bibliography(), "RESULTS_ID": f"muc-{first_added}", "BUILT": datetime.now().strftime("%H:%M ngày %d/%m/%Y")}.items():
         page = page.replace("{{" + key + "}}", value)
     page = re.sub(r'<img src="(figures/[^"]+)"', lambda m: f'<img src="{m.group(1)}" {size(args.out / m.group(1))}', page)
     (args.out / "index.html").write_text(page)
-    print(f"{args.out}/index.html: {len(doc.toc)} mục, {len(doc.captions['figure'])} hình, {len(doc.captions['table'])} bảng, {len(clips)} video")
+    print(f"{args.out}/index.html: {len(doc.toc)} mục, {len(doc.captions['figure'])} hình, {len(doc.captions['table'])} bảng, {len(clips)} video, {runs} lượt trong bảng số liệu")
     return 0
 
 

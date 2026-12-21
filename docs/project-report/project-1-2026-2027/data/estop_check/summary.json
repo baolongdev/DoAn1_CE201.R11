@@ -1,0 +1,54 @@
+{
+ "old hold": {
+  "n": 30,
+  "ok": 30,
+  "held": 6,
+  "dropped": 1,
+  "slip_median_mm": 1.4,
+  "slip_max_mm": 160.5,
+  "wobble_max_mm": 10.0,
+  "median_ms": 418,
+  "max_ms": 1297,
+  "median_travel_mm": 13.2,
+  "max_travel_mm": 46.4
+ },
+ "old estop": {
+  "n": 30,
+  "ok": 28,
+  "held": 7,
+  "dropped": 0,
+  "slip_median_mm": 0.6,
+  "slip_max_mm": 5.0,
+  "wobble_max_mm": 17.1,
+  "median_ms": 622,
+  "max_ms": 1369,
+  "median_travel_mm": 10.3,
+  "max_travel_mm": 38.3
+ },
+ "new hold": {
+  "n": 30,
+  "ok": 28,
+  "held": 8,
+  "dropped": 1,
+  "slip_median_mm": 1.5,
+  "slip_max_mm": 125.5,
+  "wobble_max_mm": 7.1,
+  "median_ms": 354,
+  "max_ms": 1394,
+  "median_travel_mm": 11.4,
+  "max_travel_mm": 47.2
+ },
+ "new estop": {
+  "n": 30,
+  "ok": 26,
+  "held": 7,
+  "dropped": 0,
+  "slip_median_mm": 0.3,
+  "slip_max_mm": 8.4,
+  "wobble_max_mm": 15.4,
+  "median_ms": 574,
+  "max_ms": 1432,
+  "median_travel_mm": 7.3,
+  "max_travel_mm": 35.0
+ }
+}

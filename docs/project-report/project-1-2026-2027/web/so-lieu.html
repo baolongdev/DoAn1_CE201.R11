@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Số liệu thí nghiệm</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font:15px/1.5 system-ui,sans-serif;color:#1b1f24;background:#fff}
+header{display:flex;gap:16px;align-items:center;flex-wrap:wrap;padding:12px 20px;border-bottom:1px solid #d5d9de}header b{flex:1}a{color:#0b3b8f}
+main{max-width:1400px;margin:auto;padding:16px 20px}h2{font-size:17px;margin:20px 0 8px}
+.tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0}select,input,button{font:inherit;padding:7px 10px;border:1px solid #bcc3cb;border-radius:6px;background:#fff;color:inherit}input{flex:1;min-width:180px}button:disabled{opacity:.45}
+.wide{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:14px}th,td{text-align:left;padding:6px 10px;border-bottom:1px solid #e3e6ea;vertical-align:top}th{background:#f3f5f7;white-space:nowrap}.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.ok{color:#1b7043;font-weight:600}.bad{color:#b3261e;font-weight:600}#sum{max-width:760px}#sum tbody tr{cursor:pointer}#sum tbody tr:hover{background:#f3f5f7}
+</style></head><body>
+<header><b>Số liệu thí nghiệm</b><a href="./">Về báo cáo</a><button id="csv">Tải CSV (Excel)</button></header>
+<main><h2>Tổng hợp theo điều kiện</h2><p>Bấm vào một dòng để xem từng lượt chạy.</p><div class="wide"><table id="sum"></table></div>
+<h2 id="list">Từng lượt chạy</h2><div class="tools"><select id="group" aria-label="Nhóm"></select><select id="cond" aria-label="Điều kiện"></select><select id="res" aria-label="Kết quả"><option value="">Đạt và hỏng</option><option>Đạt</option><option>Hỏng</option></select><input id="find" type="search" placeholder="Tìm số cảnh, câu lệnh, ghi chú"></div>
+<div class="tools"><button id="prev">Trước</button><button id="next">Sau</button><span id="where" role="status"></span></div><div class="wide"><table id="runs"></table></div></main>
+<script>
+const $=i=>document.getElementById(i),SIZE=50,NUM=new Set([2,5,6,7]);let D,shown=[],page=0;
+const cell=(tag,text,cls)=>{const e=document.createElement(tag);e.textContent=text??"";if(cls)e.className=cls;return e};
+const vn=v=>typeof v==="number"?String(v).replace(".",","):v??"–";
+function row(cells){const r=document.createElement("tr");r.append(...cells);return r}
+function table(el,head,body){const h=document.createElement("thead"),b=document.createElement("tbody");h.append(row(head));b.append(...body);el.replaceChildren(h,b)}
+function options(el,first,values){el.replaceChildren(new Option(first,""),...values.map(v=>new Option(v,v)))}
+function conditions(){const g=$("group").value;options($("cond"),"Mọi điều kiện",[...new Set(D.rows.filter(r=>!g||r[0]===g).map(r=>r[1]))])}
+function filter(){const g=$("group").value,c=$("cond").value,s=$("res").value,q=$("find").value.trim().toLowerCase();
+ shown=D.rows.filter(r=>(!g||r[0]===g)&&(!c||r[1]===c)&&(!s||r[4]===s)&&(!q||[r[2],r[3],r[8]].join(" ").toLowerCase().includes(q)));page=0;draw()}
+function draw(){const pages=Math.max(1,Math.ceil(shown.length/SIZE));$("prev").disabled=!page;$("next").disabled=page>=pages-1;
+ $("where").textContent=`${shown.length} lượt, đạt ${shown.filter(r=>r[4]==="Đạt").length}. Trang ${page+1}/${pages}`;
+ table($("runs"),D.columns.map((c,i)=>cell("th",c,NUM.has(i)?"n":"")),shown.slice(page*SIZE,(page+1)*SIZE).map(r=>row(r.map((v,i)=>{
+  if(i===4)return cell("td",v,v==="Đạt"?"ok":"bad");if(i===9){const t=cell("td","");if(v){const a=cell("a","Xem");a.href=v;a.target="_blank";t.append(a)}return t}
+  return cell("td",i===2?v:NUM.has(i)?vn(v):v,NUM.has(i)?"n":"")}))))}
+function summary(){const m=new Map;for(const r of D.rows){const k=r[0]+"|"+r[1],s=m.get(k)||[r[0],r[1],0,0];s[2]++;s[3]+=r[4]==="Đạt";m.set(k,s)}
+ table($("sum"),["Nhóm","Điều kiện","Đạt","Số lượt","Tỉ lệ"].map((c,i)=>cell("th",c,i>1?"n":"")),[...m.values()].map(s=>{const r=row([cell("td",s[0]),cell("td",s[1]),cell("td",s[3],"n"),cell("td",s[2],"n"),cell("td",(100*s[3]/s[2]).toFixed(0)+"%","n")]);
+ r.onclick=()=>{$("group").value=s[0];conditions();$("cond").value=s[1];$("res").value="";$("find").value="";filter();$("list").scrollIntoView()};return r}))}
+$("group").onchange=()=>{conditions();filter()};$("cond").onchange=$("res").onchange=$("find").oninput=filter;$("prev").onclick=()=>{page--;draw()};$("next").onclick=()=>{page++;draw()};
+$("csv").onclick=()=>{const q=v=>`"${String(v??"").replaceAll('"','""')}"`,a=document.createElement("a");a.href=URL.createObjectURL(new Blob(["\ufeff"+[D.columns,...shown].map(r=>r.map(q).join(",")).join("\r\n")],{type:"text/csv"}));a.download="so-lieu.csv";a.click()};
+fetch("runs.json").then(r=>r.json()).then(d=>{D=d;options($("group"),"Mọi nhóm",[...new Set(d.rows.map(r=>r[0]))]);conditions();summary();filter()}).catch(()=>{$("where").textContent="Không tải được số liệu."});
+</script></body></html>

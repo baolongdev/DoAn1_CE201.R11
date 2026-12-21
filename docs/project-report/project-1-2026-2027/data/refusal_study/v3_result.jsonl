@@ -1,0 +1,11 @@
+{"bias_mm": 5, "response": "brake", "n": 150, "success": 83, "ci95": [47.3, 63.1], "lifted": 127, "runs_refused": 64, "refusals_median": 0, "stopped_early": 17, "min_clearance_mm": -1.53, "won_lost_pairs": [41, 35, 150], "p": 0.5665734423986847, "p_holm": 1.0}
+{"bias_mm": 5, "response": "filter", "n": 150, "success": 84, "ci95": [48.0, 63.7], "lifted": 129, "runs_refused": 121, "refusals_median": 1, "stopped_early": 12, "min_clearance_mm": -1.25, "won_lost_pairs": [40, 33, 150], "p": 0.4827885568440213, "p_holm": 1.0}
+{"bias_mm": 5, "response": "hold", "n": 150, "success": 77, "ci95": [43.4, 59.2], "lifted": 121, "runs_refused": 136, "refusals_median": 2, "stopped_early": 10, "min_clearance_mm": -2.12, "won_lost_pairs": null, "p": null, "p_holm": null}
+{"bias_mm": 5, "response": "stop (derived)", "n": 150, "success": 8, "ci95": [2.7, 10.2]}
+{"bias_mm": 5, "response": "wide", "n": 150, "success": 76, "ci95": [42.7, 58.6], "lifted": 130, "runs_refused": 63, "refusals_median": 0, "stopped_early": 9, "min_clearance_mm": -1.27, "won_lost_pairs": [32, 33, 150], "p": 1.0, "p_holm": 1.0}
+{"bias_mm": 5, "outcome": "refused", "a": "brake", "b": "filter", "only_a_only_b_pairs": [10, 67, 150], "p": 1.696740832819895e-11, "p_holm": 3.39348166563979e-11}
+{"bias_mm": 5, "outcome": "refused", "a": "brake", "b": "wide", "only_a_only_b_pairs": [35, 34, 150], "p": 1.0, "p_holm": 1.0}
+{"bias_mm": 5, "outcome": "refused", "a": "brake", "b": "hold", "only_a_only_b_pairs": [5, 77, 150], "p": 1.2046380153120002e-17, "p_holm": 3.6139140459360005e-17}
+{"bias_mm": 5, "outcome": "success", "a": "brake", "b": "filter", "only_a_only_b_pairs": [34, 35, 150], "p": 1.0, "p_holm": 1.0}
+{"bias_mm": 5, "outcome": "success", "a": "brake", "b": "wide", "only_a_only_b_pairs": [44, 37, 150], "p": 0.5052364407669359, "p_holm": 1.0}
+{"bias_mm": 5, "outcome": "success", "a": "brake", "b": "hold", "only_a_only_b_pairs": [41, 35, 150], "p": 0.5665734423986847, "p_holm": 1.0}

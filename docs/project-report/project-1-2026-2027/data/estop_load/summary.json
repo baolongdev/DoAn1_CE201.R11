@@ -1,0 +1,39 @@
+{
+ "old": {
+  "scenes": 60,
+  "carried": 59,
+  "ok": 0,
+  "lost": 5,
+  "lost_by_mass": {
+   "60g": "4/30",
+   "100g": "1/29"
+  },
+  "still_median_mm": 13.48,
+  "sink_median_mm": 19.165
+ },
+ "new": {
+  "scenes": 60,
+  "carried": 59,
+  "ok": 49,
+  "lost": 10,
+  "lost_by_mass": {
+   "60g": "7/30",
+   "100g": "3/29"
+  },
+  "still_median_mm": 1.49,
+  "sink_median_mm": 0.04
+ },
+ "paired": {
+  "pairs": 58,
+  "success": {
+   "only_new": 48,
+   "only_old": 0,
+   "p": 7.105427357601002e-15
+  },
+  "kept": {
+   "only_new": 3,
+   "only_old": 8,
+   "p": 0.2265625
+  }
+ }
+}

@@ -1,0 +1,90 @@
+{
+  "look": "lab",
+  "scenes": 200,
+  "first_seed": 20000,
+  "false_positions": 0,
+  "objects": {
+    "red_cube": {
+      "found": 200,
+      "of": 200,
+      "missed_seeds": [],
+      "xy_error_mm": {
+        "median": 1.18,
+        "p95": 2.28,
+        "max": 2.97
+      },
+      "bias_mm": [
+        1.1,
+        0.12,
+        0.52
+      ],
+      "yaw_error_deg": {
+        "median": 0.73,
+        "p95": 2.87
+      }
+    },
+    "blue_cube": {
+      "found": 200,
+      "of": 200,
+      "missed_seeds": [],
+      "xy_error_mm": {
+        "median": 1.37,
+        "p95": 2.38,
+        "max": 3.24
+      },
+      "bias_mm": [
+        1.26,
+        0.18,
+        0.51
+      ],
+      "yaw_error_deg": {
+        "median": 0.84,
+        "p95": 3.07
+      }
+    },
+    "green_cube": {
+      "found": 200,
+      "of": 200,
+      "missed_seeds": [],
+      "xy_error_mm": {
+        "median": 1.44,
+        "p95": 2.54,
+        "max": 3.35
+      },
+      "bias_mm": [
+        1.3,
+        0.13,
+        0.5
+      ],
+      "yaw_error_deg": {
+        "median": 0.81,
+        "p95": 2.78
+      }
+    },
+    "can": {
+      "found": 184,
+      "of": 200,
+      "missed_seeds": [
+        20038,
+        20040,
+        20055,
+        20060,
+        20063,
+        20076,
+        20080,
+        20108
+      ],
+      "xy_error_mm": {
+        "median": 1.55,
+        "p95": 2.89,
+        "max": 4.36
+      },
+      "bias_mm": [
+        1.15,
+        0.43,
+        0.48
+      ],
+      "yaw_error_deg": null
+    }
+  }
+}
