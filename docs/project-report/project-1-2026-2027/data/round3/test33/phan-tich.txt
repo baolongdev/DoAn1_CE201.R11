@@ -1,0 +1,24 @@
+scenes 358 358
+can       3.3 59/60  3.2 58/60  only 3.3 1, only 3.2 0, p = 1
+covered   3.3 15/15  3.2 15/15  only 3.3 0, only 3.2 0, p = 1
+detour    3.3 60/60  3.2 60/60  only 3.3 0, only 3.2 0, p = 1
+far       3.3 30/30  3.2 30/30  only 3.3 0, only 3.2 0, p = 1
+goal      3.3 17/18  3.2 18/18  only 3.3 0, only 3.2 1, p = 1
+hemmed    3.3 19/20  3.2 19/20  only 3.3 0, only 3.2 0, p = 1
+hold      3.3 40/40  3.2 22/40  only 3.3 18, only 3.2 0, p = 7.6e-06
+occupied  3.3 15/15  3.2 15/15  only 3.3 0, only 3.2 0, p = 1
+plain     3.3 40/40  3.2 40/40  only 3.3 0, only 3.2 0, p = 1
+slippery  3.3 30/30  3.2 30/30  only 3.3 0, only 3.2 0, p = 1
+stack     3.3 30/30  3.2 30/30  only 3.3 0, only 3.2 0, p = 1
+no hold   3.3 315/318  3.2 315/318  only 3.3 1, only 3.2 1, p = 1
+P1 difference 0.00 points, 95 % from -1.07 to 1.07 (one discordant pair added to the variance)
+cubes first_motion_s: median 3.3 0.16, 3.2 0.85, paired difference -0.64 (-0.76 to -0.61), 3.3 smaller in 254/256
+cubes seconds: median 3.3 14.37, 3.2 16.32, paired difference -1.66 (-1.82 to -1.36), 3.3 smaller in 248/256
+can first_motion_s: median 3.3 0.17, 3.2 5.54, paired difference -5.36 (-5.91 to -5.27), 3.3 smaller in 58/58
+can seconds: median 3.3 13.70, 3.2 20.06, paired difference -6.61 (-6.74 to -6.41), 3.3 smaller in 58/58
+3.3 failed {('goal', 'unreachable'): 1, ('hemmed', 'blocked'): 1, ('can', 'not_found'): 1} | other objects moved in 0 runs | says done but is not 0
+3.2 failed {('hold', 'not_found'): 18, ('hemmed', 'blocked'): 1, ('can', 'not_found'): 2} | other objects moved in 1 runs | says done but is not 0
+soft full: 297 runs; median/P90 over the runs: largest stray 3.6/7.8 mm, median stray 1.8/2.4 mm, lowest below the path 2.1/5.9 mm, most turned 1.2/1.7 deg; put down 3.1/7.9 mm off
+soft v32: 297 runs; median/P90 over the runs: largest stray 3.6/6.8 mm, median stray 1.6/2.1 mm, lowest below the path 2.2/5.1 mm, most turned 1.1/1.6 deg; put down 3.3/8.7 mm off
+can full: 60 runs; median/P90 over the runs: largest stray 6.9/10.1 mm, median stray 2.5/3.0 mm, lowest below the path 4.2/6.3 mm, most turned 2.0/2.7 deg; put down 3.7/5.4 mm off
+can v32: 60 runs; median/P90 over the runs: largest stray 6.7/10.2 mm, median stray 1.7/2.3 mm, lowest below the path 2.6/4.2 mm, most turned 2.0/2.6 deg; put down 3.2/5.2 mm off
