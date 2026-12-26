@@ -37,8 +37,10 @@ def caption(body: str) -> str:
 def table(anchor: str, body: str) -> str:
     rows = [[inline(c) for c in re.findall(r"<t[hd][^>]*>(.*?)</t[hd]>", row, re.S)] for row in re.findall(r"<tr>(.*?)</tr>", body, re.S)]
     lines = [" & ".join(row) + r" \\" for row in rows]
+    wide = lambda k: max(len(row[k]) for row in rows) > 34  # noqa: E731 - a column of sentences wraps
+    columns = "".join("X" if k == 0 or wide(k) else "r" for k in range(len(rows[0])))
     return "\n".join([r"\begin{table}[H]", r"\centering\footnotesize\setlength{\tabcolsep}{4pt}", f"\\caption{{{caption(body)}}}", f"\\label{{{anchor}}}",
-                      f"\\begin{{tabularx}}{{\\textwidth}}{{@{{}}X{'r' * (len(rows[0]) - 1)}@{{}}}}", r"\toprule", lines[0], r"\midrule", *lines[1:], r"\bottomrule", r"\end{tabularx}", r"\end{table}"])
+                      f"\\begin{{tabularx}}{{\\textwidth}}{{@{{}}{columns}@{{}}}}", r"\toprule", lines[0], r"\midrule", *lines[1:], r"\bottomrule", r"\end{tabularx}", r"\end{table}"])
 
 
 def write(section: str, sources: set[Path], report: Path) -> None:

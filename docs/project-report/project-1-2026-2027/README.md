@@ -33,7 +33,13 @@ Các bản sơ đồ vector có thể chỉnh sửa tại:
 - Kế hoạch tuần theo lịch chính thức của giảng viên.
 - Kết quả thực nghiệm, bảng số liệu và hình ảnh minh họa.
 
+## Dựng lại hình và bản web
+
+`web/refresh.sh` chỉ chạy được trên máy có thư mục `~/robotarm-vla` (dữ liệu gốc, dữ liệu chuyển động, ảnh và video). Chỉ có thư mục `data/` thì không đủ. Cách kiểm tra lại số liệu từ `data/` nằm trong `data/README.md`.
+
 ## Biên dịch
+
+`main.pdf` trong thư mục này được tạo ngày 9/9/2026, trước khi có phần kết quả, nên đã cũ. Cần biên dịch lại trên Overleaf trước khi nộp.
 
 Biên dịch từ thư mục này bằng LaTeX và BibTeX:
 

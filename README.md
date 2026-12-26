@@ -15,7 +15,8 @@
 DoAn1_CE201.R11/
 ├── control/          # Submodule: RobotArm-VR-VLA (Rust + WebUI)
 │   ├── ArmServer/    # Rust workspace (axum, kinematics, hardware driver)
-│   ├── WebUI/        # Vue/Vite web interface
+│   ├── WebUI/        # Giao diện web (React/Vite)
+│   ├── VlaRunner/    # Hệ điều khiển phân tầng L1–L4 (Python), bộ thí nghiệm
 │   ├── robot/        # URDF/mesh mô phỏng
 │   └── docs/         # Tài liệu kỹ thuật
 │
@@ -23,11 +24,9 @@ DoAn1_CE201.R11/
 │   ├── Core/         # STM32CubeMX generated + main.c (logic điều khiển)
 │   ├── Drivers/      # HAL + CMSIS
 │   ├── cmake/        # CMake build config
-│   ├── tools/hw-test/# Python test scripts
 │   └── web-control/  # Web Serial UI
 │
 ├── docs/             # Tài liệu chung đồ án
-├── MoTa_DeTai_DoAn_HK1_2026-2027.pdf
 └── README.md         # File này
 ```
 
@@ -46,12 +45,18 @@ DoAn1_CE201.R11/
 
 ```bash
 # Clone với submodules
-git clone --recurse-submodules https://github.com/baolongdev/DoAn1_CE201.R11.git
+git clone -b update-control-submodule --recurse-submodules https://github.com/baolongdev/DoAn1_CE201.R11.git
 
 # Hoặc clone rồi init submodules
-git clone https://github.com/baolongdev/DoAn1_CE201.R11.git
+git clone -b update-control-submodule https://github.com/baolongdev/DoAn1_CE201.R11.git
 cd DoAn1_CE201.R11
 git submodule update --init --recursive
+```
+
+Mã mới nhất của phần điều khiển nằm ở nhánh `dev-long`:
+
+```bash
+cd control && git checkout dev-long && git pull origin dev-long && cd ..
 ```
 
 ---
@@ -69,19 +74,17 @@ cmake --build --preset=Debug
 
 # Flash qua ST-Link
 STM32_Programmer_CLI -c port=SWD -w out/build/Debug/test_step.elf -v -rst
-
-# Chạy test tự động
-cd tools/hw-test
-$env:STEP_PORT = "COM8"
-python run_test.py test.log
 ```
 
-Xem chi tiết: [`firmware/README.md`](firmware/README.md) | [`firmware/docs/TESTING.md`](firmware/docs/TESTING.md)
+Xem chi tiết: [`firmware/README.md`](firmware/README.md)
 
 ### 2. Control Server (Rust)
 
 ```bash
-cd control/ArmServer
+# Dựng giao diện web trước (một lần, và sau mỗi lần sửa web)
+cd control/WebUI && npm ci && npm run build
+
+cd ../ArmServer
 
 # Chạy simulator (mặc định)
 cargo run --release
@@ -94,14 +97,22 @@ cargo run --release -- --backend hardware --port-device auto
 
 Xem chi tiết: [`control/README.md`](control/README.md)
 
+### 3. Thử hệ phân tầng bằng một câu lệnh
+
+```bash
+cd control
+VlaRunner/scripts/try_layers.sh "gắp khối đỏ rồi đặt sang bên trái"
+```
+
+Lệnh này tự mở một cánh tay mô phỏng riêng, chạy câu lệnh qua năm tầng, in việc từng tầng làm rồi tắt.
+Cần bản dựng release của arm-server (mục 2) và môi trường Python trong [`control/VlaRunner/README.md`](control/VlaRunner/README.md).
+
 ---
 
 ## Tài liệu tham khảo
 
 - `docs/` - Tài liệu chung đồ án
-- `firmware/docs/TESTING.md` - Báo cáo test phần cứng chi tiết (358 dòng)
-- `firmware/REPO_SUMMARY.md` - Phân tích codebase firmware
-- `control/docs/` - Tài liệu kiến trúc Rust server
+- `control/docs/` - Tài liệu kiến trúc; hệ phân tầng ở `control/docs/context/21-hierarchical-control.md`
 
 ---
 
@@ -111,7 +122,7 @@ Xem chi tiết: [`control/README.md`](control/README.md)
 |------------|----------|
 | A | Firmware: điều khiển motor, encoder, UART protocol |
 | B | Control: Rust server, kinematics, WebSocket API |
-| C | WebUI: Vue components, 3D visualization, control panel |
+| C | WebUI: React components, 3D visualization, control panel |
 | D | Integration: Firmware ↔ Control communication, test end-to-end |
 
 ---
@@ -120,7 +131,7 @@ Xem chi tiết: [`control/README.md`](control/README.md)
 
 - **Submodules** trỏ tới commit cụ thể trên GitHub. Khi cập nhật submodule:
   ```bash
-  cd control && git pull origin main && cd ..
+  cd control && git checkout dev-long && git pull origin dev-long && cd ..
   git add control && git commit -m "chore: update control submodule"
   ```
 - **Không commit** file build artifacts (`out/`, `target/`, `*.elf`, `*.map`)
