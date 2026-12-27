@@ -1,0 +1,115 @@
+\section{Giới thiệu đề tài}
+\label{sec:gioi-thieu}
+
+\subsection{Bối cảnh và lý do chọn đề tài}
+\label{sec:boi-canh}
+
+Để cánh tay robot gắp một vật rồi đặt sang chỗ khác, cách làm đơn giản nhất là viết sẵn một kịch bản chuyển động. Kịch bản đó chỉ đúng khi vật nằm đúng chỗ đã định. Khi vật bị dời đi, hoặc khi người dùng muốn gắp một vật khác, kịch bản phải được viết lại. Robot vì vậy cần khả năng tiếp nhận yêu cầu của con người bằng ngôn ngữ tự nhiên, tự quan sát bàn làm việc và chọn chuyển động phù hợp.
+
+Các mô hình ngôn ngữ--hình ảnh--hành động (Vision-Language-Action, VLA) là một hướng giải quyết. Chúng nhận ảnh, câu lệnh và trạng thái của robot rồi sinh ra hành động. OpenVLA và $\pi_0$ cho thấy tiềm năng của việc dùng mô hình huấn luyện sẵn cùng dữ liệu làm mẫu để xây dựng chính sách điều khiển tổng quát \cite{kim2024openvla,black2024pi0}. Tuy nhiên, một hệ thống robot thực tế không thể chỉ dựa vào mô hình VLA. Trước khi tay chuyển động, lệnh phải được chuyển thành hành động có cấu trúc, được kiểm tra khả năng thực hiện, được lập kế hoạch chuyển động và được giám sát an toàn.
+
+Từ nhu cầu đó, đề tài xây dựng một hệ thống điều khiển phân tầng cho cánh tay robot 6 bậc tự do. Mỗi tầng giải quyết một phần của bài toán, có thể từ chối phần việc không làm được và báo lý do lên tầng trên. Nhờ vậy, khi một tác vụ hỏng, có thể truy ra tầng nào gặp lỗi. Kết quả của đồ án cũng là nền tảng để thu thập dữ liệu và tinh chỉnh mô hình VLA trong Đồ án 2.
+
+\subsection{Mục tiêu và tiêu chí đánh giá}
+\label{sec:muc-tieu}
+
+\subsubsection{Mục tiêu tổng quát}
+
+Mục tiêu của đề tài là thiết kế và hiện thực một hệ thống điều khiển phân tầng có khả năng nhận lệnh bằng ngôn ngữ tự nhiên kết hợp với thông tin hình ảnh, nhận diện vật thể, lập kế hoạch chuyển động và điều khiển cánh tay robot 6 bậc tự do thực hiện tác vụ gắp và đặt an toàn trong môi trường mô phỏng.
+
+\subsubsection{Mục tiêu cụ thể}
+
+Mục tiêu tổng quát được chia thành bảy mục tiêu cụ thể, đánh mã từ MT01 đến MT07. Đề cương cũng quy định tám chỉ số nghiệm thu, đánh mã từ CS01 đến CS08. Bảng~\ref{bang:muc-tieu} gắn mỗi mục tiêu với chỉ tiêu, điều kiện đạt và cách kiểm tra.
+
+\begin{table}[H]
+\centering\footnotesize
+\caption{Mục tiêu cụ thể và tiêu chí đánh giá}
+\label{bang:muc-tieu}
+\begin{tabularx}{\textwidth}{@{}p{0.09\textwidth}p{0.23\textwidth}p{0.23\textwidth}p{0.25\textwidth}p{0.20\textwidth}@{}}
+\toprule
+\textbf{Mã} & \textbf{Mục tiêu} & \textbf{Chỉ tiêu, đơn vị} & \textbf{Điều kiện đạt} & \textbf{Cách kiểm tra} \\
+\midrule
+MT01 & Dựng mô hình cánh tay robot 6 bậc tự do và tay kẹp & Mô hình chạy được (có hoặc không) & Robot nhận lệnh khớp, lệnh mở và đóng tay kẹp, rồi chuyển động theo lệnh & Chạy trọn tác vụ trong mô phỏng \\
+MT02 & Tích hợp động học thuận, động học ngược và lập kế hoạch chuyển động & CS03: sai số vị trí (mm) và hướng (độ); CS06: độ trễ (giây) & Có lời giải động học ngược và quỹ đạo đã kiểm tra tới vị trí cần đến & Lưới vùng làm việc; so đường đi thật với đường đã kiểm tra \\
+MT03 & Nhận diện và định vị một số vật thể bằng camera cố định & Tỉ lệ tìm thấy (\%); sai số định vị (mm) & Trả về tên và tọa độ của vật trong hệ tọa độ robot & So với vị trí thật trong mô phỏng \\
+MT04 & Chuyển tập lệnh ngôn ngữ tự nhiên giới hạn thành hành động có cấu trúc & CS05: số câu chuyển đúng trên tổng số câu & Câu trong tập lệnh thành đúng hành động; câu không hiểu bị từ chối kèm lý do & Các bộ câu có đáp án \\
+MT05 & Tích hợp thao tác mở, đóng, gắp, thả và di chuyển vật & CS01: số lượt hoàn thành; CS02: số lần gắp thành công; CS04: thời gian (giây) & Vật được nhấc lên, đặt cách đích không quá 4~cm (2~cm khi xếp chồng), đúng độ cao, tay đã thả & Chấm từng lượt bằng vị trí thật của vật, trên cảnh mới \\
+MT06 & Giới hạn khớp, giới hạn vùng làm việc, kiểm tra va chạm, giới hạn thời gian và dừng khẩn cấp & CS07: số lần va chạm và vi phạm giới hạn; thời gian dừng (giây) & Lệnh vi phạm bị chặn trước khi chạy; khi luồng lệnh liên tục bị ngắt quá 200 mili giây, tay đứng yên; sau khi dừng, tay xê dịch không quá 1~mm & Gửi đích khớp ngẫu nhiên; đếm vật bị xê dịch; phép đo dừng; kiểm tra tự động \\
+MT07 & Đánh giá bằng chỉ số định lượng và ghi nhận trường hợp lỗi & Số chỉ số có số đo; CS08: số lượt phục hồi trên số lượt gặp lỗi & Cả tám chỉ số có số đo kèm điều kiện; lượt hỏng được ghi kèm lý do & Tổng hợp nhật ký của từng lượt \\
+\bottomrule
+\end{tabularx}
+\nguon{Nhóm thực hiện}
+\end{table}
+
+Đề cương không đặt ngưỡng số cho tám chỉ số. Vì vậy, báo cáo ghi số đo kèm điều kiện đo và không kết luận đạt hay không đạt chỉ từ một con số. Mức độ hoàn thành của từng mục tiêu được xét theo cột điều kiện đạt. Trong cột này, ngưỡng 4~cm và 2~cm dùng để chấm một lượt, ngưỡng 1~mm là tiêu chí đặt trước của phép đo dừng, còn 200 mili giây là giới hạn đã cài trong máy chủ điều khiển. Kết quả theo từng mã được tổng hợp ở mục~\ref{sec:ket-qua-muc-tieu}.
+
+\subsection{Đối tượng và phạm vi}
+\label{sec:pham-vi}
+
+Đối tượng nghiên cứu là cấu trúc điều khiển phân tầng, tức là cách các tầng hiểu lệnh, nhiệm vụ, kỹ năng, chuyển động và an toàn phối hợp để hoàn thành tác vụ gắp và đặt. Người sử dụng là người ra lệnh bằng câu tiếng Việt hoặc tiếng Anh và trả lời khi robot hỏi lại. Bảng~\ref{bang:pham-vi} phân biệt phần được thực hiện với phần không xử lý.
+
+\begin{table}[H]
+\centering\footnotesize
+\caption{Phạm vi thực hiện của đề tài}
+\label{bang:pham-vi}
+\begin{tabularx}{\textwidth}{@{}p{0.17\textwidth}p{0.45\textwidth}p{0.38\textwidth}@{}}
+\toprule
+\textbf{Khía cạnh} & \textbf{Trong phạm vi} & \textbf{Ngoài phạm vi} \\
+\midrule
+Đầu vào & Một câu lệnh tiếng Việt hoặc tiếng Anh trong tập lệnh giới hạn; ảnh màu và ảnh độ sâu của một camera cố định & Câu lệnh nằm ngoài tập lệnh: robot từ chối kèm lý do \\
+Đầu ra & Chuyển động của cánh tay và tay kẹp; thông báo kết quả, lý do từ chối hoặc câu hỏi lại & Đối thoại tự do \\
+Robot & Một cánh tay 6 bậc tự do và tay kẹp hai ngón với các lệnh mở, đóng, gắp, thả & Điều khiển từng ngón tay; nhiều robot \\
+Vật thể & Đề cương: ba đến năm loại vật và một số đích xác định trước. Đã làm: ba khối khác màu, một lon và ba chỗ đặt & Vật chưa biết trước: robot chỉ tránh, không gắp \\
+Tác vụ & Gắp, đặt, di chuyển, mở và đóng tay kẹp, dừng; làm thêm xếp tháp, đổi chỗ hai vật và dọn chỗ & Các thao tác khác \\
+Môi trường & Mô phỏng & Robot thật và toàn bộ quy trình chuyển từ mô phỏng sang thực tế \\
+Mô hình học sâu & Dùng mô hình ngôn ngữ--hình ảnh có sẵn để chọn vật; tinh chỉnh SmolVLA làm mốc so sánh & Huấn luyện VLA từ đầu; tinh chỉnh mô hình rất lớn \\
+\bottomrule
+\end{tabularx}
+\nguon{Nhóm thực hiện}
+\end{table}
+
+Tính theo hình dạng, bốn vật đã làm mới thuộc hai loại là khối lập phương và lon, ít hơn mức ba đến năm loại ghi trong đề cương. Việc điều khiển nhiều ngón tay, kiểm chứng trên robot thật và huấn luyện VLA được để lại cho Đồ án 2 và khóa luận.
+
+\subsection{Phương pháp thực hiện và sản phẩm}
+\label{sec:phuong-phap}
+
+Đề tài được thực hiện theo bốn bước: khảo sát, thiết kế và hiện thực từng khối, tích hợp, rồi đánh giá. Bảng~\ref{bang:ke-hoach} trình bày kế hoạch lập ở đầu học kỳ, trong đó mỗi giai đoạn gắn với một kết quả có thể kiểm tra.
+
+\begin{table}[H]
+\centering\footnotesize
+\caption{Kế hoạch thực hiện và kết quả của từng giai đoạn}
+\label{bang:ke-hoach}
+\begin{tabularx}{\textwidth}{@{}p{0.17\textwidth}p{0.47\textwidth}p{0.36\textwidth}@{}}
+\toprule
+\textbf{Thời gian} & \textbf{Công việc} & \textbf{Kết quả} \\
+\midrule
+Tuần 1--2 & Chốt robot, bàn tay, camera, môi trường mô phỏng, GPU và yêu cầu & Đặc tả hệ thống \\
+Tuần 3--4 & Dựng robot và môi trường mô phỏng & Robot chạy trong mô phỏng \\
+Tuần 5--6 & Tích hợp động học thuận, động học ngược và điều khiển tư thế & Điều khiển được đầu kẹp \\
+Tuần 7 & Lập kế hoạch chuyển động, giới hạn khớp, kiểm tra va chạm & Quỹ đạo an toàn \\
+Tuần 8 & Tay kẹp với tập lệnh đơn giản & Lệnh mở, đóng, gắp, thả \\
+Tuần 9 & Nhận diện và định vị vật thể & Vị trí và hướng của vật \\
+Tuần 10 & Cấu trúc hành động và bộ đọc câu lệnh & Câu lệnh thành hành động \\
+Tuần 11--12 & Tích hợp toàn hệ thống & Nguyên mẫu chạy từ đầu đến cuối \\
+Tuần 13 & Kiểm thử gắp và đặt & Bản trình diễn chính \\
+Tuần 14 & An toàn, xử lý lỗi và phục hồi & Kết quả về độ bền \\
+Tuần 15 & Đánh giá, viết báo cáo và làm video & Sản phẩm bàn giao \\
+\bottomrule
+\end{tabularx}
+\nguon{Nhóm thực hiện}
+\end{table}
+
+Tới lúc nộp báo cáo, các việc trong kế hoạch đều đã được thực hiện trong mô phỏng; phần chưa đạt hoặc chưa đánh giá được nêu ở Chương~\ref{sec:ket-luan}. Việc đánh giá không chỉ làm một lần ở cuối: với mỗi lần đo chính thức, cách đo được viết ra trước khi chạy, kết quả được dùng để làm phiên bản sau, và phiên bản sau được đo trên cảnh mới.
+
+Đề cương yêu cầu sáu sản phẩm:
+
+\begin{enumerate}
+    \item môi trường mô phỏng cánh tay robot 6 bậc tự do;
+    \item hệ thống chạy trọn từ câu lệnh tới chuyển động của robot;
+    \item các khối nhận thức, động học ngược, lập kế hoạch chuyển động, điều khiển tay kẹp và an toàn;
+    \item tác vụ gắp và đặt với nhiều vị trí và nhiều vật;
+    \item bộ kiểm tra, bảng số liệu và phân tích các trường hợp hỏng;
+    \item mã nguồn, báo cáo kỹ thuật và video.
+\end{enumerate}
+
+Chương~\ref{sec:co-so} trình bày cơ sở lý thuyết và lý do lựa chọn giải pháp. Chương~\ref{sec:thiet-ke} mô tả thiết kế và hiện thực các khối. Chương~\ref{sec:thu-nghiem} trình bày thử nghiệm. Chương~\ref{sec:ket-luan} đối chiếu kết quả với từng mục tiêu và nêu tình trạng của sáu sản phẩm trên.

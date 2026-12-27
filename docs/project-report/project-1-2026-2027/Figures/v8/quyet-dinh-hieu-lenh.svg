@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 916" role="img" aria-labelledby="quyet-dinh-hieu-lenh-title quyet-dinh-hieu-lenh-desc" font-family="'Times New Roman','Liberation Serif',serif">
+<title id="quyet-dinh-hieu-lenh-title">Khi nào robot làm ngay, hỏi lại hoặc từ chối</title>
+<desc id="quyet-dinh-hieu-lenh-desc">Lưu đồ của tầng hiểu lệnh phiên bản v9.</desc>
+<defs><marker id="quyet-dinh-hieu-lenh-m" markerUnits="userSpaceOnUse" markerWidth="16" markerHeight="13" refX="14" refY="6.5" orient="auto"><polygon points="0 0, 15 6.5, 0 13" fill="#111111"/></marker></defs>
+<rect width="960" height="916" fill="#ffffff"/>
+<path d="M 210 54 L 210 92" fill="none" stroke="#111111" stroke-width="1.7" marker-end="url(#quyet-dinh-hieu-lenh-m)"/>
+<path d="M 210 144 L 210 176" fill="none" stroke="#111111" stroke-width="1.7" marker-end="url(#quyet-dinh-hieu-lenh-m)"/>
+<path d="M 210 280 L 210 318" fill="none" stroke="#111111" stroke-width="1.7" marker-end="url(#quyet-dinh-hieu-lenh-m)"/>
+<path d="M 210 434 L 210 480" fill="none" stroke="#111111" stroke-width="1.7" marker-end="url(#quyet-dinh-hieu-lenh-m)"/>
+<path d="M 210 540 L 210 576" fill="none" stroke="#111111" stroke-width="1.7" marker-end="url(#quyet-dinh-hieu-lenh-m)"/>
+<path d="M 210 684 L 210 730" fill="none" stroke="#111111" stroke-width="1.7" marker-end="url(#quyet-dinh-hieu-lenh-m)"/>
+<path d="M 370 228 L 715 228" fill="none" stroke="#111111" stroke-width="1.7" marker-end="url(#quyet-dinh-hieu-lenh-m)"/>
+<path d="M 370 376 L 715 376" fill="none" stroke="#111111" stroke-width="1.7" marker-end="url(#quyet-dinh-hieu-lenh-m)"/>
+<path d="M 370 630 L 415 630" fill="none" stroke="#111111" stroke-width="1.7" marker-end="url(#quyet-dinh-hieu-lenh-m)"/>
+<path d="M 635 630 L 715 630" fill="none" stroke="#111111" stroke-width="1.7" marker-end="url(#quyet-dinh-hieu-lenh-m)"/>
+<path d="M 525 684 L 525 690 Q 525 695 530 695 L 825 695 Q 830 695 830 700 L 830 736" fill="none" stroke="#111111" stroke-width="1.7" marker-end="url(#quyet-dinh-hieu-lenh-m)"/>
+<path d="M 360 760 L 415 760" fill="none" stroke="#111111" stroke-width="1.7" marker-end="url(#quyet-dinh-hieu-lenh-m)"/>
+<path d="M 635 760 L 715 760" fill="none" stroke="#111111" stroke-width="1.7" marker-end="url(#quyet-dinh-hieu-lenh-m)"/>
+<path d="M 525 814 L 525 858" fill="none" stroke="#111111" stroke-width="1.7" marker-end="url(#quyet-dinh-hieu-lenh-m)"/>
+<text x="222" y="304" font-size="19" font-weight="400" text-anchor="start" fill="#111111">Không</text>
+<text x="222" y="462" font-size="19" font-weight="400" text-anchor="start" fill="#111111">Có</text>
+<text x="222" y="712" font-size="19" font-weight="400" text-anchor="start" fill="#111111">Không</text>
+<text x="382" y="214" font-size="19" font-weight="400" text-anchor="start" fill="#111111">Có</text>
+<text x="382" y="362" font-size="19" font-weight="400" text-anchor="start" fill="#111111">Không</text>
+<text x="382" y="616" font-size="19" font-weight="400" text-anchor="start" fill="#111111">Có</text>
+<text x="708" y="616" font-size="19" font-weight="400" text-anchor="end" fill="#111111">Không</text>
+<text x="645" y="686" font-size="19" font-weight="400" text-anchor="start" fill="#111111">Có</text>
+<text x="708" y="746" font-size="19" font-weight="400" text-anchor="end" fill="#111111">Có</text>
+<text x="537" y="842" font-size="19" font-weight="400" text-anchor="start" fill="#111111">Không</text>
+<rect x="110" y="10" width="200" height="44" rx="22" fill="#e6e6e6" stroke="#111111" stroke-width="1.6"/>
+<text x="210" y="38.8" font-size="20" font-weight="700" text-anchor="middle" fill="#111111">Câu lệnh</text>
+<rect x="60" y="92" width="300" height="52" rx="4" fill="#ffffff" stroke="#111111" stroke-width="1.6"/>
+<text x="210" y="124.8" font-size="20" font-weight="400" text-anchor="middle" fill="#111111">Luật đọc từng từ của câu</text>
+<polygon points="50,228 210,176 370,228 210,280" fill="#ffffff" stroke="#111111" stroke-width="1.6"/>
+<text x="210" y="222.8" font-size="20" font-weight="400" text-anchor="middle" fill="#111111">Luật giải thích</text>
+<text x="210" y="246.8" font-size="20" font-weight="400" text-anchor="middle" fill="#111111">được mọi từ?</text>
+<polygon points="50,376 210,318 370,376 210,434" fill="#ffffff" stroke="#111111" stroke-width="1.6"/>
+<text x="210" y="370.8" font-size="20" font-weight="400" text-anchor="middle" fill="#111111">Phần còn lại</text>
+<text x="210" y="394.8" font-size="20" font-weight="400" text-anchor="middle" fill="#111111">là lời tả một vật?</text>
+<rect x="60" y="480" width="300" height="60" rx="4" fill="#ffffff" stroke="#111111" stroke-width="1.6"/>
+<text x="210" y="504.8" font-size="20" font-weight="400" text-anchor="middle" fill="#111111">Định vị vật bằng camera,</text>
+<text x="210" y="528.8" font-size="20" font-weight="400" text-anchor="middle" fill="#111111">xét bảng màu và vị trí đo được</text>
+<polygon points="50,630 210,576 370,630 210,684" fill="#ffffff" stroke="#111111" stroke-width="1.6"/>
+<text x="210" y="624.8" font-size="20" font-weight="400" text-anchor="middle" fill="#111111">Luật chọn</text>
+<text x="210" y="648.8" font-size="20" font-weight="400" text-anchor="middle" fill="#111111">được một vật?</text>
+<rect x="60" y="730" width="300" height="60" rx="4" fill="#ffffff" stroke="#111111" stroke-width="1.6"/>
+<text x="210" y="754.8" font-size="20" font-weight="400" text-anchor="middle" fill="#111111">VLM cho xác suất của từng</text>
+<text x="210" y="778.8" font-size="20" font-weight="400" text-anchor="middle" fill="#111111">vật được đánh số trên ảnh</text>
+<rect x="715" y="204" width="230" height="48" rx="24" fill="#e6e6e6" stroke="#111111" stroke-width="1.6"/>
+<text x="830" y="234.8" font-size="20" font-weight="700" text-anchor="middle" fill="#111111">Làm theo lệnh</text>
+<rect x="715" y="352" width="230" height="48" rx="24" fill="#e6e6e6" stroke="#111111" stroke-width="1.6"/>
+<text x="830" y="382.8" font-size="20" font-weight="700" text-anchor="middle" fill="#111111">Từ chối, nêu lý do</text>
+<polygon points="415,630 525,576 635,630 525,684" fill="#ffffff" stroke="#111111" stroke-width="1.6"/>
+<text x="525" y="624.8" font-size="20" font-weight="400" text-anchor="middle" fill="#111111">Còn điểm</text>
+<text x="525" y="648.8" font-size="20" font-weight="400" text-anchor="middle" fill="#111111">chưa chắc?</text>
+<rect x="715" y="606" width="230" height="48" rx="24" fill="#e6e6e6" stroke="#111111" stroke-width="1.6"/>
+<text x="830" y="636.8" font-size="20" font-weight="700" text-anchor="middle" fill="#111111">Làm theo lệnh</text>
+<polygon points="415,760 525,706 635,760 525,814" fill="#ffffff" stroke="#111111" stroke-width="1.6"/>
+<text x="525" y="754.8" font-size="20" font-weight="400" text-anchor="middle" fill="#111111">Có vật đạt</text>
+<text x="525" y="778.8" font-size="20" font-weight="400" text-anchor="middle" fill="#111111">từ 0,15?</text>
+<rect x="715" y="736" width="230" height="48" rx="24" fill="#e6e6e6" stroke="#111111" stroke-width="1.6"/>
+<text x="830" y="766.8" font-size="20" font-weight="700" text-anchor="middle" fill="#111111">Hỏi lại người dùng</text>
+<rect x="410" y="858" width="230" height="48" rx="24" fill="#e6e6e6" stroke="#111111" stroke-width="1.6"/>
+<text x="525" y="888.8" font-size="20" font-weight="700" text-anchor="middle" fill="#111111">Từ chối, nêu lý do</text>
+</svg>

@@ -1,0 +1,332 @@
+% Chương 3. Mô tả theo mã nguồn trong control/ (hệ thống phiên bản 3.3, tầng hiểu lệnh v9).
+\section{Phân tích, thiết kế và triển khai}
+\label{sec:thiet-ke}
+
+Chương này trình bày hệ thống nhận một câu lệnh, xử lý và trả kết quả như thế nào. Nội dung đi từ yêu cầu, kiến trúc tổng thể, thiết kế từng tầng tới cách triển khai trong mô phỏng. Nếu không ghi khác, các mô tả ứng với phiên bản 3.3 và tầng hiểu lệnh v9.
+
+\subsection{Yêu cầu hệ thống}
+\label{sec:yeu-cau}
+
+\subsubsection{Yêu cầu chức năng}
+\label{sec:yeu-cau-chuc-nang}
+
+Hệ thống có một tác nhân chính là người dùng, người gõ câu lệnh, trả lời câu hỏi của robot và có thể yêu cầu dừng bất cứ lúc nào. Bảng~\ref{bang:yeu-cau-chuc-nang} liệt kê các chức năng, điều kiện bắt đầu, phản hồi và ngoại lệ. Mã mục tiêu MT được định nghĩa ở mục~\ref{sec:muc-tieu}.
+
+\begin{longtable}{p{0.20\textwidth}p{0.20\textwidth}p{0.28\textwidth}p{0.32\textwidth}}
+\caption{Yêu cầu chức năng của hệ thống.}\label{bang:yeu-cau-chuc-nang}\\
+\toprule
+\textbf{Chức năng} & \textbf{Điều kiện bắt đầu} & \textbf{Thao tác và phản hồi} & \textbf{Ngoại lệ} \\
+\midrule
+Hiểu câu lệnh tiếng Việt hoặc tiếng Anh (MT04) & Người dùng gõ một câu & Đổi câu thành danh sách hành động có cấu trúc & Câu phủ định, thiếu ý hoặc có từ lạ: từ chối, nêu lý do; chưa chắc vật nào: hỏi lại \\
+Định vị vật (MT03) & Tay đã về tư thế quan sát & Trả tên và tọa độ của vật đã biết, hộp bao của vật lạ & Không thấy vật cần tìm: chụp lại, sau ba lần thì báo lỗi \\
+Gắp và đặt (MT05) & Biết vật và chỗ đặt & Gắp, mang, đặt, rồi chụp ảnh kiểm tra & Gắp hụt, rơi hoặc đặt lệch: thử lại, tối đa ba lần thử cho mỗi vật, kể cả lần đầu \\
+Thực hiện mục tiêu nhiều bước: đổi chỗ, xếp tháp, dọn chỗ (MT05) & Các vật cần dùng đều được nhìn thấy & Tách mục tiêu thành các bước gắp và đặt & Hết chỗ trống hoặc vật không đứng vững: từ chối \\
+Tìm cách khác khi bị vướng (MT02, MT06) & Đường đi bị từ chối vì vật cản & Tìm đường vòng, đổi hướng kẹp hoặc dời vật cản & Câu lệnh không nhắc tới vật cần dời: hỏi trước; vật lạ: không dời, báo lý do \\
+Mở, đóng tay kẹp; đưa tay tới một chỗ hoặc về tư thế chờ (MT01, MT05) & Chương trình đang giữ quyền điều khiển & Tay chuyển động theo lệnh & Chương trình khác đang điều khiển tay: báo và không làm \\
+Dừng và dừng khẩn cấp (MT06) & Bất cứ lúc nào & Tay hãm lại và giữ vị trí & Không chờ các lệnh đang xếp hàng \\
+\bottomrule
+\end{longtable}
+\nguon{Nhóm thực hiện}
+
+Mọi ngoại lệ trong bảng đều kết thúc bằng một thông báo có lý do. Hệ thống không đoán khi thiếu thông tin, vì một phỏng đoán sai sẽ làm robot chuyển động sai.
+
+\subsubsection{Yêu cầu phi chức năng}
+\label{sec:yeu-cau-phi-chuc-nang}
+
+Đề cương nêu tám chỉ số đánh giá nhưng không đặt ngưỡng số. Vì vậy Bảng~\ref{bang:yeu-cau-phi-chuc-nang} chỉ ghi thuộc tính cần có, cách kiểm tra và mục tiêu liên quan. Các giá trị trong bảng là giới hạn do thiết kế đặt ra, không phải kết quả đo. Mã TN chỉ kịch bản thử; kịch bản và kết quả nằm ở Chương~\ref{sec:thu-nghiem}.
+
+\begin{longtable}{p{0.17\textwidth}p{0.38\textwidth}p{0.32\textwidth}p{0.13\textwidth}}
+\caption{Yêu cầu phi chức năng và cách kiểm tra.}\label{bang:yeu-cau-phi-chuc-nang}\\
+\toprule
+\textbf{Thuộc tính} & \textbf{Yêu cầu thiết kế} & \textbf{Cách kiểm tra} & \textbf{Mục tiêu} \\
+\midrule
+An toàn & Cả chương trình chuyển động được kiểm tra trước khi khớp đầu tiên cử động & Gửi đích khớp ngẫu nhiên; đếm vật bị xê dịch ngoài ý muốn (TN12, TN13, TN14) & MT06 \\
+Khả năng dừng & Lệnh dừng được nhận từ mọi máy khách và đi trước các lệnh khác & Đo thời gian từ lúc gửi lệnh tới lúc tay đứng yên (TN13) & MT06 \\
+Mất tín hiệu & Lệnh gửi liên tục bị ngắt quá 200 ms thì tay giữ vị trí & Bài kiểm tra tự động của máy chủ & MT06 \\
+Độ chính xác & Vật đặt cách đích không quá 4 cm, hoặc 2 cm khi đặt chồng & So với vị trí thật trong mô phỏng (TN04, TN11) & MT03, MT05 \\
+Độ tin cậy của phần hiểu lệnh & Câu chưa chắc phải thành câu hỏi hoặc lời từ chối & Các bộ câu có đáp án (TN05 đến TN09) & MT04 \\
+Độ trễ & Ghi được thời gian của phần hiểu lệnh, nhận thức, lập kế hoạch và chuyển động & Nhật ký thời gian của từng lượt (TN18) & MT02, MT07 \\
+Khả năng phục hồi & Tầng gặp lỗi tự xử lý trước, hết cách mới báo lên tầng trên & Cảnh có vật cản, chỗ đặt có vật, khối bị đè (TN14, TN16) & MT07 \\
+Khả năng truy vết & Mỗi bước ghi tầng xử lý, kết quả và mã lỗi & Đọc nhật ký của lượt chạy & MT07 \\
+\bottomrule
+\end{longtable}
+\nguon{Nhóm thực hiện}
+
+\subsection{Kiến trúc tổng thể}
+\label{sec:kien-truc}
+
+Hệ thống gồm năm tầng xếp từ trừu tượng tới cụ thể và một khối nhận thức dùng chung. Hình~\ref{hinh:kien-truc} thể hiện câu hỏi mà mỗi tầng phải trả lời và dữ liệu trao đổi giữa các tầng.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{Figures/v8/kien-truc-phan-tang.png}
+\caption{Kiến trúc năm tầng và khối nhận thức RGB-D}
+\label{hinh:kien-truc}
+\nguon{Nhóm thực hiện}
+\end{figure}
+
+Trong hình, mũi tên liền đi xuống là yêu cầu, mũi tên đứt đi lên là kết quả hoặc lý do chưa làm được. Mỗi tầng chỉ giao cho tầng dưới một việc nhỏ và cụ thể hơn. Khối nhận thức không phải một tầng: nó cung cấp vị trí vật cho các tầng từ L1 tới L4 nhưng không ra quyết định. Tầng an toàn (L5) là nơi duy nhất cho phép tay chuyển động. Ranh giới của hệ thống nằm giữa câu lệnh của người dùng ở trên và cánh tay cùng bàn thao tác ở dưới.
+
+Bảng~\ref{bang:khoi} mô tả đầu vào, nhiệm vụ, đầu ra và giao tiếp của từng khối trong hình.
+
+\begin{longtable}{p{0.16\textwidth}p{0.21\textwidth}p{0.23\textwidth}p{0.20\textwidth}p{0.20\textwidth}}
+\caption{Các khối của hệ thống.}\label{bang:khoi}\\
+\toprule
+\textbf{Khối} & \textbf{Đầu vào} & \textbf{Nhiệm vụ} & \textbf{Đầu ra} & \textbf{Giao tiếp} \\
+\midrule
+Tầng hiểu lệnh (L1) & Câu lệnh, vật đang cầm; ảnh và vị trí vật khi cần & Xác định hành động, vật và chỗ đặt & Danh sách hành động hoặc câu hỏi & Lời gọi hàm trong chương trình Python \\
+Tầng nhiệm vụ (L2) & Danh sách hành động, vị trí vật, vật lạ & Sắp thứ tự, thêm bước dọn chỗ, chọn chỗ trống & Các bước gắp, đặt; câu hỏi trước khi dời vật & Lời gọi hàm \\
+Tầng kỹ năng (L3) & Một vật và một đích & Chọn cách kẹp, kiểm tra kết quả, thử lại & Điểm gắp, hướng ngón, độ mở, vật đang cầm & Lời gọi hàm \\
+Tầng chuyển động (L4) & Tư thế tay kẹp, các hộp bao & Tìm góc khớp, độ nghiêng và đường đi & Chương trình chuyển động & Tin nhắn JSON qua WebSocket tới máy chủ \\
+Tầng an toàn (L5) & Chương trình chuyển động, yêu cầu dừng & Cho phép hoặc từ chối cả chương trình, điều khiển động cơ & Lệnh động cơ; trạng thái hoặc lý do từ chối & Tin nhắn qua WebSocket; vòng điều khiển 200 Hz \\
+Khối nhận thức RGB-D & Ảnh màu, ảnh độ sâu, thông số camera & Nhận tên và định vị vật; khoanh vùng vật lạ & Vị trí vật đã biết, hộp bao vật lạ & Lời gọi hàm từ L1 tới L4 \\
+\bottomrule
+\end{longtable}
+\nguon{Nhóm thực hiện}
+
+Hai quy tắc giữ ranh giới giữa các khối. Thứ nhất, mô hình ngôn ngữ--hình ảnh chỉ chọn vật trong số các vật camera đã tìm thấy, không sinh tọa độ hay góc khớp; nếu chọn sai, nó cũng không thể đưa tay tới một nơi chưa được đo. Thứ hai, tầng an toàn không sửa đường đi. Nó nhận hoặc từ chối nguyên chương trình, nên đường được kiểm tra cũng là đường được ra lệnh chạy.
+
+Hình~\ref{hinh:trinh-tu} minh họa sự phối hợp giữa các khối qua một lượt chạy thật trong mô phỏng, với một vật lạ đứng giữa khối đỏ và chỗ đặt.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{Figures/v8/trinh-tu-mot-cau-lenh.png}
+\caption{Trình tự xử lý câu “gắp khối đỏ rồi đặt sang bên trái” khi đường thẳng bị chặn}
+\label{hinh:trinh-tu}
+\nguon{Nhóm thực hiện}
+\end{figure}
+
+Thời gian đi từ trên xuống, mũi tên đứt là câu trả lời. Hình lược bớt các câu hỏi động học ngược. Điểm cần chú ý là đoạn tô xám: máy chủ từ chối đường thẳng vì vướng vật lạ, tầng chuyển động hỏi một đường vòng rồi gửi lại, và đường vòng vẫn phải qua kiểm tra như mọi chương trình khác. Việc máy chủ báo đã chạy xong chưa có nghĩa là đã làm xong việc. Tầng kỹ năng còn chụp ảnh để xác nhận khối nằm đúng chỗ rồi mới báo kết quả.
+
+Bảng~\ref{bang:doi-chieu-de-tai} đối chiếu từng phần của tên đề tài với phần đã hiện thực.
+
+\begin{table}[H]
+\caption{Đối chiếu tên đề tài với hệ thống đã hiện thực.}\label{bang:doi-chieu-de-tai}
+\begin{tabularx}{\textwidth}{p{0.22\textwidth}p{0.52\textwidth}p{0.26\textwidth}}
+\toprule
+\textbf{Trong tên đề tài} & \textbf{Đã hiện thực} & \textbf{Số liệu} \\
+\midrule
+Cánh tay robot 6 bậc tự do & Panthera-HT trong máy chủ mô phỏng, động học thuận và ngược, tay kẹp hai ngón & Mục~\ref{muc-16-16} \\
+Điều khiển phân tầng & Năm tầng; mỗi tầng có thể từ chối và trả lý do lên tầng trên & Mục~\ref{muc-16-4}, \ref{muc-16-11}, \ref{muc-16-19} \\
+Ngôn ngữ & Luật đọc câu tiếng Việt và tiếng Anh; câu không hiểu thì từ chối có lý do & Mục~\ref{muc-16-7} \\
+Thị giác & Camera RGB-D cố định, định vị vật, kiểm tra lại sau khi gắp và đặt & Mục~\ref{muc-16-6} \\
+Đa phương thức & Tầng hiểu lệnh dùng câu lệnh, ảnh và tọa độ đo được & Mục~\ref{muc-16-8} \\
+An toàn & Giới hạn khớp, tự va chạm, mặt bàn, vật camera thấy, vật đang cầm, dừng và dừng khẩn cấp & Mục~\ref{muc-16-9}, \ref{muc-16-19} \\
+\bottomrule
+\end{tabularx}
+\nguon{Nhóm thực hiện}
+\end{table}
+
+\subsection{Thiết kế chi tiết}
+\label{sec:chi-tiet}
+
+\subsubsection{Khối nhận thức RGB-D}
+\label{sec:nhan-thuc}
+
+\textbf{Đầu vào.} Khối nhận thức nhận một ảnh màu và một ảnh độ sâu 640 × 480 điểm từ camera cố định, thông số trong của camera, vị trí camera so với chân robot và ảnh độ sâu dự kiến khi bàn trống. Trước khi chụp, tay về tư thế quan sát để không che bàn. Nếu đang cầm vật, tay về tư thế chờ giữ cho vật không đổ nghiêng.
+
+\textbf{Phương pháp.} Mỗi điểm ảnh có độ sâu hợp lệ được đổi thành một điểm ba chiều trong hệ tọa độ của robot theo công thức~(\ref{eq:diem-anh}) và (\ref{eq:doi-he}).
+
+Ba khối lập phương được nhận theo màu, lon được nhận theo chiều cao và bề mặt không màu. Mặt trên của mỗi cụm điểm cho biết tâm vật và góc xoay của khối. Khối bị một vật khác đè lên được suy ra từ mặt bên và vị trí của vật nằm trên. Phần độ sâu nhô lên khỏi bàn mà không thuộc cánh tay hay vật đã biết được gom thành hộp bao, gọi là vật lạ. Hệ thống không dùng mô hình học máy và không dùng marker ở khối này.
+
+\textbf{Đầu ra và xử lý lỗi.} Đầu ra là vị trí của từng vật đã biết và danh sách hộp bao có tên \texttt{unknown\_1}, \texttt{unknown\_2}, v.v. Mỗi lần quan sát chụp tối đa ba ảnh nếu còn thiếu vật, vì nhiễu của mỗi ảnh khác nhau. Vật không đủ rõ thì vắng mặt trong kết quả. Khi hai vật cùng giống lon, khối nhận thức không báo lon nào thay vì chọn bừa. Tầng cần vật đó sẽ báo mã \texttt{not\_found}.
+
+\subsubsection{Tầng hiểu lệnh (L1)}
+\label{sec:hieu-lenh}
+
+\textbf{Đầu vào và đầu ra.} Tầng hiểu lệnh nhận câu lệnh, vật đang cầm và vật được nhắc tới ở câu trước. Đầu ra là một danh sách hành động. Ví dụ, câu “gắp khối đỏ rồi đặt sang bên trái” cho kết quả:
+
+\begin{verbatim}
+[{"action": "pick",  "object": "red_cube"},
+ {"action": "place", "object": "red_cube", "location": "left"}]
+\end{verbatim}
+
+Các hành động đơn gồm \texttt{pick}, \texttt{place}, \texttt{move\_to}, \texttt{open\_hand}, \texttt{close\_hand} và \texttt{stop}. Ba mục tiêu nhiều bước là \texttt{swap} (đổi chỗ), \texttt{tower} (xếp tháp) và \texttt{clear} (dọn trống). Tầng này không đưa ra tọa độ và không tự thêm bước.
+
+\textbf{Phương pháp.} Luật đọc câu trước, theo ba bậc: từ, cụm từ, mệnh đề. Mọi từ trong câu đều phải được giải thích; một từ lạ dẫn tới lời từ chối hoặc câu hỏi chứ không dẫn tới phỏng đoán. Hình~\ref{hinh:hieu-lenh} cho thấy khi nào robot làm ngay, khi nào hỏi lại và khi nào từ chối.
+
+Chỉ phần tả vật, chẳng hạn “khối gần robot nhất” hay “khối có màu giống bầu trời”, mới cần nhìn bàn. Hệ thống lần lượt dùng ba căn cứ:
+
+\begin{enumerate}
+\item Bảng màu của các đồ vật quen thuộc, ví dụ bầu trời ứng với màu xanh dương. Nếu đồ vật có nhiều màu, robot hỏi lại.
+\item Luật vị trí tính trên tọa độ camera đo được. Nếu hai vật đứng đầu chênh nhau chưa tới 1,5 cm, robot từ chối và đề nghị nói rõ màu.
+\item Mô hình Qwen3-VL-2B. Ảnh được đánh số từng vật; hệ thống đọc xác suất của các chữ số từ 0 tới số vật, trong đó 0 nghĩa là không có vật nào khớp.
+\end{enumerate}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{Figures/v8/quyet-dinh-hieu-lenh.png}
+\caption{Quyết định của tầng hiểu lệnh v9 với một câu lệnh}
+\label{hinh:hieu-lenh}
+\nguon{Nhóm thực hiện}
+\end{figure}
+
+Lưu đồ bắt đầu từ câu lệnh và kết thúc ở một trong ba kết quả. Khi chỉ có mô hình đưa ra câu trả lời, robot luôn hỏi lại. Vật có xác suất dưới 0,15 thì không đáng để hỏi và câu bị từ chối. Hình lược bớt trường hợp từ như “kim loại” hoặc “tròn”: luật hiểu là lon, nhưng robot hỏi lại nếu ảnh nghiêng về một vật khác với xác suất từ 0,5. Mô hình chạy ở luồng riêng nên lệnh dừng vẫn được nghe trong lúc chờ. Khi không nạp mô hình, bảng màu và luật vị trí vẫn dùng được trên trang thử nghiệm.
+
+\textbf{Mã lỗi và xử lý.} Câu trống, phủ định, thiếu ý, có từ lạ hoặc không rõ nghĩa đều có mã riêng, liệt kê ở Bảng~\ref{bang:ma-loi}. Khi câu trước thiếu một chi tiết, người dùng có thể chỉ nói phần còn thiếu, ví dụ “xanh lá”, và robot ghép với câu trước. Khi robot hỏi, câu “đồng ý” cho phép làm tiếp, câu “không” kết thúc với mã \texttt{cancelled}, còn một câu lệnh mới thay thế câu hỏi.
+
+\subsubsection{Tầng nhiệm vụ (L2)}
+\label{sec:nhiem-vu}
+
+\textbf{Đầu vào.} Tầng nhiệm vụ nhận danh sách hành động cùng cảnh vừa quan sát, gồm vật đã biết, vật lạ, vật đang cầm và vị trí camera.
+
+\textbf{Phương pháp.} Trước khi tay cử động, tầng này diễn thử cả câu lệnh trên một bản sao của cảnh. Nó kiểm tra vật cần gắp có bị đè không, chỗ đặt có trống không và tay có đang bận không. Vật đã biết nằm chắn chỗ thì được thêm một bước dời sang chỗ trống. Chỗ trống được tìm trên lưới cách nhau 2 cm, trong vùng tay với tới và camera nhìn thấy, cách tâm vật đã biết ít nhất 9 cm và cách cạnh vật lạ ít nhất 6,5 cm. Các mục tiêu \texttt{swap}, \texttt{tower} và \texttt{clear} được tách thành bước gắp và đặt tại đây.
+
+\textbf{Đầu ra.} Đầu ra là danh sách bước, mỗi bước do hệ thống tự thêm đều ghi lý do. Nếu phải dời một vật mà câu lệnh không nhắc tới, tầng nhiệm vụ dừng lại và hỏi người dùng.
+
+\textbf{Xử lý lỗi.} Vật lạ không bao giờ bị dời; nếu nó chiếm chỗ đặt, robot báo \texttt{occupied}. Lon không được đặt lên khối vì rộng hơn khối (\texttt{unstable}). Khi tay không tới được chỗ trống do chính tầng này chọn, nó thử chỗ khác, tối đa sáu chỗ. Khi tầng dưới báo đường bị một vật đã biết chắn, tầng này lập lại kế hoạch để dời vật đó trước, tối đa ba vật cho mỗi câu lệnh. Sau bước cuối, cả câu lệnh được đối chiếu lại với ảnh; vật đã bị xê dịch khỏi chỗ đặt được làm lại, tối đa hai lần.
+
+\subsubsection{Tầng kỹ năng (L3)}
+\label{sec:ky-nang}
+
+\textbf{Đầu vào và đầu ra.} Tầng kỹ năng nhận một vật và một đích, trả cho tầng chuyển động điểm gắp, hướng ngón, độ mở tay kẹp và mô tả vật đang cầm. Mô tả này gồm kích thước, hướng và khối lượng lấy từ danh mục: 60 g cho khối, 150 g cho lon.
+
+\textbf{Phương pháp.} Khối có ba hướng kẹp song song với các mặt, lon có sáu hướng. Hướng có nhiều chỗ trống cho hai ngón nhất được xét trước. Tay khép ở độ cao 4 mm trên tâm khối, hoặc 30 mm trên tâm lon. Vật được đặt xuống với cùng độ nghiêng như lúc gắp.
+
+\textbf{Kiểm tra.} Sau khi nhấc, vật được coi là còn trong tay nếu tay kẹp không khép được hết và camera không thấy vật nằm lại phía dưới. Sau khi đặt, vật phải cách đích không quá 4 cm, hoặc 2 cm khi đặt chồng, và lệch độ cao dưới 1,5 cm. Nếu chỗ đặt bị che, robot báo rằng camera không kiểm tra được.
+
+\textbf{Xử lý lỗi.} Các mã \texttt{grasp\_failed}, \texttt{dropped} và \texttt{misplaced} dẫn tới việc quan sát lại rồi thử lại, tối đa ba lần thử cho mỗi vật, kể cả lần đầu. Khối đã tuột một lần thì lần sau được kẹp sâu hơn, ngang tâm khối. Nếu vật rơi đúng chỗ cần đặt, robot để nguyên. Khi phải chờ câu lệnh sau, tay giữ vật thẳng đứng ở trước chân robot; nếu chỗ đó vướng vật lạ, tay chờ lệch sang một bên.
+
+\subsubsection{Tầng chuyển động (L4)}
+\label{sec:chuyen-dong}
+
+\textbf{Đầu vào và đầu ra.} Tầng chuyển động nhận tư thế tay kẹp và các hộp bao xung quanh. Đầu ra là một chương trình chuyển động, tức danh sách điểm dừng; mỗi điểm gồm sáu góc khớp, độ mở tay kẹp và thời gian chờ. Chương trình gửi kèm vật cản và vật đang cầm. Phần lập kế hoạch nằm trong chương trình Python, còn phép tính động học ngược và tìm đường vòng do máy chủ thực hiện khi được hỏi.
+
+\textbf{Động học ngược.} Máy chủ tìm sáu góc khớp bằng phương pháp bình phương tối thiểu có giảm chấn, điều chỉnh hệ số theo Levenberg--Marquardt. Bước lặp là công thức~(\ref{eq:dong-hoc-nguoc}). Lời giải được nhận khi sai lệch vị trí không quá 0,1 mm và sai lệch hướng không quá 0,05 độ.
+
+\textbf{Độ nghiêng của tay.} Tay hướng thẳng xuống khi có thể. Khi vật ở xa, tay nghiêng ra ngoài theo từng nấc 10 độ, tới 50 độ, và chỉ nghiêng vừa đủ để với tới. Khi vật bên cạnh chặn mọi hướng thẳng đứng, tay thử nghiêng sang bên 10, 20 và 30 độ. Ngoài 62 cm tính từ chân robot, hệ thống không thử nghiêng nữa.
+
+\textbf{Đường vòng.} Khi máy chủ từ chối đường tới điểm dừng đầu tiên, tầng chuyển động hỏi một đường vòng. Máy chủ tìm bằng RRT-Connect trong không gian khớp rồi rút ngắn đường tìm được \cite{kuffner2000rrtconnect}. Khoảng hở được thử lần lượt là 20, 10 và 3 mm, với tối đa 6000 mẫu hoặc 1,5 giây cho mỗi lần tìm. Vật đang cầm không nghiêng quá 45 độ. Không tìm thấy đường chưa chứng minh là không có đường.
+
+\textbf{Mã lỗi.} Tầng này báo \texttt{unreachable} khi không có góc khớp phù hợp và \texttt{blocked} khi mọi cách đều vướng, kèm tên vật cản để tầng nhiệm vụ biết cần dời vật nào.
+
+\subsubsection{Tầng an toàn (L5)}
+\label{sec:an-toan}
+
+\textbf{Đầu vào và đầu ra.} Tầng an toàn nằm trong máy chủ điều khiển viết bằng Rust. Nó nhận chương trình chuyển động, câu hỏi động học, câu hỏi đường vòng, lệnh giữ và lệnh dừng khẩn cấp. Đầu ra là lệnh cho động cơ 200 lần mỗi giây, cùng trạng thái hoặc lý do từ chối gửi trở lại.
+
+\textbf{Kiểm tra trước khi chạy.} Mọi điểm dừng và mọi đoạn nối, tính từ đích hiện tại, đều được kiểm tra trước khi khớp đầu tiên cử động. Các điểm trên đường cách nhau không quá 0,02 rad và mỗi đoạn có ít nhất 24 điểm. Phép kiểm tra gồm giới hạn khớp, tự va chạm, mặt bàn, các hộp bao được gửi kèm và vật đang cầm. Khoảng chừa là 4 mm quanh tay và 2 mm quanh vật đang cầm. Chương trình cần hơn 600 ms để kiểm tra bị từ chối.
+
+\textbf{Điều khiển khi mang vật.} Từ phiên bản 3.2, bộ điều khiển biết khối lượng của vật đang cầm và cộng thêm mô-men nâng vật theo công thức~(\ref{eq:bu-tai}). Phần bù chỉ ứng với phần trọng lượng mà các khớp cảm nhận được và không vượt quá khối lượng đã khai, tối đa 0,5 kg.
+
+\textbf{Quyền điều khiển và dừng.} Tại một thời điểm chỉ một máy khách được điều khiển tay. Lệnh giữ và dừng khẩn cấp thì nhận từ mọi máy khách, đi trước mọi hàng đợi và hãm với gia tốc ít nhất 2 rad/s². Việc tìm đường vòng chạy ở luồng riêng để không làm chậm lệnh dừng. Lệnh gửi liên tục bị ngắt quá 200 ms, hoặc máy khách đang điều khiển mất kết nối, thì tay giữ vị trí.
+
+\textbf{Giới hạn.} Tầng an toàn chỉ biết các vật trên bàn qua hộp bao gửi kèm, nên không thể từ chối vì một vật mà camera không thấy. Tay cũng có thể lệch khỏi đường đã kiểm tra nhiều hơn khoảng chừa 2 mm; số đo nằm ở mục~\ref{muc-16-13}.
+
+\subsubsection{Mã lỗi, phục hồi và hỏi lại}
+\label{sec:xu-ly-loi}
+
+Tầng không làm được việc báo lên một mã lỗi, một thông báo, dấu hiệu có nên quan sát lại hay không và tên các vật cản. Bảng~\ref{bang:ma-loi} liệt kê các mã theo nơi phát sinh.
+
+\begin{longtable}{p{0.17\textwidth}p{0.36\textwidth}p{0.47\textwidth}}
+\caption{Mã lỗi, nguyên nhân và cách xử lý.}\label{bang:ma-loi}\\
+\toprule
+\textbf{Nơi báo} & \textbf{Mã} & \textbf{Nguyên nhân và cách xử lý} \\
+\midrule
+L1 & \texttt{empty}, \texttt{negation}, \texttt{incomplete}, \texttt{unsupported\_object}, \texttt{invalid\_order} & Câu trống, phủ định, thiếu ý, nói về vật không có hoặc sai thứ tự; robot không làm và nêu lý do \\
+L1 & \texttt{unknown\_word}, \texttt{ambiguous} & Có từ lạ hoặc nhiều cách hiểu; nếu là lời tả vật thì xét tiếp bằng ảnh, nếu không thì người dùng nói lại \\
+L1 & \texttt{vlm\_refused}, \texttt{vlm\_invalid} & Không có vật khớp với lời tả, hoặc vật được chọn không có trong ảnh; robot không làm \\
+L1 & \texttt{confirm\_meaning}, \texttt{cancelled} & Câu hỏi xác nhận ý người dùng; người dùng trả lời không \\
+L2 & \texttt{confirm\_move} & Câu hỏi trước khi dời vật không được nhắc tới \\
+L2 & \texttt{occupied}, \texttt{no\_room}, \texttt{unstable}, \texttt{hand\_full} & Chỗ đặt có vật không dời được, hết chỗ trống, vật không đứng vững hoặc tay đang bận; báo người dùng \\
+Nhận thức & \texttt{not\_found} & Không thấy vật; chụp lại, tối đa ba lần \\
+L3 & \texttt{grasp\_failed}, \texttt{dropped}, \texttt{misplaced} & Gắp hụt, rơi vật hoặc đặt lệch; L3 quan sát và thử lại \\
+L4 & \texttt{unreachable} & Không với tới; L2 đổi chỗ trống nếu chỗ đó do L2 chọn, nếu không thì báo người dùng \\
+L4 & \texttt{blocked} & Không có đường; L3 quan sát và thử thêm một lần, sau đó L2 dời vật đã biết đang chắn \\
+L5 & \texttt{motion\_refused} & Chương trình bị từ chối; L4 tìm đường vòng, đổi hướng kẹp hoặc nghiêng tay \\
+L5 & \texttt{motion\_failed}, \texttt{no\_control}, \texttt{stopped} & Chuyển động không xong, chương trình khác đang điều khiển, hoặc có lệnh dừng; không tự thử lại \\
+\bottomrule
+\end{longtable}
+\nguon{Nhóm thực hiện}
+
+Mỗi lỗi được xử lý ở tầng thấp nhất có khả năng xử lý. Hai mã \texttt{confirm\_meaning} và \texttt{confirm\_move} là câu hỏi, không phải thất bại. Hình~\ref{hinh:tro-ngai} trình bày thứ tự xử lý khi một bước gắp hoặc đặt gặp trở ngại.
+
+Nhánh bên trái xử lý lỗi thao tác: tay đã chạy nhưng vật chưa đạt, nên tầng kỹ năng chụp ảnh và thử lại, tối đa ba lần thử cho mỗi vật, kể cả lần đầu. Nhánh bên phải xử lý vật cản: tầng chuyển động thử hết cách của mình trước, sau đó mới tới việc dời vật cản. Người dùng được hỏi trước khi robot dời một vật mà câu lệnh không nhắc tới.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{Figures/v8/xu-ly-tro-ngai.png}
+\caption{Xử lý một bước gắp hoặc đặt khi gặp trở ngại}
+\label{hinh:tro-ngai}
+\nguon{Nhóm thực hiện}
+\end{figure}
+
+Lưu đồ dừng khi bước đã xong, khi hết lượt thử, khi vật cản là vật lạ hoặc khi người dùng không đồng ý. Hình lược bớt hai chi tiết: tầng kỹ năng quan sát lại và thử thêm một lần trước khi báo bị chắn, và mỗi câu lệnh chỉ được dời tối đa ba vật cản.
+
+\subsection{Triển khai và tích hợp}
+\label{sec:trien-khai}
+
+\subsubsection{Môi trường mô phỏng}
+\label{sec:mo-phong}
+
+Toàn bộ hệ thống chạy trong mô phỏng. Hình~\ref{hinh:trien-khai} cho biết mỗi phần nằm ở tiến trình nào và phần nào biết vị trí thật của vật.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{Figures/v8/trien-khai-mo-phong.png}
+\caption{Các tiến trình trong mô phỏng và đường đi của vị trí thật}
+\label{hinh:trien-khai}
+\nguon{Nhóm thực hiện}
+\end{figure}
+
+Bốn tầng L1 đến L4 và khối nhận thức nằm trong chương trình Python; tầng an toàn, bộ điều khiển và mô phỏng vật lý nằm trong máy chủ Rust. Hai bên trao đổi bằng tin nhắn JSON qua WebSocket. Vị trí thật của vật chỉ được dùng để dựng ảnh và chấm điểm. Các tầng chỉ nhận vị trí do khối nhận thức đo từ ảnh, vì vậy chúng không dùng thông tin mà một camera thật không thể có. Chương trình phân tầng từ chối kết nối nếu máy chủ không báo là đang mô phỏng.
+
+Máy chủ dùng thư viện Rapier cho vật trên bàn và mô hình động lực học riêng cho cánh tay. Tay và vật cùng tiến theo bước 5 ms. Ngón kẹp có hai mô hình. Mô hình cũ giữ vật chỉ bằng ma sát. Mô hình đệm đàn hồi thêm lực đẩy vật về giữa hai ngón; mô hình này mặc định tắt và độ cứng của đệm là giá trị giả định, chưa đo trên tay kẹp thật. Các phép đo trước phiên bản 3.2 dùng mô hình cũ; từ phiên bản 3.2, kết quả luôn ghi rõ mô hình được dùng.
+
+\subsubsection{Cấu hình và các bước tích hợp}
+\label{sec:cau-hinh}
+
+Bảng~\ref{bang:cau-hinh} ghi các thành phần và giá trị cấu hình chính đọc từ mã nguồn.
+
+\begin{longtable}{p{0.28\textwidth}p{0.72\textwidth}}
+\caption{Cấu hình chính của hệ thống phiên bản 3.3.}\label{bang:cau-hinh}\\
+\toprule
+\textbf{Hạng mục} & \textbf{Giá trị} \\
+\midrule
+Robot & Panthera-HT, sáu khớp quay, tay kẹp hai ngón mở tối đa 80 mm \\
+Vật đã biết & Ba khối cạnh 4 cm (đỏ, xanh dương, xanh lá); một lon cao 10 cm, đường kính 4,5 cm \\
+Chỗ đặt có tên & Giữa (0,22; 0), trái (0,26; −0,16), phải (0,26; 0,16), tính bằng mét từ chân robot; trái và phải theo góc nhìn của camera \\
+Camera mô phỏng & 640 × 480 điểm; nhiễu độ sâu 1,5 mm ở khoảng cách 1 m, tăng theo bình phương khoảng cách; mất 0,5\% số điểm \\
+Mô hình ngôn ngữ--hình ảnh & Qwen3-VL-2B-Instruct, chỉ nạp khi được bật \\
+Máy chủ điều khiển & Rust, vòng điều khiển 200 Hz, thư viện vật lý Rapier 0.36.1 \\
+Giao tiếp & WebSocket, tin nhắn JSON, giao thức phiên bản 2 \\
+Giới hạn một chương trình & 64 điểm dừng, 32 vật cản, 60 giây \\
+Giới hạn thời gian trả lời & Động học ngược 3 giây, đường vòng 10 giây, bắt đầu chạy 5 giây \\
+\bottomrule
+\end{longtable}
+\nguon{Nhóm thực hiện, theo mã nguồn}
+
+Hệ thống được ghép từ dưới lên. Mỗi bước có một dấu hiệu xác nhận trước khi sang bước sau:
+
+\begin{enumerate}
+\item Chạy máy chủ mô phỏng. Dấu hiệu: máy khách nhận được trạng thái khớp và danh sách vật.
+\item Giành quyền điều khiển và gửi một chương trình ngắn. Dấu hiệu: tay tới điểm dừng cuối; một chương trình va chạm bị từ chối kèm lý do.
+\item Nối camera mô phỏng với khối nhận thức. Dấu hiệu: vị trí đo được khớp với vị trí thật trong sai số ghi ở mục~\ref{muc-16-6}.
+\item Nối tầng chuyển động và tầng kỹ năng. Dấu hiệu: một khối được gắp, đặt và ảnh sau cùng xác nhận đúng chỗ.
+\item Nối tầng nhiệm vụ và tầng hiểu lệnh. Dấu hiệu: một câu lệnh chạy trọn vẹn và nhật ký ghi đủ các tầng.
+\end{enumerate}
+
+Mã nguồn có 238 bài kiểm tra tự động ở phần Python và 428 bài ở phần Rust; lần chạy ngày 26/12/2026 không bài nào hỏng. Mười bài Python chạy với một máy chủ mô phỏng thật.
+
+\subsubsection{Các phiên bản của hệ thống}
+\label{sec:cac-ban}
+
+Hệ thống được phát triển qua nhiều phiên bản và Chương~\ref{sec:thu-nghiem} có số liệu của nhiều phiên bản khác nhau. Bảng~\ref{tab:cac-ban} cho biết mỗi tên gọi ứng với thay đổi nào.
+
+\begin{longtable}{p{0.21\textwidth}p{0.49\textwidth}p{0.30\textwidth}}
+\caption{Các phiên bản được nhắc tới trong báo cáo.}\label{tab:cac-ban}\\
+\toprule
+\textbf{Tên gọi} & \textbf{Thay đổi so với phiên bản trước} & \textbf{Số liệu ở mục} \\
+\midrule
+Phiên bản đầu & Luật đọc câu lệnh, camera định vị vật, động học ngược, kiểm tra và thử lại; chưa tránh vật trên bàn & \ref{muc-16-2}, \ref{muc-16-4}, \ref{muc-16-6}, \ref{muc-16-7}, \ref{muc-16-19}, \ref{muc-16-14}, \ref{muc-16-18}, \ref{muc-16-20} \\
+Phiên bản cũ & Tầng hiểu lệnh dùng thêm ảnh và mô hình VLM (v6, rồi v7); kiểm tra va chạm với vật trên bàn & \ref{muc-16-8}, \ref{muc-16-9} (gồm cả phép so với phiên bản 3) \\
+Phiên bản 3 & Tìm đường vòng, dời vật cản, hỏi người dùng, thấy vật lạ; tầng hiểu lệnh v8 & \ref{muc-16-16}, \ref{muc-16-10}, \ref{muc-16-11}, \ref{muc-16-12} \\
+Phiên bản 3.1 & Kẹp thấp hơn, biết nghiêng tay & \ref{muc-16-16}, \ref{muc-16-12}, \ref{muc-16-13}, \ref{muc-16-14} \\
+Phiên bản 3.2 & Báo khối lượng của vật đang cầm cho bộ điều khiển; kẹp sâu hơn khi gắp lại & \ref{muc-16-13}, \ref{muc-16-15}, \ref{muc-16-14}, \ref{muc-16-23} \\
+Phiên bản 3.3 & Bắt đầu cử động sớm hơn, giữ vật đứng thẳng khi chờ câu sau, lệnh dừng đi trước mọi việc khác; tầng hiểu lệnh v9 & \ref{muc-16-1}, \ref{muc-16-22}, \ref{muc-16-23} \\
+SmolVLA v4, v5 & Mô hình điều khiển thẳng các khớp, dùng để so sánh, không thuộc hệ phân tầng & \ref{muc-16-2}, \ref{muc-16-21} \\
+\bottomrule
+\end{longtable}
+\nguon{Nhóm thực hiện}
+
+Thiết kế trong chương này là của phiên bản 3.3, nên không phải số liệu nào ở Chương~\ref{sec:thu-nghiem} cũng đo trên đúng thiết kế này. Hai phiên bản chỉ được so sánh khi chạy trên cùng cảnh. Sau lần đo khóa của phiên bản 3.3, mã nguồn còn được sửa ba điểm: tay chờ lệch sang bên khi vướng vật lạ, lon được nhấc thấp hơn để không trượt khỏi tay nghiêng, và câu “đặt về chỗ cũ” khi tay trống. Ba chỗ sửa này chưa có trong các số đo của phiên bản 3.3.

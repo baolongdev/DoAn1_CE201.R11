@@ -1,0 +1,932 @@
+\section{Thử nghiệm và đánh giá}
+\label{sec:thu-nghiem}\label{muc-16}
+
+Chương này trả lời câu hỏi: kết quả nào cho phép nói một mục tiêu ở Chương~\ref{sec:gioi-thieu} đã được thực hiện. Mọi số liệu đều đo trong mô phỏng của đồ án, chưa đo trên tay robot thật. Hai phiên bản chỉ được so sánh khi chúng chạy trên cùng các cảnh.
+
+\subsection{Môi trường và dữ liệu thử nghiệm}
+\label{sec:moi-truong}
+
+\subsubsection{Môi trường thử}
+\label{sec:moi-truong-thu}
+
+Robot, bàn, vật thể và bộ điều khiển chạy trong máy chủ mô phỏng của đồ án. Bảng~\ref{bang:moi-truong} liệt kê các điều kiện giữ nguyên trong mọi thí nghiệm. Thí nghiệm nào đổi một điều kiện thì điều đó được ghi ở Bảng~\ref{bang:kich-ban}.
+
+\begin{longtable}{p{0.26\textwidth}p{0.74\textwidth}}
+\caption{Điều kiện cố định của các thí nghiệm trong mô phỏng}\label{bang:moi-truong}\\
+\toprule
+Hạng mục & Giá trị \\
+\midrule
+Tay robot & Panthera-HT sáu khớp, tay kẹp hai ngón, lực kẹp tối đa 2 N mỗi ngón (giá trị giả định) \\
+Mô phỏng & Máy chủ viết bằng Rust, thư viện vật lý Rapier 0.36.1, bước vật lý 5 ms \\
+Camera & Một camera RGB-D cố định, 640 × 480 điểm; nhiễu độ sâu 1,5 mm ở khoảng cách 1 m \\
+Khối & Ba khối (đỏ, xanh dương, xanh lá), cạnh 4 cm, nặng 60 g, hệ số ma sát 1,0 \\
+Lon & Một lon cao 10 cm, đường kính 4,5 cm, nặng 150 g \\
+Chỗ đặt & Giữa, trái, phải \\
+Vùng chính & 24--42 cm phía trước chân robot, lệch sang mỗi bên tối đa 24 cm \\
+Mô hình ngôn ngữ--hình ảnh & Qwen3-VL-2B-Instruct (từ tầng hiểu lệnh v6) \\
+Máy chạy thí nghiệm & Intel Core i7-12700, 32 GB bộ nhớ, card NVIDIA RTX 3070 8 GB, Ubuntu 24.04 \\
+\bottomrule
+\end{longtable}
+\nguon{Nhóm thực hiện}
+
+Kết quả phụ thuộc vào cách mô phỏng ngón kẹp, nên mỗi kết quả đều ghi rõ bàn thử đã dùng. Có ba bàn thử:
+
+\begin{itemize}
+    \item \textbf{Mô hình kẹp cũ:} ngón kẹp giữ vật chỉ bằng ma sát, không có lực đưa vật về giữa hai ngón. Các thí nghiệm trước phiên bản 3.2 dùng mô hình này.
+    \item \textbf{Đệm đàn hồi:} thêm lực đẩy vật về giữa hai ngón, như đệm cao su. Độ đàn hồi là giá trị giả định.
+    \item \textbf{Đệm đàn hồi, sửa lon lắc:} thêm bản sửa cách tính điểm tựa khi lon lắc trên vành đáy (mục~\ref{muc-16-14}).
+\end{itemize}
+
+Phiên bản phần mềm và mã nhận dạng của từng lần đo nằm ở Phụ lục~\ref{pl:cau-hinh}. Trong lần chạy ngày 26/12/2026, 238 bài kiểm tra tự động của phần Python và 428 bài của máy chủ Rust đều qua. Các bài này kiểm tra từng khối riêng lẻ; việc hoàn thành cả nhiệm vụ được đo bằng các kịch bản ở mục~\ref{sec:kich-ban}.
+
+\subsubsection{Dữ liệu và cách chấm một lượt}
+\label{sec:cach-cham}
+
+Trong báo cáo, một \textbf{cảnh} là một cách bày vật trên bàn, sinh ra từ một số ngẫu nhiên cố định. Một \textbf{lượt} là một lần robot chạy một câu lệnh trên một cảnh. Các lần đo chính thức dùng cảnh mới, chưa xuất hiện khi phát triển chương trình. Bảng dữ liệu gốc có 6.892 lượt đã chấm; ngoài ra còn các phép đo không chấm theo lượt, như định vị vật và hiểu câu lệnh.
+
+Hình~\ref{hinh-chuoi-thao-tac} cho thấy các giai đoạn của một lượt, từ tư thế chờ, tới vật, kẹp, nhấc, đặt, rồi trở về.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{Figures/results/chuoi-thao-tac.png}
+\caption{Sáu giai đoạn của một lượt gắp khối đỏ rồi đặt, dựng lại từ dữ liệu chuyển động đã ghi trong mô phỏng}
+\label{hinh-chuoi-thao-tac}
+\nguon{Nhóm thực hiện}
+\end{figure}
+
+Lượt được chấm bằng vị trí thật của vật trong mô phỏng. Robot không được dùng thông tin này; nó chỉ biết những gì camera thấy. Với TN01 đến TN03, các lượt chạy trọn của TN06, TN10 và TN11, một lượt \textbf{đạt} khi thỏa cả bốn điều kiện: vật đã được nhấc lên, nằm cách đích không quá 4 cm (2 cm khi xếp chồng), đúng độ cao, và tay kẹp đã thả.
+
+Từ TN14 đến TN18 có thêm điều kiện không vật nào khác bị xê dịch quá 1 cm hoặc nghiêng quá 20 độ. Riêng TN14 đến TN17, chương trình chấm không kiểm tra việc thả tay: 16/1.912 lượt đạt kết thúc khi tay còn khép, và ở cả 16 lượt robot đều tự báo là hỏng. Chỗ nào điều này làm đổi kết luận thì báo cáo ghi cả hai con số. TN18 kiểm tra lại đủ cả việc thả tay.
+
+\subsection{Kịch bản và phương pháp đo}
+\label{sec:kich-ban}
+
+\subsubsection{Các kịch bản thử}
+\label{sec:danh-sach-kich-ban}
+
+Các kịch bản được chọn để trả lời sáu câu hỏi kỹ thuật ở Bảng~\ref{bang:cau-hoi}. Mỗi câu hỏi cần một loại bằng chứng khác nhau.
+
+\begin{longtable}{p{0.33\textwidth}p{0.37\textwidth}p{0.30\textwidth}}
+\caption{Câu hỏi kỹ thuật, bằng chứng cần thu thập và kịch bản trả lời}\label{bang:cau-hoi}\\
+\toprule
+Câu hỏi & Bằng chứng & Kịch bản \\
+\midrule
+Câu lệnh có được chuyển đúng thành hành động không? & Câu có đáp án, hành động robot chọn, số câu làm sai và từ chối nhầm & TN05 đến TN09 \\
+Vật có được định vị đủ chính xác không? & Vị trí đo bằng camera so với vị trí thật & TN03, TN04 \\
+Robot có tới được tư thế cần tới không? & Nghiệm động học ngược, độ lệch khỏi đường đã kiểm tra, sai số đặt & TN10, TN11, TN16 \\
+Quỹ đạo có an toàn không? & Số đích bị chặn, số vật bị xê dịch, thời gian dừng & TN12, TN13, TN14 \\
+Tác vụ có lặp lại được không? & Tỉ lệ đạt trên nhiều cảnh mới và các lượt hỏng & TN01, TN02, TN11, TN14 đến TN18 \\
+Lỗi xảy ra ở tầng nào? & Nhật ký theo tầng của từng lượt & TN14, TN16 \\
+\bottomrule
+\end{longtable}
+\nguon{Nhóm thực hiện}
+
+Bảng~\ref{bang:kich-ban} mô tả từng kịch bản. Mã TN được dùng lại ở phần kết quả, ở Chương~\ref{sec:ket-luan} và ở Phụ lục~\ref{pl:du-lieu}. Tên các phiên bản được giải thích ở Bảng~\ref{tab:cac-ban}, mã mục tiêu MT và chỉ số CS ở Bảng~\ref{bang:muc-tieu}.
+
+\begin{longtable}{p{0.10\textwidth}p{0.42\textwidth}p{0.30\textwidth}p{0.18\textwidth}}
+\caption{Các kịch bản thử: đầu vào, điều kiện và mục tiêu liên quan}\label{bang:kich-ban}\\
+\toprule
+Mã & Đầu vào và thao tác & Điều kiện và cỡ mẫu & Mục tiêu, chỉ số \\
+\midrule
+TN01 & Câu ``gắp rồi đặt'' cho phiên bản đầu, kịch bản cố định và SmolVLA v4, v5 & 60 cảnh cho mỗi điều kiện, mô hình kẹp cũ & MT05; CS01, CS02, CS04 \\
+TN02 & Phiên bản đầu, lần lượt bỏ thử lại, kiểm tra, camera & 60 cảnh lạ, khối cao su và khối nhựa: 480 lượt & MT05, MT07; CS01 \\
+TN03 & Phiên bản đầu với camera lệch, khối trơn hơn, khối nặng nhẹ khác nhau & 40 cảnh mỗi mức lệch và ma sát, 30 cảnh mỗi khối lượng & MT03, MT05; CS01 \\
+TN04 & Định vị vật từ một ảnh RGB-D & 400 cảnh × 7 điều kiện nhiễu và ánh sáng: 11.200 phép đo & MT03 \\
+TN05 & Câu thuộc tập lệnh giới hạn & 91 câu phát triển, 78 câu viết thêm & MT04; CS05 \\
+TN06 & Câu chọn vật theo vị trí hoặc mô tả, luật so với tầng hiểu lệnh v6 & 961 câu ở 40 cảnh; 30 lượt chạy trọn & MT04; CS05 \\
+TN07 & Tầng hiểu lệnh v6 so với v7 & 955 câu mẫu cũ, 613 câu mẫu mới ở 40 cảnh & MT04; CS05 \\
+TN08 & Tầng hiểu lệnh v7 so với v8 & 725 câu mới; 463 và 297 câu cũ & MT04; CS05 \\
+TN09 & Tầng hiểu lệnh v8 so với v9 trên câu giữ kín & 120 câu, tối đa 5 cảnh mỗi câu & MT04; CS05 \\
+TN10 & Gắp khối trên lưới 132 vị trí; hỏi động học ngược & 264 lượt cho mỗi phiên bản đầu, 3 và 3.1; 984 điểm & MT02 \\
+TN11 & Sai số đặt, lặp lại một cảnh, xếp tháp, chia ba khối & 606 lượt; 3 cảnh × 30 lần; 80 cảnh; phiên bản đầu & MT02, MT05; CS03 \\
+TN12 & Tay mở hạ xuống gần vật, không gửi và có gửi vật cản & 25 cảnh × 8 chuyển động, hai lần đo & MT06; CS07 \\
+TN13 & Lệnh dừng, dừng khẩn cấp, đích khớp ngẫu nhiên, câu phải từ chối & 60 lần dừng, 300 đích, 60 câu, 60 cảnh dừng khi mang khối; phiên bản đầu & MT06; CS06, CS07 \\
+TN14 & Bàn chưa sẵn sàng: vật chắn đường, chỗ đặt có vật, khối bị đè hoặc bị kẹp & 173 cảnh, 368 lượt; phiên bản cũ và 3 & MT05, MT06, MT07; CS01, CS06, CS07 \\
+TN15 & Như TN14, thêm khối ở xa, đặt lên khối khác, khối trơn & 258 cảnh, 576 lượt; phiên bản 3 và 3.1 & MT05; CS01, CS02 \\
+TN16 & Chín tình huống của TN15 trên hai mô hình ngón kẹp & 258 cảnh, 1.032 lượt; phiên bản 3.1 và 3.2 & MT02, MT05, MT07; CS01, CS02, CS03, CS08 \\
+TN17 & Gắp rồi đặt lon 150 g trên ba bàn thử & 60 cảnh; 360 lượt, thêm 180 lượt của phiên bản đầu & MT05; CS01, CS02, CS03 \\
+TN18 & Chín tình huống của TN15, lon, và nhóm hai câu lệnh & 358 cảnh, 716 lượt; phiên bản 3.2 và 3.3, đệm đàn hồi & MT01, MT02, MT05, MT06; CS01 đến CS04, CS06, CS07 \\
+TN19 & SmolVLA theo số bước huấn luyện; bốn cách xử lý khi máy chủ từ chối đích & 30 cảnh quen mỗi mốc; 150 cảnh mỗi cách & MT07 (mở rộng) \\
+\bottomrule
+\end{longtable}
+\nguon{Nhóm thực hiện}
+
+\subsubsection{Đại lượng đo và mốc thời gian}
+\label{sec:moc-do}
+
+Bảng~\ref{bang:dai-luong} quy định cách tính các đại lượng dùng trong chương. Hai mốc thời gian dễ nhầm nhất là ``bắt đầu cử động'' và ``cả lượt'': cả hai tính từ lúc robot nhận câu lệnh, và ``cả lượt'' gồm luôn thời gian thử lại.
+
+\begin{longtable}{p{0.27\textwidth}p{0.73\textwidth}}
+\caption{Cách tính các đại lượng đo và mốc thời gian}\label{bang:dai-luong}\\
+\toprule
+Đại lượng & Cách tính \\
+\midrule
+Đạt & Số lượt thỏa mọi điều kiện ở mục~\ref{sec:cach-cham} trên tổng số lượt \\
+Tuột & Số lượt mà robot tự ghi nhận ít nhất một lần gắp hụt hoặc rơi vật khi đang mang \\
+Lệch khỏi đường đã kiểm tra & Khoảng cách lớn nhất, trong lúc mang vật, từ đầu kẹp tới đoạn đường mà tầng an toàn (L5) đã kiểm tra; mỗi lượt cho một giá trị (mm) \\
+Lệch chỗ đặt & Khoảng cách ngang từ vật tới chỗ cần đặt lúc kết thúc (mm) \\
+Bắt đầu cử động & Từ lúc nhận câu lệnh tới lúc có khớp quay nhanh hơn 0,02 rad/s (giây) \\
+Cả lượt & Từ lúc nhận câu lệnh tới lúc robot báo kết quả, kể cả thời gian thử lại (giây) \\
+Thời gian dừng & Từ lúc gửi lệnh dừng tới lúc đầu kẹp ở lại trong phạm vi 1 mm quanh vị trí cuối; theo dõi trong 1,5 giây (ms) \\
+Câu làm sai & Câu bị hiểu thành hành động khác đáp án mà robot không hỏi lại, kể cả làm khi đáng lẽ phải từ chối \\
+Va & Số lượt có vật khác bị xê dịch quá 1 cm hoặc đổ \\
+\bottomrule
+\end{longtable}
+\nguon{Nhóm thực hiện}
+
+\subsubsection{Quy tắc chạy và cách so sánh}
+\label{sec:quy-tac}
+
+Với các lần đo chính thức, cách đo được viết ra trước khi chạy và chương trình giữ nguyên cho tới khi đo xong. Kết quả được dùng để làm phiên bản sau, và phiên bản sau được đo trên cảnh mới. Phân tích nào thêm sau khi xem kết quả thì được ghi rõ. Các lượt được xử lý như sau:
+
+\begin{itemize}
+    \item \textbf{Thử lại trong một lượt:} mỗi cảnh ứng với một nhiệm vụ. Robot có thể gắp lại sau khi thấy mình hỏng (phiên bản đầu: tối đa hai lần). Các lần gắp lại không được đếm thành nhiệm vụ mới, và thời gian của chúng được tính vào cả lượt.
+    \item \textbf{Hết giờ:} SmolVLA có 40 giây cho mỗi lượt; hết giờ mà chưa xong thì tính là hỏng. Hệ phân tầng không bị giới hạn thời gian cho cả lượt, và điều này được ghi kèm khi so sánh.
+    \item \textbf{Lỗi của bàn thử:} chỉ những lượt mà bàn thử lỗi, chẳng hạn cảnh không dựng được, mới được chạy lại. Mọi lượt khác tính kết quả lần đầu, kể cả khi hỏng. TN17 có 10 lượt như vậy; TN16 và TN18 không có lượt nào.
+\end{itemize}
+
+Khoảng tin cậy 95\% (KTC) của một tỉ lệ tính theo công thức Wilson. Hai cấu hình chạy trên cùng cảnh được so bằng kiểm định McNemar chính xác hai phía. Số đo như độ lệch và thời gian được so theo từng cặp cảnh. Báo cáo coi p nhỏ hơn 0,05 là khác biệt rõ. Khi thử nhiều phép so cùng lúc, p được hiệu chỉnh theo cách của Holm. P95 và P90 là mức mà 95\% và 90\% số lượt không vượt quá. Chênh lệch giữa hai tỉ lệ được ghi bằng điểm phần trăm.
+
+Sáu lần đo có dự đoán viết trước. Bảng~\ref{bang:du-doan} tách phần kỳ vọng này khỏi phần kết quả, để thấy dự đoán nào sai.
+
+\begin{longtable}{p{0.10\textwidth}p{0.60\textwidth}p{0.30\textwidth}}
+\caption{Dự đoán viết trước khi xem kết quả và kết quả đối chiếu}\label{bang:du-doan}\\
+\toprule
+Mã & Dự đoán viết trước & Đối chiếu \\
+\midrule
+TN09 & Tầng hiểu lệnh v9 đúng ngay nhiều câu hơn v8, và đúng ngay ít nhất 75\% số câu & Phần đầu đúng; phần sau \textbf{sai} (51\%) \\
+TN14 & Phiên bản 3 đạt nhiều hơn phiên bản cũ khi bàn chưa sẵn sàng; tìm đường vòng có lợi riêng & Phần đầu đúng; phần sau chưa khẳng định được (p = 0,065) \\
+TN15 & Giả thuyết chính: phiên bản 3.1 ít tuột khối hơn phiên bản 3. Bốn giả thuyết khác: hơn ở khối xa, ở sáu tình huống cũ, khi được xử lý đường bị chặn, và không gây hại hơn & Giả thuyết chính \textbf{không được xác nhận} (p = 0,072); bốn giả thuyết khác được số liệu ủng hộ \\
+TN16 & Phiên bản 3.2 đi sát đường và đặt đúng chỗ hơn; đệm đàn hồi làm khối ít tuột hơn; ba dự đoán ``không khác'' hoặc ``không kém hơn'' & Ba dự đoán về khác biệt đúng; ba dự đoán còn lại không bị số liệu bác bỏ \\
+TN17 & Phiên bản 3.2 hơn 3.1 khi mô phỏng đã sửa đủ; mỗi bản sửa mô phỏng đều có ích; tay lệch ít hơn; hai dự đoán ``không hơn'' & Bốn dự đoán về khác biệt đúng; hai dự đoán còn lại không bị số liệu bác bỏ \\
+TN18 & Phiên bản 3.3 không kém 3.2 quá 3 điểm phần trăm; bắt đầu cử động và hoàn thành nhanh hơn; giữ vật giữa hai câu tốt hơn; không va nhiều hơn & Cả năm đúng \\
+\bottomrule
+\end{longtable}
+\nguon{Nhóm thực hiện}
+\ghichu{Ở TN16, tệp khóa kế hoạch được tạo 79 giây sau khi bắt đầu chạy, lúc 92 lượt đã xong nhưng kết quả chưa được mở ra xem.}
+
+Ba dự đoán ``không khác'' của TN16 và hai của TN17 không đặt trước mức sai khác chấp nhận được. Vì vậy số liệu không trái với chúng, nhưng chưa chứng minh hai phiên bản ngang nhau. Một số dự đoán của TN18 kiểm tra lại, trên cảnh mới, điều nhóm đã thấy khi phát triển, nên không phải phát hiện mới.
+
+\subsection{Kết quả thực nghiệm}
+\label{sec:ket-qua}
+
+\subsubsection{Kết quả theo tám chỉ số nghiệm thu}
+\label{muc-16-1}
+
+Bảng~\ref{bang-chi-so} ghi số đo mới nhất cho từng chỉ số của đề cương. Đề cương không đặt ngưỡng số cho các chỉ số này, nên bảng ghi giá trị đo và điều kiện đo, không ghi đạt hay không đạt.
+
+\begin{longtable}{p{0.23\textwidth}p{0.42\textwidth}p{0.35\textwidth}}
+\caption{Tám chỉ số nghiệm thu, đo trong mô phỏng với đệm đàn hồi; phiên bản 3.3 trừ khi ghi khác}\label{bang-chi-so}\\
+\toprule
+Chỉ số & Kết quả & Cách đo và minh chứng \\
+\midrule
+CS01. Hoàn thành tác vụ & 256/258 cảnh với khối (99,2\%); 59/60 cảnh với lon (98,3\%) & TN18; cảnh mới, chấm bằng vị trí thật của vật \\
+CS02. Gắp thành công & 341/348 lần gắp khối (98,0\%); 59/60 lần gắp lon (98,3\%) & TN18; vật còn trong tay cho tới khi được đặt xuống \\
+CS03. Sai số vị trí và hướng của tay kẹp & 3,5 mm và 1,2 độ khi mang khối; 6,9 mm và 2,0 độ khi mang lon & TN18; chỗ lệch xa nhất của mỗi lượt so với đường đã kiểm tra, trung vị \\
+CS04. Thời gian hoàn thành & 14,4 giây với khối; 13,7 giây với lon & TN18; trung vị của cả lượt \\
+CS05. Chuyển lệnh thành hành động & 61/120 câu xử lý đúng ngay (50,8\%), gồm 40/96 câu yêu cầu hành động và 21/24 câu phải từ chối hoặc phải hỏi lại; 18 câu hỏi lại với cách hiểu đúng; 0 câu làm sai & TN09; tầng hiểu lệnh v9 đo riêng, trên câu chưa thấy khi viết chương trình \\
+CS06. Độ trễ & Khối: nhìn 0,38 giây, tính toán 0,04 giây, bắt đầu cử động sau 0,16 giây. Lon: 0,52; 0,06 và 0,17 giây. Dừng hẳn sau 0,4 giây với lệnh dừng, 0,6 giây với dừng khẩn cấp & TN18; trung vị, nhìn và tính toán cộng cả lượt. Thời gian dừng: TN13, phiên bản đầu \\
+CS07. Va chạm và vượt giới hạn & 0/318 lượt làm xê dịch vật khác; 94/300 đích khớp ngẫu nhiên bị chặn (31,3\%) & TN18; đích ngẫu nhiên: TN13, phiên bản đầu \\
+CS08. Phục hồi sau lỗi & 86/87 lượt gặp lỗi vẫn đạt (98,9\%); với mô hình kẹp cũ 126/140 (90,0\%) & TN16, phiên bản 3.2 \\
+\bottomrule
+\end{longtable}
+\nguon{Nhóm thực hiện}
+\ghichu{Với lon, bàn thử có thêm bản sửa lon lắc. Các lượt chạy trọn dùng tầng hiểu lệnh v9, nhưng với những câu mà v8 cũng hiểu.}
+
+Hệ thống hoàn thành phần lớn tác vụ gắp và đặt trong mô phỏng. Điểm yếu rõ nhất là hiểu câu lệnh mới: trong 96 câu chưa thấy có yêu cầu hành động, robot chỉ hiểu đúng ngay 40 câu (41,7\%), và 38 câu bị từ chối nhầm. Bảng này cần đọc kèm hai điều kiện. Phiên bản 3.3 chưa được đo với mô hình kẹp cũ; với mô hình đó, phiên bản 3.2 đạt 244/258 cảnh với khối (94,6\%) và chỉ 7/60 cảnh với lon (11,7\%). Hai dòng CS06 (thời gian dừng) và CS07 (đích ngẫu nhiên) chưa được đo lại với phiên bản 3.3.
+
+Tỉ lệ ở CS01 là kết quả sau khi robot được thử lại. Bảng~\ref{bang:lan-dau} tách riêng số lượt đạt mà không phải thử lại.
+
+\begin{table}[H]
+\caption{Số lượt đạt ngay lần đầu và số lượt đạt sau khi thử lại trong mô phỏng}
+\label{bang:lan-dau}
+\begin{tabularx}{\textwidth}{Xrr}
+\toprule
+Phiên bản, điều kiện & Đạt ngay lần đầu & Đạt cuối cùng \\
+\midrule
+Phiên bản đầu, khối cao su, cảnh quen & 43/60 (71,7\%) & 59/60 (98,3\%) \\
+Phiên bản đầu, khối cao su, cảnh lạ & 42/60 (70,0\%) & 60/60 (100\%) \\
+Phiên bản đầu, phòng lab & 44/60 (73,3\%) & 59/60 (98,3\%) \\
+Phiên bản đầu, xếp chồng & 39/60 (65,0\%) & 59/60 (98,3\%) \\
+Phiên bản đầu, khối nhựa trơn & 24/60 (40,0\%) & 56/60 (93,3\%) \\
+Phiên bản đầu, lon 150 g & 23/60 (38,3\%) & 26/60 (43,3\%) \\
+Phiên bản 3.2, khối & 235/258 (91,1\%) & 257/258 (99,6\%) \\
+Phiên bản 3.3, khối & 230/258 (89,1\%) & 256/258 (99,2\%) \\
+Phiên bản 3.2, lon 150 g & 58/60 (96,7\%) & 58/60 (96,7\%) \\
+Phiên bản 3.3, lon 150 g & 59/60 (98,3\%) & 59/60 (98,3\%) \\
+\bottomrule
+\end{tabularx}
+\nguon{Nhóm thực hiện}
+\ghichu{Tính từ nhật ký của TN01 (sáu dòng đầu, mô hình kẹp cũ) và TN18 (bốn dòng sau, đệm đàn hồi). Ở TN18, ``ngay lần đầu'' nghĩa là tầng kỹ năng không phải thử lại bước nào.}
+\end{table}
+
+Ở phiên bản đầu, việc thử lại nâng tỉ lệ đạt với khối lên từ 25 đến 53 điểm phần trăm, nhưng chỉ 5 điểm với lon. Ở phiên bản 3.3, phần lớn các lần thử lại (33/43 bước trong cả 358 cảnh) là do đường tới vật bị chặn, chỉ 8 bước là do gắp hụt hoặc rơi. Hai nhóm dòng của bảng khác nhau về phiên bản, cảnh và mô hình ngón kẹp, nên không dùng để so phiên bản đầu với phiên bản 3.3.
+
+\subsubsection{So sánh các phương pháp}
+\label{muc-16-2}\label{muc-16-3}
+
+TN01 so bốn cấu hình trên cùng các cảnh: phiên bản đầu của hệ phân tầng; một kịch bản cố định không dùng camera; và hai bản SmolVLA v4, v5 do nhóm huấn luyện thêm, điều khiển thẳng các khớp. ``Cảnh quen'' có vật lệch tối đa 2 cm so với vị trí chuẩn. ``Cảnh lạ'' đặt vật ở vị trí và hướng bất kỳ trong vùng chính. Hình~\ref{hinh-ket-qua-ba-phuong-phap} cho thấy khác biệt tổng thể, Bảng~\ref{bang-ba-phuong-phap} ghi đủ số đo.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.92\textwidth]{word/v8/hinh/so-sanh-bon-cau-hinh.png}
+\caption{Tỉ lệ thành công của bốn cấu hình trên cùng 60 cảnh quen và 60 cảnh lạ, mô hình kẹp cũ. Vạch đen là khoảng tin cậy 95\%}
+\label{hinh-ket-qua-ba-phuong-phap}
+\nguon{Nhóm thực hiện, vẽ từ dữ liệu TN01}
+\end{figure}
+
+\begin{table}[H]
+\caption{Kết quả của các phương pháp, 60 cảnh cho mỗi điều kiện, mô hình kẹp cũ}
+\label{bang-ba-phuong-phap}
+\begin{tabularx}{\textwidth}{Xrrrrr}
+\toprule
+Phương pháp và điều kiện & Đạt & KTC 95\% (\%) & Nhấc được & Sai số đặt (cm) & Cả lượt (s) \\
+\midrule
+Phiên bản đầu, cảnh quen & 59/60 (98,3\%) & 91--100 & 60/60 & 0,7 & 13,4 \\
+Kịch bản cố định, cảnh quen & 31/60 (51,7\%) & 39--64 & 47/60 & 0,5 & 11,1 \\
+SmolVLA v4, cảnh quen & 28/60 (46,7\%) & 35--59 & 44/60 & 0,9 & 40 \\
+SmolVLA v5, cảnh quen & 11/60 (18,3\%) & 11--30 & 17/60 & 1,0 & 40 \\
+Phiên bản đầu, cảnh lạ & 60/60 (100\%) & 94--100 & 60/60 & 0,6 & 13,6 \\
+Kịch bản cố định, cảnh lạ & 0/60 (0,0\%) & 0--6 & 0/60 & -- & 10,9 \\
+SmolVLA v4, cảnh lạ & 0/60 (0,0\%) & 0--6 & 1/60 & -- & 40 \\
+SmolVLA v5, cảnh lạ & 0/60 (0,0\%) & 0--6 & 0/60 & -- & 40 \\
+Phiên bản đầu, khối nhựa trơn & 56/60 (93,3\%) & 84--97 & 60/60 & 0,5 & 21,7 \\
+Phiên bản đầu, phòng lab & 59/60 (98,3\%) & 91--100 & 60/60 & 0,7 & 13,6 \\
+Phiên bản đầu, xếp chồng & 59/60 (98,3\%) & 91--100 & 60/60 & 0,5 & 12,6 \\
+Phiên bản đầu, lon 150 g & 26/60 (43,3\%) & 32--56 & 58/60 & 1,3 & 13,0 \\
+\bottomrule
+\end{tabularx}
+\nguon{Nhóm thực hiện, TN01}
+\ghichu{Sai số đặt và thời gian là trung vị; sai số đặt chỉ tính lượt đạt. Với SmolVLA, 40 giây là giới hạn của mỗi lượt. Phòng lab là cảnh dựng có đồ đạc, bóng đổ và ánh sáng.}
+\end{table}
+
+Phiên bản đầu đạt gần như mọi cảnh quen và cảnh lạ. Kịch bản cố định giảm từ 31/60 xuống 0/60 vì nó không biết vật đã bị dời đi. SmolVLA v4 giảm từ 28/60 xuống 0/60. Bản v5, được huấn luyện thêm trên cảnh đa dạng, đạt 11/60 và 0/60. Bảng~\ref{bang-kiem-dinh-phuong-phap} cho thấy cả bốn phép so chính đều có khác biệt rõ.
+
+\begin{table}[H]
+\caption{So sánh ghép cặp phiên bản đầu với kịch bản cố định và SmolVLA v4 (McNemar chính xác, hiệu chỉnh Holm)}
+\label{bang-kiem-dinh-phuong-phap}
+\begin{tabularx}{\textwidth}{Xrrrr}
+\toprule
+Phiên bản đầu so với & Số cặp & Chỉ phiên bản đầu đạt & Chỉ bên kia đạt & p \\
+\midrule
+Kịch bản cố định, cảnh quen & 60 & 29 & 1 & < 0,001 \\
+SmolVLA v4, cảnh quen & 60 & 31 & 0 & < 0,001 \\
+Kịch bản cố định, cảnh lạ & 60 & 60 & 0 & < 0,001 \\
+SmolVLA v4, cảnh lạ & 60 & 60 & 0 & < 0,001 \\
+\bottomrule
+\end{tabularx}
+\nguon{Nhóm thực hiện, TN01}
+\end{table}
+
+So sánh này không hoàn toàn ngang nhau. Hệ phân tầng được cho biết trước màu, kích thước vật và vị trí camera, và không bị giới hạn thời gian. SmolVLA nhận ảnh từ ba camera (trước, bên, cổ tay), góc khớp và câu lệnh, và có 40 giây. Cả hai bản SmolVLA đều đã được học cảnh lạ, nhưng với ảnh phòng lab, còn phép so này dùng ảnh đơn giản. Khi thử riêng với ảnh phòng lab, v4 đạt 0/35 và v5 đạt 0/34 cảnh lạ; một lần thử nhỏ trước đó với ảnh đơn giản, v5 đạt 1/12. Dữ liệu huấn luyện của hai bản được ghi ở mục~\ref{muc-16-21}. Kết quả chỉ áp dụng cho tác vụ và môi trường đã đo.
+
+Đề cương nêu cấu hình thứ ba là VLM/VLA kết hợp lập kế hoạch chuyển động. SmolVLA ở đây không qua bước lập kế hoạch chuyển động, nên không phải đúng cấu hình đó. Mô hình VLM kết hợp lập kế hoạch chuyển động được đo riêng ở mục~\ref{muc-16-8}.
+
+Hình~\ref{hinh-pipeline-theo-dieu-kien} tách phần đạt ngay lần đầu của phiên bản đầu ở sáu điều kiện.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.92\textwidth]{Figures/results/pipeline-theo-dieu-kien.pdf}
+\caption{Kết quả của phiên bản đầu theo sáu điều kiện, 60 cảnh mỗi điều kiện, mô hình kẹp cũ. Phần nhạt là các lượt đạt nhờ kiểm tra và thử lại; vạch đen là khoảng tin cậy 95\%}
+\label{hinh-pipeline-theo-dieu-kien}
+\nguon{Nhóm thực hiện, TN01}
+\end{figure}
+
+Lon 150 g là điều kiện khác hẳn: tay nhấc được 58/60 lần nhưng chỉ hoàn thành 26/60. Trong 34 lượt hỏng, 33 lượt kết thúc vì camera không còn nhận ra lon. Điều này phù hợp với việc lon tuột rồi đổ nằm, trong khi bộ định vị chỉ nhận lon đang đứng. TN17 tìm nguyên nhân và đo lại (mục~\ref{muc-16-14}). Lý do hỏng theo từng điều kiện nằm ở Hình~\ref{hinh-nguyen-nhan-hong}.
+
+Một nhiệm vụ ở cảnh lạ mất trung vị 13,6 giây, gần như toàn bộ là thời gian tay di chuyển. Nhìn, định vị và tính động học ngược cộng lại dưới nửa giây (Hình~\ref{hinh-thoi-gian} ở Phụ lục~\ref{pl:chi-tiet}).
+
+\subsubsection{Vai trò của từng thành phần và độ bền}
+\label{muc-16-4}\label{muc-16-5}
+
+TN02 bỏ dần từng thành phần của phiên bản đầu trên cùng 60 cảnh lạ. Bảng~\ref{bang-bo-thanh-phan} ghi thêm số lượt ``báo nhầm'', tức là robot báo đã xong trong khi thật ra hỏng.
+
+\begin{table}[H]
+\caption{Bỏ từng thành phần của phiên bản đầu trên cùng 60 cảnh lạ, mô hình kẹp cũ}
+\label{bang-bo-thanh-phan}
+\begin{tabularx}{\textwidth}{Xrrrrr}
+\toprule
+Cấu hình & Đạt & KTC 95\% (\%) & Báo nhầm & Cả lượt (s) & p \\
+\midrule
+\multicolumn{6}{l}{Khối cao su (ma sát 1,0)} \\
+Đủ thành phần & 59/60 (98,3\%) & 91--100 & 0 & 13,6 & -- \\
+Bỏ thử lại & 49/60 (81,7\%) & 70--89 & 0 & 13,2 & 0,007 \\
+Bỏ kiểm tra và thử lại & 44/60 (73,3\%) & 61--83 & 16 & 11,2 & < 0,001 \\
+Bỏ cả camera & 1/60 (1,7\%) & 0--9 & 59 & 10,8 & < 0,001 \\
+\multicolumn{6}{l}{Khối nhựa (ma sát 0,35)} \\
+Đủ thành phần & 46/60 (76,7\%) & 65--86 & 0 & 21,8 & -- \\
+Bỏ thử lại & 29/60 (48,3\%) & 36--61 & 0 & 7,4 & 0,007 \\
+Bỏ kiểm tra và thử lại & 28/60 (46,7\%) & 35--59 & 32 & 11,1 & 0,006 \\
+Bỏ cả camera & 0/60 (0,0\%) & 0--6 & 60 & 10,8 & < 0,001 \\
+\bottomrule
+\end{tabularx}
+\nguon{Nhóm thực hiện, TN02}
+\ghichu{p so với cấu hình đủ thành phần trên cùng loại khối, McNemar chính xác, hiệu chỉnh Holm cho sáu phép so. Biểu đồ tương ứng ở Hình~\ref{hinh-bo-tung-thanh-phan}.}
+\end{table}
+
+Camera là thành phần không thể thiếu: bỏ nó thì gần như không lượt nào đạt. Bỏ thử lại làm giảm 16,7 điểm phần trăm với khối cao su và 28,3 điểm với khối nhựa. Bước kiểm tra còn có tác dụng khác: khi bỏ nó, robot báo nhầm ở 48/120 lượt; với cấu hình đủ thành phần, con số này là 0/120 trong TN02. Bước kiểm tra không loại hết báo nhầm: TN03 có 1/40 lượt ở mức camera lệch 15 mm, và TN11 có 2/40 lượt xếp tháp (mục~\ref{muc-16-17}).
+
+Khối nhựa ở đây đạt 46/60, thấp hơn 56/60 ở TN01. Hai lần đo dùng cảnh khác nhau và ma sát nghỉ khác nhau (0,35 so với 0,45), nên không so trực tiếp được.
+
+TN03 đo độ bền của phiên bản đầu. Hình~\ref{hinh-do-ben} cho thấy tỉ lệ đạt khi từng điều kiện xấu dần; số liệu từng mức nằm ở Bảng~\ref{bang-do-ben-calibration}, Bảng~\ref{bang-do-ben-friction} và Bảng~\ref{bang-do-ben-mass}.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.9\textwidth]{Figures/results/do-ben.pdf}
+\caption{Kết quả của phiên bản đầu khi camera lệch, ma sát đổi (40 cảnh mỗi mức) và khối lượng khối đổi (30 cảnh mỗi mức). Dải nhạt là khoảng tin cậy 95\%}
+\label{hinh-do-ben}
+\nguon{Nhóm thực hiện, TN03}
+\end{figure}
+
+Hệ thống không hỏng lượt nào khi camera lệch tới 10 mm (40/40), rồi giảm còn 32/40 ở 15 mm và 21/40 ở 30 mm. Với ma sát từ 0,6 trở lên, số lượt đạt là 39/40 hoặc cao hơn; ở 0,4 còn 33/40 và ở 0,3 còn 11/40.
+
+Khối 60 g và 100 g đạt 30/30 và 29/30, còn khối từ 200 g trở lên chỉ đạt 2/30. Lực kẹp 2 N mỗi ngón có thể là một lý do. Tuy nhiên, phiên bản này chưa biết trọng lượng của vật và dùng mô hình kẹp cũ, nên chưa tách được từng nguyên nhân. Khối 30 g là ngoại lệ: chỉ đạt 6/30 dù lần nào cũng nhấc lên được. Trường hợp này được bàn ở mục~\ref{sec:nguyen-nhan}.
+
+\subsubsection{Nhận thức, vùng làm việc và độ chính xác}
+\label{muc-16-6}\label{muc-16-16}\label{muc-16-17}
+
+\textbf{Định vị vật.} TN04 cho khối nhận thức RGB-D định vị vật từ một ảnh, như ví dụ ở Hình~\ref{hinh-anh-nhan-dien}.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\textwidth]{Figures/results/anh-nhan-dien.png}
+\caption{Ảnh màu với các vật robot tìm được (trái) và ảnh độ sâu tương ứng (phải) của một cảnh mô phỏng. Ở ảnh phải, càng đậm càng gần, trắng là không có số đo}
+\label{hinh-anh-nhan-dien}
+\nguon{Nhóm thực hiện}
+\end{figure}
+
+Bảng~\ref{bang-nhan-dien} so vị trí robot tìm được với vị trí thật trên 400 cảnh mới, ở hai kiểu cảnh.
+
+\begin{table}[H]
+\caption{Định vị vật từ một ảnh RGB-D trên 400 cảnh mới, nhiễu độ sâu 1,5 mm ở khoảng cách 1 m}
+\label{bang-nhan-dien}
+\begin{tabularx}{\textwidth}{Xrrrr}
+\toprule
+Vật và cảnh & Tìm thấy & Sai số trung vị (mm) & Sai số P95 (mm) & Sai góc trung vị (độ) \\
+\midrule
+Khối đỏ, cảnh đơn giản & 400/400 & 1,15 & 1,99 & 0,82 \\
+Khối xanh dương, cảnh đơn giản & 400/400 & 1,10 & 2,01 & 0,80 \\
+Khối xanh lá, cảnh đơn giản & 400/400 & 1,10 & 2,19 & 0,83 \\
+Lon, cảnh đơn giản & 400/400 & 1,91 & 3,56 & -- \\
+Khối đỏ, phòng lab & 400/400 & 1,17 & 2,24 & 0,84 \\
+Khối xanh dương, phòng lab & 400/400 & 1,32 & 2,43 & 0,83 \\
+Khối xanh lá, phòng lab & 400/400 & 1,32 & 2,40 & 0,80 \\
+Lon, phòng lab & 377/400 & 1,61 & 3,22 & -- \\
+\bottomrule
+\end{tabularx}
+\nguon{Nhóm thực hiện, TN04}
+\end{table}
+
+Robot tìm được mọi khối ở cả hai kiểu cảnh; chỉ lon trong phòng lab bị sót 23/400 lần. Sai số trung vị dưới 2 mm, nhỏ hơn nhiều so với mức lệch camera 10 mm mà hệ thống vẫn chịu được. Mỗi ảnh xử lý trong 24 ms. Hình~\ref{hinh-nhan-dien} cho thấy điều gì xảy ra khi ảnh độ sâu xấu dần.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.88\textwidth]{Figures/results/nhan-dien.pdf}
+\caption{Định vị vật trên 400 cảnh mỗi điều kiện: phân bố sai số ở mức nhiễu 1,5 mm (a), sai số trung vị (b) và tỉ lệ tìm thấy (c) khi nhiễu độ sâu tăng trong cảnh đơn giản}
+\label{hinh-nhan-dien}
+\nguon{Nhóm thực hiện, TN04}
+\end{figure}
+
+Với mức nhiễu 6 mm ở khoảng cách 1 m, robot vẫn tìm được trên 90\% số vật. Khi nhiễu lên 12 mm, robot chỉ còn tìm được 55\% số khối và 19\% số lon. Sai số theo vị trí trên bàn nằm ở Hình~\ref{hinh-ban-do-sai-so-nhan-dien}.
+
+\textbf{Vùng làm việc.} TN10 cho robot gắp khối trên một lưới vị trí. Hình~\ref{hinh-vung-lam-viec} so tầm với tính bằng động học ngược với kết quả gắp và đặt của ba phiên bản.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\textwidth]{Figures/results/vung-lam-viec.pdf}
+\caption{Tầm với trên bàn: góc nghiêng cần có tính bằng động học ngược (a) và kết quả gắp, đặt của phiên bản đầu (b), 3 (c), 3.1 (d), mỗi ô hai lượt. Tam giác là chân robot, khung nét đứt là vùng chính}
+\label{hinh-vung-lam-viec}
+\nguon{Nhóm thực hiện, TN10}
+\end{figure}
+
+Động học ngược trả lời trong 2,6 ms (trung vị), sai số vị trí của nghiệm không quá 0,10 mm. Tay thẳng đứng với tới khối cách chân robot 48 cm. Xa hơn thì tay phải nghiêng: 20 độ cho 58 cm, 40 độ cho 66 cm. Bảng~\ref{bang:vung-lam-viec} chia kết quả theo khoảng cách.
+
+\begin{table}[H]
+\caption{Số lượt gắp và đặt đạt theo khoảng cách từ khối tới chân robot, cùng 264 lượt, mô hình kẹp cũ}
+\label{bang:vung-lam-viec}
+\begin{tabularx}{\textwidth}{Xrrrr}
+\toprule
+Phiên bản & Tới 48 cm & 48--62 cm & Trên 62 cm & Tổng \\
+\midrule
+Phiên bản đầu & 152/154 & 72/86 & 20/24 & 244/264 (92,4\%) \\
+Phiên bản 3 & 151/154 & 0/86 & 0/24 & 151/264 (57,2\%) \\
+Phiên bản 3.1 & 151/154 & 86/86 & 0/24 & 237/264 (89,8\%) \\
+\bottomrule
+\end{tabularx}
+\nguon{Nhóm thực hiện, TN10}
+\ghichu{Phiên bản 3 và 3.1 chạy với kiểm tra vật cản, như khi dùng thật; phiên bản đầu chưa có phần này.}
+\end{table}
+
+Tới 48 cm, ba phiên bản gần như không khác nhau. Phiên bản 3 từ chối cả 110 lượt xa hơn, vì nó kiểm tra cả khối đang cầm và coi khối nghiêng theo tay, nên thấy khối chạm bàn. Khi tắt phần kiểm tra vật cản, nó gắp được 88/110 lượt đó. Phiên bản 3.1 gửi kèm hướng của khối trong tay, nên khối vẫn được tính là đứng thẳng; nó nghiêng tay vừa đủ để với tới (trung vị 19 độ) và đạt 86/86 lượt từ 48 đến 62 cm.
+
+Phiên bản đầu cũng gắp được khối ở xa, nhưng khi đó tay nghiêng trung vị 53 độ (64 độ khi xa hơn 62 cm) mà hệ thống không biết, vì máy chủ lúc ấy luôn báo tay thẳng đứng. Xa hơn 62 cm, phiên bản 3.1 từ chối vì tầm với được giới hạn ở đó. Tính cả lưới, chưa thấy khác biệt rõ giữa phiên bản đầu và phiên bản 3.1 (p = 0,34). Cái được của phiên bản 3.1 không phải là gắp nhiều hơn, mà là mọi tư thế nghiêng đều do hệ thống chọn và được kiểm tra va chạm.
+
+\textbf{Độ chính xác đặt.} TN11 đo trên phiên bản đầu với mô hình kẹp cũ. Trên 606 lượt thành công với khối cao su, sai số đặt có trung vị 7,0 mm và P95 là 23,9 mm, đều nằm trong ngưỡng 4 cm. Khi lặp lại ba cảnh, mỗi cảnh 30 lần, cả 90/90 lượt đều đạt; số lượt đạt ngay lần đầu là 23, 21 và 23. Từ một câu lệnh duy nhất, robot xếp đủ tháp ba khối trong 31/40 cảnh (77,5\%) và chia ba khối về đúng ba chỗ trong 38/40 cảnh (95,0\%). Trong 9 lượt xếp tháp hỏng, có 2 lượt robot vẫn báo đã xong: khối giữa lệch 43 và 40 mm so với khối dưới, quá ngưỡng 2 cm. Ở cả hai lượt, khối trên cùng từng bị đặt lệch rồi được gắp lại, còn phiên bản đầu không kiểm tra lại các khối đã đặt trước đó. Phiên bản 3.3 đã thêm bước kiểm tra cả câu lệnh ở cuối lượt, nhưng TN11 chưa được đo lại với phiên bản này. Các hình tương ứng và dữ liệu chuyển động nằm ở mục~\ref{muc-16-18} và mục~\ref{muc-16-20} của Phụ lục~\ref{pl:chi-tiet}.
+
+\subsubsection{Hiểu câu lệnh}
+\label{muc-16-7}\label{muc-16-8}\label{muc-16-10}\label{muc-16-22}
+
+\textbf{Tập lệnh giới hạn.} Ở TN05, bộ luật xử lý đúng 91/91 câu dùng khi phát triển và 78/78 câu viết thêm sau đó. Trong bộ câu viết thêm, 0 câu hợp lệ bị từ chối vì có từ lạ và 0 câu bị hiểu thành hành động sai (Hình~\ref{hinh-hieu-cau-lenh}). Hai số này được tính lại với bộ luật v9, khi kết quả của luật cũ trên các câu đó đã được biết. Vì vậy TN05 cho thấy tập lệnh đã định được hiểu đúng, không cho biết robot hiểu câu mới tốt tới đâu.
+
+\textbf{Thêm camera và mô hình VLM.} Bộ luật chỉ đọc chữ, nên không hiểu ``khối gần robot nhất'' hay ``khối có màu giống bầu trời''. TN06 so bộ luật với tầng hiểu lệnh v6, có dùng ảnh camera, tọa độ đo được và mô hình Qwen3-VL-2B. Thiết kế v6 được chọn trên 8 cảnh riêng, rồi chạy một lần trên 40 cảnh mới. Bảng~\ref{bang-tang-hieu-lenh} ghi số câu đúng và số câu làm sai theo từng nhóm.
+
+\begin{table}[H]
+\caption{Bộ luật và tầng hiểu lệnh v6 trên 961 câu ở 40 cảnh mới; ô ghi số câu đúng, trong ngoặc là số câu làm sai}
+\label{bang-tang-hieu-lenh}
+\begin{tabularx}{\textwidth}{Xrrrr}
+\toprule
+Nhóm câu & Số câu & Chỉ luật & Luật, camera và VLM & KTC 95\% (\%) \\
+\midrule
+Câu thường & 200 & 200 (0) & 200 (0) & 98--100 \\
+Chọn theo vị trí & 201 & 0 (0) & 201 (0) & 98--100 \\
+Mô tả màu, hình, chất liệu & 240 & 0 (0) & 179 (1) & 69--80 \\
+Vật không có hoặc không rõ & 320 & 320 (0) & 266 (54) & 79--87 \\
+Tổng & 961 & 520 (0) & 846 (55) & \\
+\bottomrule
+\end{tabularx}
+\nguon{Nhóm thực hiện, TN06}
+\ghichu{KTC tính cho cột luật, camera và VLM. Biểu đồ nằm ở Hình~\ref{hinh-tang-hieu-lenh}; sơ đồ xử lý của v6 nằm ở Hình~\ref{hinh-so-do-tang-hieu-lenh}.}
+\end{table}
+
+Số câu đúng tăng từ 520/961 (54,1\%) lên 846/961 (88,0\%), và mọi câu chọn theo vị trí đều đúng. Cái giá nằm ở câu phải từ chối: 54/320 câu bị hiểu thành hành động. Lỗi tập trung ở ``gắp cái cốc'', khi mô hình gần như luôn chọn cái lon, và ``gắp khối thứ năm'', khi bàn chỉ có ba khối. Mô hình nhỏ chọn được vật khi vật có trên bàn, nhưng chưa biết nói ``không có''. Khi tầng mới phải chạy, nó mất trung vị 0,42 giây.
+
+Chạy trọn từ câu lệnh tới khi đặt xong, robot hoàn thành 12/12 câu chọn theo vị trí và 9/12 câu mô tả, mỗi lệnh mất trung vị 13,8 giây. Với câu nói về vật không có, robot từ chối đúng 4/6.
+
+\textbf{Từ v7 đến v9.} Các phiên bản sau tìm cách giảm số câu làm sai. Bảng~\ref{bang:hieu-lenh-qua-ban} tóm tắt; số liệu theo nhóm câu nằm ở Bảng~\ref{bang-vong-hai-hieu-lenh} và Bảng~\ref{bang-ban-ba-hieu-lenh}.
+
+\begin{table}[H]
+\caption{Tầng hiểu lệnh qua các phiên bản trên bộ câu và cảnh mới của từng lần đo}
+\label{bang:hieu-lenh-qua-ban}
+\begin{tabularx}{\textwidth}{Xrrrr}
+\toprule
+Lần đo, phiên bản & Số câu & Đúng ngay & Hỏi lại & Làm sai \\
+\midrule
+TN07, câu mẫu mới, v6 & 613 & 481 (78,5\%) & -- & 72 \\
+TN07, câu mẫu mới, v7 & 613 & 498 (81,2\%) & -- & 10 \\
+TN08, bộ câu C, v7 & 725 & 420 (57,9\%) & -- & 182 \\
+TN08, bộ câu C, v8 & 725 & 297 (41,0\%) & 338 & 50 \\
+TN09, câu giữ kín, v8 & 120 & 24 (20,0\%) & 2 & 4 \\
+TN09, câu giữ kín, v9 & 120 & 61 (50,8\%) & 19 & 0 \\
+\bottomrule
+\end{tabularx}
+\nguon{Nhóm thực hiện, TN07 đến TN09}
+\ghichu{Chỉ so hai dòng trong cùng một lần đo. Số câu còn lại là từ chối nhầm. Dấu -- nghĩa là phiên bản đó chưa biết hỏi lại.}
+\end{table}
+
+Phiên bản v7 đọc xác suất của từng số thay cho câu trả lời tự do của mô hình, và từ chối ngay khi vật được gọi tên không phải khối hay lon. Trên câu mẫu cũ, số câu làm sai giảm từ 53 xuống 5/955; cả 5 câu đều là ``màu giống quả cà chua'' bị chọn thành khối xanh lá. Trên câu mẫu mới, mọi câu về vật không có được từ chối đúng (320/320, so với 257 của v6). Đổi lại, v7 có một lỗi mới: nó coi tính từ tiếng Anh đứng trước danh từ là danh từ, nên từ chối nhầm cả 80 câu ``pick up the leftmost cube'' và ``pick up the metal object''. Từ ``sát'' trong ``khối sát robot nhất'' cũng chưa có trong luật, nên mô hình chọn sai 9 lần ở cả hai phiên bản.
+
+Phiên bản v8 sửa hai lỗi đó và hỏi lại khi xác suất của lựa chọn dưới 0,95 (0,8 với câu so sánh màu). Số câu làm sai giảm từ 182 xuống 50/725, nhưng robot hỏi lại ở 338 câu và số câu đúng ngay giảm từ 420 xuống 297. Trong 338 câu hỏi lại, 173 câu có cách hiểu đúng, người dùng chỉ cần đồng ý; ở 165 câu còn lại, câu hỏi giúp người dùng chặn kịp một cách hiểu sai. Trong 50 câu còn làm sai, 40 câu là cùng một câu tiếng Anh ``pick up the cube the colour of a stop sign'': luật thấy chữ ``stop'' nên hiểu là lệnh dừng. Cả 40 câu bị từ chối nhầm đều là ``pick up the drink container''. Hai lỗi này được giữ nguyên để số liệu khớp với bản đã đo.
+
+\textbf{Câu chưa thấy khi viết chương trình.} Các bộ câu trên do nhóm viết. TN09 dùng 120 câu do một trợ lý AI khác viết khi chưa thấy chương trình, rồi giữ kín tới lúc đo. Mỗi câu được hỏi trên tối đa năm cảnh mới và tính theo kết quả xấu nhất (Bảng~\ref{bang-cau-kin}).
+
+\begin{table}[H]
+\caption{Tầng hiểu lệnh v8 và v9 trên 120 câu giữ kín, tính theo kết quả xấu nhất trên tối đa năm cảnh}
+\label{bang-cau-kin}
+\begin{tabularx}{\textwidth}{Xrrrrr}
+\toprule
+Loại câu & Số câu & v8 đúng (sai) & v9 đúng (sai) & v9 hỏi lại & v9 từ chối nhầm \\
+\midrule
+Gọi tên vật & 36 & 4 (0) & 14 (0) & 5 & 17 \\
+Chọn theo vị trí & 24 & 0 (2) & 9 (0) & 7 & 8 \\
+Tả vật & 24 & 1 (2) & 12 (0) & 5 & 7 \\
+Kiểu khác & 12 & 1 (0) & 5 (0) & 1 & 6 \\
+Phải từ chối & 18 & 18 (0) & 17 (0) & 1 & 0 \\
+Phải hỏi lại & 6 & 0 (0) & 4 (0) & 0 & 2 \\
+Tổng & 120 & 24 (4) & 61 (0) & 19 & 40 \\
+\bottomrule
+\end{tabularx}
+\nguon{Nhóm thực hiện, TN09}
+\end{table}
+
+Phiên bản v9 xử lý đúng ngay 61/120 câu (50,8\%, KTC 42--60\%), so với 24/120 câu (20,0\%) của v8 (p nhỏ hơn 0,001). Con số này gồm cả 17 câu được từ chối đúng và 4 câu được hỏi lại đúng như đáp án; riêng 96 câu yêu cầu hành động, v9 hiểu đúng ngay 40 câu (41,7\%) và v8 đúng 6 câu. Trong 19 câu hỏi lại, 18 câu có cách hiểu đúng. v9 không làm sai câu nào, v8 làm sai 4 câu; khác biệt này chưa đủ để kết luận (p = 0,125).
+
+Dự đoán viết trước là v9 đúng ngay ít nhất 75\% số câu; dự đoán này sai. Trên 80 câu dùng khi viết luật, v9 đúng 79 câu, nên luật đã khớp quá sát với những câu đã xem. Lỗi còn lại chủ yếu là từ chối nhầm (40/120 câu, 33,3\%): câu có ``không'' hoặc ``đừng'' ở phần nói thêm, câu tự sửa lời giữa chừng, và từ địa phương. Trên ba bộ câu cũ A, B và C, v9 đúng ngay 462/463, 296/297 và 684/725 câu, không làm sai câu nào. Các bộ này đã biết trước, nên chỉ cho thấy phiên bản mới không làm hỏng phần cũ.
+
+\subsubsection{Tránh vật cản và xử lý bàn chưa sẵn sàng}
+\label{muc-16-9}\label{muc-16-11}
+
+\textbf{Kiểm tra va chạm với vật trên bàn.} Từ phiên bản cũ, mỗi chương trình chuyển động gửi kèm hình bao của các vật camera thấy, và máy chủ từ chối cả chương trình nếu có khâu nào chạm. TN12 cho tay mở hạ xuống gần một vật, chạy cùng chuyển động hai lần: không gửi và có gửi vật cản (Bảng~\ref{bang-vat-can}).
+
+Trong 199 chuyển động đầu tiên, chỉ 1 chuyển động làm vật xê dịch, và nó bị chặn khi có gửi vật cản. Con số này quá nhỏ để đo khả năng chặn va chạm. Đổi lại, máy chủ chặn thừa 63/198 chuyển động (31,8\%) không chạm vật nào. Khi dùng đúng hình ngón tay và hình trụ cho lon, số lần chặn thừa giảm còn 49/198 (24,7\%) trên cảnh cũ và 50/196 (25,5\%) trên cảnh mới; cả 2/2 chuyển động có chạm ở cảnh mới vẫn bị chặn (Bảng~\ref{bang-vong-hai-vat-can}).
+
+Vì chuyển động ngẫu nhiên hiếm khi chạm vật, nhóm chạy thêm một ví dụ minh họa, không phải số liệu đo: tay kẹp đóng quét ngang qua khối đỏ. Trên 5 cảnh với kiểm tra cũ và 5 cảnh khác với kiểm tra mới, khối bị đẩy 5/5 lần khi không gửi vật cản, và chương trình bị từ chối 5/5 lần khi có gửi.
+
+\textbf{Khi bàn chưa sẵn sàng.} TN14 đo việc mà cấu trúc phân tầng được lập ra để làm: khi một tầng không làm được, nó báo lý do và tầng trên tìm cách khác. Phiên bản cũ và phiên bản 3 chạy trên cùng cảnh, mỗi cảnh một lần. Người dùng giả lập đáp ``đồng ý'' với mọi câu hỏi. Kết quả nằm ở Hình~\ref{hinh-ban-ba} và Bảng~\ref{bang-ban-ba}.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{Figures/results/ban-ba.pdf}
+\caption{Tỉ lệ thành công ở bốn tình huống bàn chưa sẵn sàng và cảnh thường, các cấu hình chạy trên cùng cảnh, mô hình kẹp cũ. Vạch đen là khoảng tin cậy 95\%}
+\label{hinh-ban-ba}
+\nguon{Nhóm thực hiện, TN14}
+\ghichu{Cột ``Bản 3, không đường vòng'' là phiên bản 3 tắt cả việc tìm đường vòng lẫn việc dời vật cản, chỉ đo ở tình huống vật lạ chắn đường.}
+\end{figure}
+
+\begin{table}[H]
+\caption{Phiên bản cũ và phiên bản 3 trên cùng cảnh, mô hình kẹp cũ}
+\label{bang-ban-ba}
+\begin{tabularx}{\textwidth}{Xrrrrrr}
+\toprule
+Tình huống & Đạt, bản cũ & Đạt, bản 3 & p & Va, bản cũ & Va, bản 3 & Cả lượt, bản 3 (s) \\
+\midrule
+Vật lạ chắn đường & 13/40 & 36/40 & < 0,001 & 26 & 0 & 16 \\
+Chỗ đặt có vật & 0/15 & 14/15 & < 0,001 & 0 & 0 & 38 \\
+Khối bị đè & 0/15 & 14/15 & < 0,001 & 0 & 0 & 36 \\
+Khối bị kẹp giữa & 0/15 & 14/15 & < 0,001 & 0 & 0 & 30 \\
+Cảnh thường & 40/40 & 39/40 & 1,000 & 0 & 0 & 14 \\
+\bottomrule
+\end{tabularx}
+\nguon{Nhóm thực hiện, TN14}
+\ghichu{p tính bằng McNemar chính xác.}
+\end{table}
+
+Khi có hộp lạ đứng giữa đường, phiên bản 3 đạt 36/40 (90,0\%), phiên bản cũ 13/40 (32,5\%). Phiên bản cũ không thấy hộp nên nhiều lần kéo tay qua nó. Ở ba tình huống còn lại, phiên bản 3 đạt 42/45 (93,3\%) và phiên bản cũ 0/45, vì phiên bản cũ chỉ biết báo lỗi rồi dừng. Phiên bản cũ làm xê dịch vật khác trong 26/125 lượt và báo xong nhầm ở 9 lượt; phiên bản 3 không có lượt nào như vậy trong 173 lượt. Ở cảnh thường, 40 cảnh chưa đủ để nói hai phiên bản ngang nhau. Hình~\ref{hinh-duong-vong} cho thấy một cảnh mà đường vòng tạo ra khác biệt.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{Figures/results/duong-vong.pdf}
+\caption{Đường đi của đầu kẹp khi mang khối xanh lá sang phải trong một cảnh của TN14, nhìn từ trên và nhìn ngang. Phiên bản cũ không biết có hộp; phiên bản 3 nâng tay lên để vượt qua}
+\label{hinh-duong-vong}
+\nguon{Nhóm thực hiện, TN14}
+\end{figure}
+
+Lợi ích riêng của việc xử lý đường bị chặn thì chưa rõ ở lần đo này. Khi robot vẫn thấy hộp nhưng không được tìm đường vòng hay dời vật, nó đạt 29/40; có 9 cảnh chỉ cấu hình đầy đủ làm được và 2 cảnh ngược lại (p = 0,065). TN15 lặp lại phép so với nhiều cảnh hơn (mục~\ref{muc-16-12}).
+
+Các phép đo khác của phiên bản 3 cho kết quả sau:
+
+\begin{itemize}
+    \item \textbf{Hỏi người dùng:} khi người dùng đáp ``không'', robot không động vào vật nào trong cả 30/30 lượt.
+    \item \textbf{Câu nêu mục tiêu} (đổi chỗ, xếp tháp, dọn chỗ rồi đặt): robot tự chia thành các bước và đạt 17/18.
+    \item \textbf{Câu chỉ khác một chữ} trên 10 bàn giống hệt nhau: robot đạt 29/30. Kết quả phù hợp với việc robot làm theo câu lệnh, nhưng phép thử không có cấu hình khác để so.
+    \item \textbf{Tìm đường vòng:} máy chủ tìm được trong 71/71 lần được hỏi, mất trung vị 12 ms. Số này chỉ tính đường tới điểm dừng đầu tiên; 5 lượt vẫn hỏng vì chính các điểm dừng của tay chạm vật cản.
+    \item \textbf{Bắt đầu cử động:} trung bình 0,58 giây (P95 0,59) ở 70 cảnh không có gì cản; trung bình của các nhóm khác từ 0,61 đến 2,09 giây.
+    \item \textbf{Định vị khối ngay trước khi gắp:} lệch trung bình 1,0 mm (P95 1,8 mm).
+\end{itemize}
+
+Cả 10 lượt hỏng của phiên bản 3 đều được robot tự báo là hỏng. Trong đó 7 lượt bắt đầu bằng một lần gắp hụt hoặc rơi khối. Khối rơi khi đang mang trong 43/173 lượt của phiên bản 3 và 21/125 lượt của phiên bản cũ; hai phiên bản chạy những nhóm cảnh khác nhau, nên hai số này không so trực tiếp được.
+
+\subsubsection{An toàn}
+\label{muc-16-19}
+
+TN13 đo ba việc trên phiên bản đầu: dừng khi đang chạy, chặn đích khớp nguy hiểm, và từ chối câu không làm được. Hình~\ref{hinh-an-toan} trình bày hai việc đầu.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\textwidth]{Figures/results/an-toan.pdf}
+\caption{An toàn của phiên bản đầu: thời gian dừng hẳn (a) và quãng đường tay đi thêm (b) theo tốc độ lúc dừng, 30 lần mỗi loại lệnh; cách máy chủ xử lý 300 đích khớp ngẫu nhiên (c)}
+\label{hinh-an-toan}
+\nguon{Nhóm thực hiện, TN13}
+\end{figure}
+
+Bảng~\ref{bang:dung} tóm tắt phép đo dừng. Tiêu chí đặt trước đòi hỏi lệnh được nhận, nhiệm vụ bị hủy và tay đứng yên trong vòng 1 mm ở cuối lượt.
+
+\begin{table}[H]
+\caption{Lệnh dừng và dừng khẩn cấp khi robot đang chuyển động, phiên bản đầu, 30 lần mỗi loại}
+\label{bang:dung}
+\begin{tabularx}{\textwidth}{Xrr}
+\toprule
+Đại lượng & Lệnh dừng & Dừng khẩn cấp \\
+\midrule
+Lệnh được nhận và nhiệm vụ bị hủy & 30/30 & 30/30 \\
+Tay đứng yên trong vòng 1 mm ở cuối lượt & 30/30 (100\%) & 27/30 (90,0\%) \\
+Thời gian dừng, trung vị / lâu nhất (ms) & 432 / 1.204 & 592 / 1.418 \\
+Quãng đường đi thêm, trung vị / lớn nhất (mm) & 19,0 / 73,1 & 9,4 / 34,7 \\
+\bottomrule
+\end{tabularx}
+\nguon{Nhóm thực hiện, TN13}
+\end{table}
+
+Dừng khẩn cấp chưa thỏa tiêu chí ở 3 lượt. Robot vẫn ở trạng thái dừng khẩn, nhưng đầu kẹp dịch tới 11,7 mm khi đo ở cuối lượt: một lượt tay đang khép vào khối còn nằm trên bàn, hai lượt khối đang cầm bị trượt.
+
+Vì vậy nhóm đo riêng việc dừng khẩn cấp đúng lúc đang mang khối, trên 60 cảnh mới. Bộ điều khiển ban đầu lấy vị trí đang võng vì sức nặng của vật làm mốc giữ mới, nên tay võng thêm: sau khi nhả dừng khẩn, đầu kẹp hạ trung vị 19,2 mm. Một bản sửa thử giữ lại phần lực đang nâng vật (tối đa 1 N·m mỗi khớp) và độ hạ còn 0,04 mm. Tuy nhiên bản sửa không giảm số lần rơi vật: khối rơi ở 10/59 lượt, so với 5/59 lượt của bản ban đầu, khác biệt chưa đủ để kết luận (p = 0,23). Bản sửa vì thế không được dùng, cũng không có trong số liệu nào khác. Việc dừng khẩn cấp khi đang mang vật chưa được đo lại với phiên bản 3.2 và 3.3.
+
+Khi gửi 300 đích khớp ngẫu nhiên, máy chủ chặn 94 đích: 55 vì đâm bàn, 27 vì quá giới hạn khớp, 12 vì tự va chạm. Với các đích được nhận, đầu kẹp thấp nhất vẫn cách mặt bàn 37,7 mm.
+
+Việc tìm đường vòng của phiên bản 3 tốn công tính toán, nên nút dừng được đo thêm trong lúc máy chủ bận. Tay đứng yên sau trung vị 365 ms khi máy chủ rảnh và 369 ms khi đang tìm hai đường cùng lúc, lâu nhất 375 ms (20 lần mỗi trường hợp). Không thấy việc tìm đường làm chậm lệnh dừng.
+
+Bảng~\ref{bang-tu-choi} ghi kết quả với các câu lệnh không thực hiện được. Một lượt là đúng khi robot báo lý do và không vật nào bị xê dịch quá 5 mm.
+
+\begin{table}[H]
+\caption{Từ chối câu lệnh không thực hiện được, phiên bản đầu, 15 lượt mỗi tình huống}
+\label{bang-tu-choi}
+\begin{tabularx}{\textwidth}{Xrr}
+\toprule
+Tình huống & Từ chối đúng & Thời gian trả lời, trung vị (s) \\
+\midrule
+Vật không có trên bàn & 15/15 & 0,31 \\
+Chỗ đặt đang có vật & 15/15 & 0,04 \\
+Vật ngoài tầm với & 15/15 & 0,16 \\
+Câu không hiểu, thiếu ý hoặc phủ định & 15/15 & 0,00 \\
+\bottomrule
+\end{tabularx}
+\nguon{Nhóm thực hiện, TN13}
+\end{table}
+
+Robot từ chối đúng cả 60/60 lượt. Kết quả này ứng với các câu gọi tên vật; với câu mô tả vật thì xem TN06 đến TN09. Về giới hạn thời gian, khi lệnh được gửi thành luồng liên tục mà quá 200 ms không có lệnh mới, máy chủ cho tay đứng yên. Phần này mới có bài kiểm tra tự động, chưa có số đo riêng.
+
+\subsubsection{Phiên bản 3.1: kẹp thấp hơn và với xa hơn}
+\label{muc-16-12}
+
+Phiên bản 3.1 sửa hai điểm yếu của phiên bản 3: tay kẹp thấp hơn 6 mm để khối ít tuột, và tay được nghiêng để với xa hoặc tránh vật. TN15 so hai phiên bản trên cùng 258 cảnh mới, gồm sáu tình huống của TN14 và ba tình huống mới (Bảng~\ref{bang-ban-ba-mot}; biểu đồ ở Hình~\ref{hinh-ban-ba-mot}).
+
+\begin{table}[H]
+\caption{Phiên bản 3 và 3.1 trên cùng 258 cảnh mới, mô hình kẹp cũ}
+\label{bang-ban-ba-mot}
+\begin{tabularx}{\textwidth}{Xrrrrrr}
+\toprule
+Tình huống & Đạt, bản 3 & Đạt, bản 3.1 & p & Tuột, bản 3 & Tuột, bản 3.1 & p \\
+\midrule
+Vật lạ chắn đường & 53/60 & 56/60 & 0,508 & 26/60 & 18/60 & 0,152 \\
+Chỗ đặt có vật & 13/15 & 14/15 & 1,000 & 6/15 & 6/15 & 1,000 \\
+Khối bị đè & 13/15 & 15/15 & 0,500 & 9/15 & 4/15 & 0,125 \\
+Khối bị kẹp giữa & 15/20 & 19/20 & 0,219 & 8/20 & 9/20 & 1,000 \\
+Cảnh thường & 40/40 & 39/40 & 1,000 & 10/40 & 10/40 & 1,000 \\
+Đổi chỗ, xếp, dọn & 15/18 & 18/18 & 0,250 & 11/18 & 7/18 & 0,289 \\
+Khối ở xa & 0/30 & 30/30 & < 0,001 & 0/30 & 6/30 & 0,031 \\
+Đặt lên khối khác & 27/30 & 29/30 & 0,625 & 6/30 & 8/30 & 0,774 \\
+Khối trơn & 26/30 & 17/30 & 0,022 & 15/30 & 26/30 & 0,003 \\
+Sáu tình huống đầu & 149/168 & 161/168 & 0,023 & 70/168 & 54/168 & 0,072 \\
+Tất cả & 202/258 & 237/258 & < 0,001 & 91/258 & 94/258 & 0,842 \\
+\bottomrule
+\end{tabularx}
+\nguon{Nhóm thực hiện, TN15}
+\ghichu{Khối ở xa: cách chân robot 49--56 cm. Khối trơn: hệ số ma sát 0,35. p tính bằng McNemar chính xác, chưa hiệu chỉnh.}
+\end{table}
+
+\textbf{Giả thuyết chính không được xác nhận.} Ở sáu tình huống đầu, khối tuột ít nhất một lần trong 54/168 lượt của phiên bản 3.1 và 70/168 lượt của phiên bản 3 (p = 0,072). Khi tách ra, một phép phân tích không có trong kế hoạch, số lượt gắp hụt giảm từ 36 xuống 17 (p = 0,004), còn số lượt rơi khi đang mang gần như không đổi (52 và 48).
+
+\textbf{Bốn giả thuyết còn lại được ủng hộ ở mức khác nhau.} Với khối ở xa, phiên bản 3.1 đạt 30/30 và phiên bản 3 đạt 0/30. Ở sáu tình huống đầu, tỉ lệ đạt tăng từ 88,7\% lên 95,8\% (p = 0,023; 0,045 sau khi hiệu chỉnh Holm cho bốn phép kiểm định, tức là sát ngưỡng). Với hộp lạ chắn đường, phiên bản 3.1 đầy đủ đạt 56/60, so với 45/60 khi tắt cả ba cách xử lý lúc bị chặn: tìm đường vòng, nghiêng tay sang bên và dời vật (p = 0,003). Phiên bản 3.1 không báo xong nhầm lượt nào, phiên bản 3 có 1 lượt; chênh lệch này quá nhỏ để kết luận.
+
+\textbf{Khối trơn thì ngược lại.} Phiên bản 3.1 đạt 17/30 và phiên bản 3 đạt 26/30 (p = 0,022), điều mà kế hoạch đo không dự đoán. Kẹp thấp giữ được khối trơn trong 4/30 lần kẹp đầu, so với 15/30 ở độ cao cũ. Các lần thử lại của phiên bản 3.1, kẹp cao hơn 1 cm, giữ được 8/45, so với 9/24 của phiên bản 3. Đây là một trong chín tình huống, nên chỉ nên xem là dấu hiệu.
+
+Hai điều cần nhớ khi đọc TN15. Tệp chạy của máy chủ phiên bản 3 không còn, nên nó được dựng lại từ mã hiện tại với cách báo góc nghiêng cũ; kết quả 0/30 ở khối xa phụ thuộc vào cách dựng lại này. Các lượt tắt cách xử lý được chạy sau cùng, lúc máy rảnh hơn, trong khi mô phỏng lúc đó còn phụ thuộc vào tải của máy; một phần khác biệt 56/60 so với 45/60 có thể do điều kiện chạy.
+
+\subsubsection{Phiên bản 3.2: động cơ gánh vật đang cầm}
+\label{muc-16-13}
+
+Tầng an toàn (L5) kiểm tra đường đi của tay và vật, nhưng bộ điều khiển khớp của phiên bản 3.1 không biết vật nặng bao nhiêu. Vì khớp mềm, khối 60 g cũng kéo tay thấp hơn đường đã kiểm tra. Ở phiên bản 3.2, tầng kỹ năng (L3) gửi trọng lượng của vật, và động cơ gánh phần đó. Khối đã tuột một lần thì lần sau được kẹp sâu hơn. TN16 so hai phiên bản trên cùng 258 cảnh, với cả hai mô hình ngón kẹp (Hình~\ref{hinh-ban-ba-hai} và Bảng~\ref{bang-ban-ba-hai}).
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{Figures/results/ban-ba-hai.pdf}
+\caption{Phiên bản 3.1 và 3.2 trên cùng 258 cảnh. (a) Chỗ tay lệch xa nhất khi mang vật, đệm đàn hồi; mỗi chấm là một lượt, vạch đen là trung vị. (b) Lượt có khối tuột với hai mô hình ngón kẹp; vạch đen là khoảng tin cậy 95\%}
+\label{hinh-ban-ba-hai}
+\nguon{Nhóm thực hiện, TN16}
+\end{figure}
+
+\begin{table}[H]
+\caption{Phiên bản 3.1 và 3.2 trên cùng 258 cảnh mới với hai mô hình ngón kẹp}
+\label{bang-ban-ba-hai}
+\begin{tabularx}{\textwidth}{Xrrrrr}
+\toprule
+Phiên bản & Đạt & Đạt và đã thả & Tuột & Lệch khỏi đường (mm) & Lệch chỗ đặt (mm) \\
+\midrule
+\multicolumn{6}{l}{Mô hình kẹp cũ} \\
+Phiên bản 3.1 & 244/258 & 242/258 & 77/258 & 14,2 / 21,4 & 6,7 / 16,4 \\
+Phiên bản 3.2 & 244/258 & 238/258 & 81/258 & 3,5 / 5,8 & 4,6 / 13,8 \\
+\multicolumn{6}{l}{Đệm đàn hồi} \\
+Phiên bản 3.1 & 255/258 & 255/258 & 4/258 & 14,4 / 21,6 & 5,7 / 10,0 \\
+Phiên bản 3.2 & 257/258 & 257/258 & 9/258 & 3,6 / 5,5 & 3,2 / 8,4 \\
+\bottomrule
+\end{tabularx}
+\nguon{Nhóm thực hiện, TN16}
+\ghichu{Hai cột cuối ghi trung vị / P90; lệch chỗ đặt chỉ tính lượt đạt. Không lượt nào trong 1.032 lượt có vật khác bị xê dịch quá 1 cm khi kết thúc.}
+\end{table}
+
+\textbf{Tay đi đúng đường hơn.} Với đệm đàn hồi, chỗ lệch xa nhất của mỗi lượt giảm từ trung vị 14,4 mm xuống 3,6 mm; phiên bản 3.2 lệch ít hơn ở 256/257 cảnh (p nhỏ hơn 0,001). Khối cũng nằm gần chỗ cần đặt hơn: 3,2 mm so với 5,7 mm (p nhỏ hơn 0,001). Tuy nhiên, tầng an toàn chỉ chừa 2 mm quanh vật đang cầm, và chỗ lệch xa nhất của phiên bản 3.2 vẫn lớn hơn mức đó. Phép chấm va chạm chỉ nhìn vị trí cuối: có 1 lượt mà một vật khác bị đẩy 11 mm rồi trở về gần chỗ cũ.
+
+\textbf{Số lần tuột phụ thuộc vào mô hình ngón kẹp, không phải vào phiên bản.} Cùng phiên bản 3.1, khối tuột trong 77/258 lượt (29,8\%) với mô hình cũ và 4/258 lượt (1,6\%) với đệm đàn hồi (p nhỏ hơn 0,001). Chưa thấy phiên bản 3.2 làm khối bớt tuột: p = 0,747 với mô hình cũ (KTC của chênh lệch: từ giảm 5,5 đến tăng 8,6 điểm phần trăm) và p = 0,125 với đệm đàn hồi.
+
+\textbf{Tỉ lệ đạt gần như nhau.} Hai phiên bản đạt 257/258 và 255/258 với đệm đàn hồi, đều 244/258 với mô hình cũ. Riêng khối trơn với mô hình cũ, phiên bản 3.2 đạt 18/30 và 3.1 đạt 23/30 (p = 0,227). Nếu chỉ tính những lượt tay đã thả khối thì hai số này là 12/30 và 21/30 (p = 0,049), tức là phiên bản 3.2 có thể kém hơn ở nhóm này. Với đệm đàn hồi, khối trơn đạt 30/30 và 29/30.
+
+\subsubsection{Phục hồi sau lỗi}
+\label{muc-16-15}
+
+Mỗi tầng ghi lại lúc nó không làm được việc của mình, kể cả khi sau đó tìm được cách khác. Bảng~\ref{bang-phuc-hoi} đếm số lượt của phiên bản 3.2 vẫn đạt sau khi gặp từng loại lỗi. Phép đếm này dùng lại các lượt của TN16 và không nằm trong kế hoạch viết trước, nên chỉ để mô tả.
+
+\begin{table}[H]
+\caption{Số lượt đạt của phiên bản 3.2 sau khi gặp mỗi loại lỗi, 258 lượt cho mỗi mô hình ngón kẹp; một lượt có thể gặp nhiều loại}
+\label{bang-phuc-hoi}
+\begin{tabularx}{\textwidth}{XXrr}
+\toprule
+Lỗi gặp phải & Tầng xử lý & Đệm đàn hồi & Mô hình kẹp cũ \\
+\midrule
+Không gặp lỗi nào & -- & 171/171 & 118/118 \\
+Đường đi bị từ chối & L5 báo, L4 đổi hướng kẹp hoặc đi vòng & 79/80 & 77/79 \\
+Không còn đường nào & L4 báo, L3 thử lại hoặc L2 dời vật cản & 2/3 & 5/7 \\
+Có vật cản phải dời & L4 báo, L2 thêm bước dời vật & 20/21 & 20/22 \\
+Gắp hụt & L3 thấy, nhìn lại rồi kẹp lại & 9/9 & 29/42 \\
+Rơi khi đang mang & L3 thấy, nhìn lại rồi kẹp lại & -- & 53/62 \\
+Đặt lệch chỗ & L3 thấy, gắp và đặt lại & 1/1 & 7/8 \\
+Có ít nhất một lỗi & & 86/87 & 126/140 \\
+\bottomrule
+\end{tabularx}
+\nguon{Nhóm thực hiện, TN16}
+\ghichu{L2 là tầng nhiệm vụ, L3 tầng kỹ năng, L4 tầng chuyển động, L5 tầng an toàn. Dấu -- ở cột số: không lượt nào gặp loại lỗi này. Bảng không tính là lỗi khi một cách kẹp được dò thử không có nghiệm động học ngược, hoặc khi robot hỏi người dùng trước lúc dời vật.}
+\end{table}
+
+Với đệm đàn hồi, 86/87 lượt gặp lỗi vẫn đạt (98,9\%); với mô hình cũ, khối hay tuột hơn và con số là 126/140 (90,0\%). Mọi lượt không có tầng nào báo lỗi đều đạt, tức là trong TN16, lượt hỏng nào của phiên bản 3.2 cũng có dấu hiệu mà robot tự thấy. Tuy vậy, trong 14 lượt hỏng với mô hình cũ vẫn có 2 lượt robot báo xong.
+
+Phần lớn lỗi ở đệm đàn hồi là đường đi bị từ chối (80/87 lượt); chỉ 9 lượt gắp hụt và không lượt nào robot không thấy vật. Vì vậy các số này chưa cho biết khả năng phục hồi sau lỗi nhận thức, là điều đề cương cũng yêu cầu. Nhật ký của một lượt có phục hồi được trích ở mục~\ref{pl:nhat-ky}.
+
+\subsubsection{Lon 150 g}
+\label{muc-16-14}
+
+Lon là vật khó nhất ở TN01. Trên các cảnh phát triển, nhóm thấy ba nguyên nhân. Một là lon nặng gấp hai lần rưỡi khối, nên khi bộ điều khiển không biết trọng lượng, tay bị kéo thấp vài xentimét. Hai là với mô hình kẹp cũ, lon trôi khỏi tay giống như khối. Ba là lon đặt xuống hơi nghiêng thì lắc mạnh dần rồi đổ, trong khi lon thật phải đứng yên lại.
+
+Nguyên nhân thứ ba là lỗi tính toán của mô phỏng: điểm tựa trên vành đáy được lấy ở đầu mỗi bước 5 ms, nên lực đỡ luôn đến trễ và đẩy thêm năng lượng vào chuyển động lắc. Bản sửa lấy điểm tựa ở cuối bước và thêm ma sát lăn 1 mm. Mức 1 mm được chọn vì nó dừng được chuyển động lắc, không phải vì đã đo. Khi đặt riêng một lon xuống theo 252 cách, số lon đổ giảm từ 95 xuống 0 (Bảng~\ref{bang-lon-lac}).
+
+TN17 đo riêng phần đóng góp của từng bản sửa: hai phiên bản chạy trên cùng 60 cảnh mới với ba bàn thử, mỗi bàn thêm một bản sửa so với bàn trước (Hình~\ref{hinh-ban-ba-lon} và Bảng~\ref{bang-ban-ba-lon}). Cả ba bàn đều dùng đồng hồ mô phỏng đã sửa, nên bàn đầu không hoàn toàn giống mô phỏng của TN01.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.9\textwidth]{Figures/results/ban-ba-lon.pdf}
+\caption{Gắp lon 150 g rồi đặt vào chỗ được nói tới: phiên bản 3.1 và 3.2 trên cùng 60 cảnh, ba bàn thử. Vạch đen là khoảng tin cậy 95\%}
+\label{hinh-ban-ba-lon}
+\nguon{Nhóm thực hiện, TN17}
+\end{figure}
+
+\begin{table}[H]
+\caption{Gắp và đặt lon 150 g trên cùng 60 cảnh mới với ba bàn thử}
+\label{bang-ban-ba-lon}
+\begin{tabularx}{\textwidth}{Xrrrrr}
+\toprule
+Phiên bản & Đạt & Tuột (robot ghi) & Tuột (theo dữ liệu) & Lệch khỏi đường (mm) & Lệch chỗ đặt (mm) \\
+\midrule
+\multicolumn{6}{l}{Mô hình kẹp cũ} \\
+Phiên bản 3.1 & 7/60 & 19/60 & 37/60 & 40,9 / 49,9 & 5,8 / 16,8 \\
+Phiên bản 3.2 & 7/60 & 13/60 & 49/60 & 4,6 / 6,7 & 3,5 / 4,2 \\
+\multicolumn{6}{l}{Đệm đàn hồi} \\
+Phiên bản 3.1 & 25/60 & 31/60 & 31/60 & 41,3 / 56,2 & 11,3 / 15,9 \\
+Phiên bản 3.2 & 52/60 & 0/60 & 0/60 & 6,8 / 9,2 & 3,8 / 5,6 \\
+\multicolumn{6}{l}{Đệm đàn hồi, sửa lon lắc} \\
+Phiên bản 3.1 & 32/60 & 29/60 & 29/60 & 41,6 / 55,5 & 10,7 / 15,1 \\
+Phiên bản 3.2 & 60/60 & 0/60 & 0/60 & 6,9 / 9,0 & 3,8 / 5,4 \\
+\bottomrule
+\end{tabularx}
+\nguon{Nhóm thực hiện, TN17}
+\ghichu{``Theo dữ liệu'' tính thêm các lượt mà dữ liệu chuyển động cho thấy lon rời khỏi bàn tay đang khép. Hai cột cuối ghi trung vị / P90; lệch khỏi đường chỉ tính các lượt có đoạn mang lon, lệch chỗ đặt chỉ tính lượt đạt.}
+\end{table}
+
+Với mô hình kẹp cũ, cả hai phiên bản chỉ đạt 7/60 (11,7\%). Khi có đệm đàn hồi, phiên bản 3.2 đạt 52/60 và 3.1 đạt 25/60; khi sửa thêm lỗi lon lắc, hai số là 60/60 và 32/60 (cả hai p nhỏ hơn 0,001). Ở bàn cuối, tay của phiên bản 3.1 lệch tới 41,6 mm, phiên bản 3.2 là 6,9 mm.
+
+Robot không nhận ra phần lớn các lần mất lon với mô hình kẹp cũ. Ở phiên bản 3.2, nó ghi nhận 13 lượt trong khi dữ liệu cho thấy 49 lượt, tức là 36/60 lượt lon rời khỏi tay mà robot không biết. Đây là điểm khác với khối ở TN16, nơi lượt hỏng nào của phiên bản 3.2 cũng có dấu hiệu robot tự thấy.
+
+TN17 cũng có va chạm. Trên mỗi bàn thử có đệm đàn hồi, phiên bản 3.1 làm một khối khác xê dịch quá 1 cm ở 1/60 lượt (10,8 và 10,9 mm). Ở cả hai lượt, lon rơi khi đang mang, lượt bị tính là hỏng và robot tự báo hỏng. Phiên bản 3.2 không có lượt nào như vậy trên cả ba bàn thử; chênh lệch 1 lượt là quá nhỏ để kết luận.
+
+Bảng~\ref{bang-lon-ban-dau} chia kết quả theo khoảng cách tới lon và thêm phiên bản đầu, chạy trên đúng 60 cảnh này (180 lượt). Cả cách chia theo khoảng cách lẫn phần đo thêm đều nằm ngoài kế hoạch đã khóa.
+
+\begin{table}[H]
+\caption{Số lượt đạt với lon 150 g theo khoảng cách từ lon tới chân robot, cùng 60 cảnh}
+\label{bang-lon-ban-dau}
+\begin{tabularx}{\textwidth}{Xrrr}
+\toprule
+Khoảng cách tới lon & Phiên bản đầu & Phiên bản 3.1 & Phiên bản 3.2 \\
+\midrule
+\multicolumn{4}{l}{Mô phỏng của phiên bản đầu} \\
+Dưới 45 cm & 11/30 & -- & -- \\
+Từ 45 cm & 0/30 & -- & -- \\
+\multicolumn{4}{l}{Mô hình kẹp cũ} \\
+Dưới 45 cm & 12/30 & 7/30 & 1/30 \\
+Từ 45 cm & 0/30 & 0/30 & 6/30 \\
+\multicolumn{4}{l}{Đệm đàn hồi, sửa lon lắc} \\
+Dưới 45 cm & 24/30 & 26/30 & 30/30 \\
+Từ 45 cm & 0/30 & 6/30 & 30/30 \\
+\bottomrule
+\end{tabularx}
+\nguon{Nhóm thực hiện, TN17}
+\ghichu{Dấu -- nghĩa là không đo.}
+\end{table}
+
+Ở bàn thử đã sửa đủ, khác biệt giữa phiên bản 3.1 và 3.2 nằm gần như hoàn toàn ở lon đặt xa: 6/30 và 30/30 (p nhỏ hơn 0,001), trong khi với lon gần là 26/30 và 30/30 (p = 0,125). Phiên bản đầu đạt 24/30 với lon gần, chưa khác rõ phiên bản 3.1 (p = 0,500) nhưng kém phiên bản 3.2 (p = 0,031), và không làm được lượt nào với lon xa. Trên mô phỏng của chính nó, 25/30 lượt lon xa kết thúc vì gắp hụt; trên hai bàn thử còn lại, nó coi cả 30 lon xa là ngoài tầm với.
+
+Với mô hình kẹp cũ, thứ tự ở lon gần đảo ngược: phiên bản đầu 12/30, phiên bản 3.1 đạt 7/30, phiên bản 3.2 chỉ 1/30 (3.2 so với phiên bản đầu: p = 0,003). Vậy phiên bản nào tốt hơn còn tùy vào mô hình ngón kẹp.
+
+Phép đo thêm cũng giúp đọc lại kết quả 26/60 của TN01, khi lon chỉ cách chân robot 37--42 cm. Trên 12 cảnh thuộc vùng đó, phiên bản đầu đạt 5/12 với mô phỏng cũ và 12/12 với mô phỏng đã sửa. Điều này phù hợp với việc phần lớn các lượt hỏng của TN01 là do mô phỏng, nhưng 12 cảnh là ít.
+
+\subsubsection{Phiên bản 3.3: nhanh hơn và giữ được vật giữa hai câu}
+\label{muc-16-23}
+
+Khi thử phiên bản 3.2 với lon, robot đợi khoảng 5,5 giây mới cử động, và vật đang cầm có thể rơi khi robot chờ câu sau. Phiên bản 3.3 chỉ tính các cách gắp khi cần tới, giữ vật đứng thẳng khi chờ, kiểm tra lại cả câu lệnh ở cuối lượt, và dùng tầng hiểu lệnh v9. TN18 so hai phiên bản trên cùng 358 cảnh mới; trong đó 40 cảnh có hai câu lệnh, gắp rồi đặt, và vật nằm chờ trong tay giữa hai câu (Bảng~\ref{bang-ban-ba-ba}).
+
+\begin{table}[H]
+\caption{Phiên bản 3.2 và 3.3 trên cùng 358 cảnh mới, đệm đàn hồi; lượt đạt gồm cả điều kiện tay đã thả vật}
+\label{bang-ban-ba-ba}
+\begin{tabularx}{\textwidth}{Xrrrr}
+\toprule
+Phiên bản & Đạt & Bắt đầu cử động (s) & Cả lượt (s) & Va \\
+\midrule
+\multicolumn{5}{l}{Khối, 258 cảnh} \\
+Phiên bản 3.2 & 257/258 (99,6\%) & 0,84 & 16,3 & 0 \\
+Phiên bản 3.3 & 256/258 (99,2\%) & 0,16 & 14,4 & 0 \\
+\multicolumn{5}{l}{Lon 150 g, 60 cảnh} \\
+Phiên bản 3.2 & 58/60 (96,7\%) & 5,61 & 20,1 & 0 \\
+Phiên bản 3.3 & 59/60 (98,3\%) & 0,17 & 13,7 & 0 \\
+\multicolumn{5}{l}{Giữ vật giữa hai câu, 40 cảnh} \\
+Phiên bản 3.2 & 22/40 (55,0\%) & 2,99 & 18,6 & 1 \\
+Phiên bản 3.3 & 40/40 (100\%) & 0,16 & 14,5 & 0 \\
+\bottomrule
+\end{tabularx}
+\nguon{Nhóm thực hiện, TN18}
+\ghichu{Thời gian là trung vị của mọi lượt.}
+\end{table}
+
+\textbf{Không làm đúng nhiều hơn ở tình huống cũ.} Trên 318 cảnh không có hai câu lệnh, mỗi phiên bản đạt 315 (99,1\%). KTC của chênh lệch là từ --1,1 đến 1,1 điểm phần trăm, nằm trong giới hạn kém không quá 3 điểm đã đặt trước.
+
+\textbf{Nhanh hơn.} Bảng~\ref{bang:thoi-gian-33} so thời gian trên những cảnh cả hai phiên bản đều đạt. Với lon, cả lượt ngắn hơn khoảng 6,6 giây, phần lớn nhờ robot không còn đợi trước khi cử động.
+
+\begin{table}[H]
+\caption{Thời gian của phiên bản 3.2 và 3.3 trên các cảnh cả hai đều đạt (giây)}
+\label{bang:thoi-gian-33}
+\begin{tabularx}{\textwidth}{Xrrrr}
+\toprule
+Đại lượng & Phiên bản 3.2 & Phiên bản 3.3 & Hiệu ghép cặp & KTC 95\% của hiệu \\
+\midrule
+Lon, bắt đầu cử động & 5,54 & 0,17 & --5,36 & --5,91 đến --5,27 \\
+Lon, cả lượt & 20,06 & 13,70 & --6,61 & --6,74 đến --6,41 \\
+Khối, cả lượt & 16,32 & 14,37 & --1,66 & --1,82 đến --1,36 \\
+\bottomrule
+\end{tabularx}
+\nguon{Nhóm thực hiện, TN18}
+\ghichu{Hiệu ghép cặp là trung vị của hiệu từng cảnh, nên khác hiệu của hai trung vị.}
+\end{table}
+
+\textbf{Giữ được vật giữa hai câu.} Khi vật phải chờ trong tay, phiên bản 3.3 đạt 40/40 và phiên bản 3.2 đạt 22/40 (p nhỏ hơn 0,001). Cả 18 lượt hỏng của phiên bản 3.2 là lon rơi khi tay về tư thế chờ; với lon nó chỉ đạt 2/20, với khối cả hai phiên bản đều đạt 20/20.
+
+Phiên bản 3.3 hỏng ba lượt. Một lượt robot không với tới chỗ đặt (goal\_334017), cảnh mà phiên bản 3.2 đạt. Một lượt không có đường tới khối bị kẹp giữa hai khối khác (hemmed\_333013). Một lượt lon rơi khỏi tay và camera không còn thấy nó đứng trên bàn (can\_340046). Ở hai cảnh sau, phiên bản 3.2 cũng hỏng. Không phiên bản nào báo xong khi việc chưa xong.
+
+Sau phép đo này, nhóm sửa thêm ba lỗi: tay đang cầm vật chờ sang một bên khi có vật lạ đứng ở chỗ chờ; lon được nhấc thấp hơn thay vì để tay nghiêng (ở một cảnh hay hỏng, lon rơi 5/9 lần trước khi sửa và 0/9 lần sau khi sửa); và câu ``đặt về chỗ cũ'' khi tay trống trả vật vừa nói tới về chỗ cũ. Ba sửa đổi này chỉ được thử trên cảnh phát triển, nên các số của TN18 là của mã đã khóa, không phải của mã hiện có trong kho.
+
+\subsubsection{Thử nghiệm mở rộng với SmolVLA}
+\label{muc-16-21}
+
+Huấn luyện VLA và cho mô hình điều khiển thẳng các khớp thuộc phạm vi Đồ án 2. TN19 chỉ ghi lại các thử nghiệm làm nền. Bản v4 học tiếp từ bản v3 thêm 50 nghìn bước, trên 298 lượt mẫu do kịch bản tạo ra trong mô phỏng: 115 lượt ở cảnh quen và 183 lượt ở cảnh lạ. Bản v5 học tiếp từ v4 thêm 90 nghìn bước, trên 640 lượt mẫu, trong đó 525 lượt ở cảnh lạ. Hình~\ref{hinh-smolvla-huan-luyen} theo dõi hàm mất mát (loss) và tỉ lệ thành công.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{Figures/results/smolvla-huan-luyen.pdf}
+\caption{Hàm mất mát khi huấn luyện ba bản SmolVLA (a) và kết quả của v4 theo số bước huấn luyện trên cùng 30 cảnh quen (b). Dải nhạt là khoảng tin cậy 95\%}
+\label{hinh-smolvla-huan-luyen}
+\nguon{Nhóm thực hiện, TN19}
+\end{figure}
+
+Trên cùng 30 cảnh quen, v4 đạt 1/30 sau 5 nghìn bước và 12/30 sau 50 nghìn bước. Từ 40 đến 50 nghìn bước, số lượt đạt tăng từ 6 lên 12 trong khi hàm mất mát gần như đi ngang. Mỗi mốc chỉ có 30 cảnh, nhưng điều này gợi ý không nên chọn mô hình chỉ theo hàm mất mát.
+
+Bản v5 được huấn luyện trên cảnh đa dạng hơn nhưng vẫn đạt 0/60 cảnh lạ và kém v4 ở cảnh quen (11/60 so với 28/60, Bảng~\ref{bang-ba-phuong-phap}). Với dữ liệu và cách huấn luyện hiện tại, SmolVLA chưa tổng quát được sang vị trí mới của vật.
+
+Nhóm cũng thử bốn cách xử lý khi máy chủ từ chối đích của mô hình vì sắp chạm bàn, với mặt bàn cao hơn mô hình 5 mm: đứng chờ (cách thường dùng) và ba cách lọc bỏ phần đích sẽ chạm bàn. Chúng đạt từ 76 đến 84 trên 150 cảnh (Hình~\ref{hinh-xu-ly-tu-choi}); dữ liệu chưa đủ để kết luận cách nào tốt hơn.
+
+\subsection{Phân tích và thảo luận}
+\label{sec:thao-luan}
+
+\subsubsection{Đối chiếu với mục tiêu}
+\label{sec:doi-chieu-ket-qua}
+
+Trong mô phỏng với đệm đàn hồi, hệ thống hoàn thành tác vụ gắp và đặt ở 315/318 cảnh mới (TN18). Việc tầng trên tìm cách khác khi tầng dưới báo lỗi có ích rõ nhất khi bàn chưa sẵn sàng: phiên bản cũ chỉ biết báo lỗi rồi dừng, đạt 0/45, còn phiên bản 3 đạt 42/45 (TN14). Đây là tác dụng của toàn bộ thay đổi trong phiên bản 3; đồ án chưa so với một hệ không phân tầng có cùng khả năng. Hai tầng trao đổi đúng thông tin cũng tạo ra khác biệt đo được. Khi tầng kỹ năng cho tầng an toàn biết trọng lượng của vật, lon ở xa chuyển từ 6/30 lên 30/30 (TN17).
+
+Mỗi cải tiến có cái giá của nó. Hỏi lại người dùng làm giảm số câu làm sai nhưng cũng giảm số câu làm ngay (TN08). Kiểm tra va chạm chặt hơn làm phiên bản 3 mất khả năng gắp khối ở xa, và phải tới phiên bản 3.1 mới lấy lại được (TN10). Kẹp thấp giảm số lần gắp hụt ở khối thường, nhưng có dấu hiệu kém hơn với khối trơn (TN15).
+
+Năm phần chưa thỏa điều kiện hoặc chưa có số đo là: hiểu câu chưa thấy (61/120, thấp hơn mức 75\% đã dự đoán), số loại vật (hai loại hình dạng, trong khi đề cương ghi ba đến năm), dừng khẩn cấp (27/30 lần tay đứng yên trong vòng 1 mm), giới hạn thời gian 200 ms (chỉ có kiểm tra tự động), và phục hồi sau lỗi nhận thức (không lượt nào gặp loại lỗi này). Mức độ hoàn thành của từng mục tiêu được tổng hợp ở Bảng~\ref{bang:ket-qua-muc-tieu}.
+
+\subsubsection{Ngoại lệ và nguyên nhân}
+\label{sec:nguyen-nhan}
+
+Bảng~\ref{bang:nguyen-nhan} tách các nguyên nhân đã được kiểm chứng khỏi các giả thuyết. Một nguyên nhân chỉ được coi là đã kiểm chứng khi nhóm đổi riêng yếu tố đó và kết quả đổi theo. Kiểm chứng ở đây là trong mô phỏng.
+
+\begin{longtable}{p{0.27\textwidth}p{0.48\textwidth}p{0.25\textwidth}}
+\caption{Hiện tượng quan sát được, bằng chứng về nguyên nhân và mức chắc chắn}\label{bang:nguyen-nhan}\\
+\toprule
+Hiện tượng & Bằng chứng & Mức chắc chắn \\
+\midrule
+Lon lắc mạnh dần rồi đổ & Chỉ đổi cách lấy điểm tựa, số lon đổ giảm từ 95 xuống 0 trong 252 cách đặt & Đã kiểm chứng: lỗi của mô phỏng \\
+Khối tuột nhiều khi mang & Cùng phiên bản 3.1 và cùng cảnh, đổi mô hình ngón kẹp thì số lượt tuột giảm từ 77 xuống 4/258 & Đã kiểm chứng; chưa biết mô hình nào gần tay kẹp thật \\
+Phiên bản 3 từ chối khối ở xa & Tắt kiểm tra vật cản, gồm cả khối đang cầm, thì gắp được 88/110 lượt & Đã kiểm chứng \\
+Tay thấp hơn đường đã kiểm tra & Khi bộ điều khiển biết trọng lượng, độ lệch giảm từ 14,4 xuống 3,6 mm & Bằng chứng mạnh; phiên bản 3.2 còn đổi cả cách kẹp lại \\
+Phiên bản 3.1 hỏng với lon ở xa & Tay lệch gần như nhau với lon gần và xa (trung vị 40 và 46 mm) & Chưa giải thích hết \\
+Phiên bản 3.1 kém hơn với khối trơn & Lần kẹp đầu giữ được 4/30, so với 15/30 khi kẹp cao hơn & Dấu hiệu; một trong chín tình huống \\
+Khối 30 g chỉ đạt 6/30 & Khối trượt khỏi tay sau khoảng một giây, dù khối nhẹ hơn đáng lẽ dễ giữ hơn & Giả thuyết: hạn chế của mô phỏng tiếp xúc với vật rất nhẹ \\
+Kiểm tra vật cản chặn thừa & Phần lớn là ngón tay hạ xuống 2--5 cm cạnh khối cao 4 cm & Giả thuyết: ngón có đi vào chỗ của vật nhưng đẩy dưới 1 cm \\
+Hiểu lệnh v9 đúng 79/80 câu đã xem nhưng 61/120 câu giữ kín & Hai bộ câu do cùng một trợ lý AI viết & Phù hợp với việc luật khớp quá sát câu đã xem \\
+\bottomrule
+\end{longtable}
+\nguon{Nhóm thực hiện}
+
+Ba dòng cuối cần thêm phép thử mới kết luận được. Với khối 30 g, cần đo lại khi dùng đệm đàn hồi và khi đổi cách tính tiếp xúc. Với việc chặn thừa, cần ghi cả dịch chuyển dưới 1 cm. Với tầng hiểu lệnh, cần một bộ câu mới do người dùng thật viết.
+
+\subsubsection{Giới hạn của kết quả}
+\label{muc-16-26}
+
+Các kết quả trên chỉ đúng trong những điều kiện sau:
+
+\begin{itemize}
+    \item \textbf{Chưa có robot thật.} Mọi số liệu đo trong mô phỏng. Ảnh camera và nhiễu độ sâu cũng là mô phỏng; mức nhiễu là giả định, không đo từ một camera cụ thể.
+    \item \textbf{Ít loại vật.} Vật thể giới hạn ở ba khối màu và một lon, với màu, kích thước và trọng lượng cho biết trước. Robot chưa tự cân được vật lạ và chưa đo được độ trơn của vật.
+    \item \textbf{Phụ thuộc mô hình ngón kẹp.} Các thí nghiệm trước phiên bản 3.2 dùng mô hình kẹp cũ. Các phiên bản trong cùng một phép đo chạy trên cùng mô phỏng, nhưng thứ tự hơn kém có thể đổi theo mô hình. Với lon ở gần, phiên bản đầu, 3.1 và 3.2 đạt 12, 7 và 1 trên 30 cảnh với mô hình cũ, nhưng 24, 26 và 30 trên 30 cảnh với mô phỏng đã sửa. Độ đàn hồi của đệm là giá trị giả định.
+    \item \textbf{Lực đỡ của bàn.} Khi tay kẹp một khối còn nằm trên bàn, mô phỏng tính như tay đỡ toàn bộ trọng lượng, trong khi ngoài đời bàn vẫn đỡ một phần. Độ cao kẹp tốt nhất tìm được ở đây phải đo lại trên robot thật.
+    \item \textbf{Đồng hồ mô phỏng.} Trong các phép đo trước phiên bản 3.2, khi máy tính bận thì tay mô phỏng chạy nhanh hơn vật một chút. Lỗi này đã được sửa; các số liệu cũ được giữ nguyên.
+    \item \textbf{Cỡ mẫu.} Mỗi điều kiện phần lớn có từ 15 đến 60 cảnh, nên các khác biệt nhỏ có thể không phát hiện được.
+    \item \textbf{Robot tự đánh giá kết quả.} Lời báo ``đã xong'' chưa phải lúc nào cũng đúng: ngoài các cấu hình cố ý bỏ bước kiểm tra, vẫn có lượt hỏng mà robot báo xong ở TN03, TN11, TN14, TN15 và TN16. Vì vậy, tỉ lệ đạt trong chương này luôn được chấm bằng vị trí thật của vật.
+    \item \textbf{Người dùng.} Câu thử do nhóm hoặc một trợ lý AI viết, và người dùng trong TN14 đến TN18 là giả lập. Chưa có thử nghiệm với người dùng thật.
+\end{itemize}
+
+Vì vậy, các tỉ lệ thành công trong chương này nên được dùng để so các cấu hình với nhau trong cùng điều kiện, không nên coi là dự báo cho tay robot thật.

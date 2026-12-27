@@ -1,0 +1,569 @@
+\section{Cấu hình và cách chạy lại}
+\label{pl:cau-hinh}
+
+Phụ lục này bổ sung cho mục~\ref{sec:moi-truong}: phiên bản phần mềm, mã nhận dạng của từng lần đo và các bước chạy lại một phần thí nghiệm.
+
+\subsection{Phiên bản phần mềm}
+\label{pl:phan-mem}
+
+Bảng~\ref{bang:phan-mem} ghi phiên bản đọc được trên máy chạy thí nghiệm ngày 27/12/2026, khi viết báo cáo. Nhóm không lưu lại phiên bản thư viện ở từng lần đo, nên một vài thư viện có thể đã được cập nhật sau khi đo.
+
+\begin{table}[H]
+\caption{Phần mềm trên máy chạy thí nghiệm, đọc ngày 27/12/2026}
+\label{bang:phan-mem}
+\begin{tabularx}{\textwidth}{XX}
+\toprule
+Thành phần & Phiên bản \\
+\midrule
+Hệ điều hành & Ubuntu 24.04.4 LTS \\
+Python & 3.12.3 \\
+PyTorch & 2.15.0 (CUDA 13.2) \\
+Transformers & 5.22.2 \\
+LeRobot & 0.7.0 \\
+Rust & 1.100.1 \\
+Máy chủ điều khiển của đồ án & 0.2.0 \\
+Thư viện vật lý Rapier (rapier3d-f64) & 0.36.1 \\
+Mô hình ngôn ngữ--hình ảnh & Qwen3-VL-2B-Instruct \\
+\bottomrule
+\end{tabularx}
+\nguon{Nhóm thực hiện}
+\end{table}
+
+\subsection{Mã nhận dạng của các lần đo}
+\label{pl:ma-nhan-dang}
+
+Với các lần đo từ TN14 trở đi, danh sách cảnh, kế hoạch và mã nguồn được ghi lại bằng mã băm SHA-256 trong tệp \code{LOCKED.sha256}. Ai có tệp cảnh đều có thể tính lại mã băm và so với Bảng~\ref{bang:ma-bam} để biết mình dùng đúng bộ cảnh.
+
+\begin{table}[H]
+\caption{Mười hai ký tự đầu của mã nhận dạng bộ cảnh hoặc mã nguồn}
+\label{bang:ma-bam}
+\begin{tabularx}{\textwidth}{p{0.24\textwidth}Xp{0.26\textwidth}}
+\toprule
+Kịch bản & Đối tượng & Mã \\
+\midrule
+TN02 đến TN04 & Phiên bản mã nguồn (commit) & \code{0ff13df1ddca} \\
+TN14 & 173 cảnh & \code{68586ec3afc1} \\
+TN15 & 258 cảnh & \code{f4b247416f2b} \\
+TN16 & 258 cảnh, dùng cho cả hai mô hình kẹp & \code{0e1b86a13a99} \\
+TN17 & 60 cảnh, dùng cho cả ba bàn thử & \code{45fed4f8c846} \\
+TN18 & Cảnh khối và cảnh hai câu lệnh & \code{0bfd1c838e99} \\
+TN18 & Cảnh lon & \code{282dc3587ad9} \\
+\bottomrule
+\end{tabularx}
+\nguon{Nhóm thực hiện}
+\end{table}
+
+\subsection{Cách kiểm tra và chạy lại}
+\label{pl:chay-lai}
+
+\textbf{Kiểm tra một con số.} Việc này chỉ cần Python và thư mục dữ liệu trong kho mã công khai. Lệnh sau, chạy trong thư mục \code{data}, đếm số lượt đạt của phiên bản 3.3 trên các cảnh có khối và cảnh hai câu lệnh của TN18:
+
+\begin{verbatim}
+zcat round3/test33/soft/results/full.jsonl.gz > full.jsonl
+python3 -c "
+import json
+r = [json.loads(x) for x in open('full.jsonl')]
+print(sum(x['success'] for x in r), '/', len(r))"
+\end{verbatim}
+
+Kết quả phải là 296/298, gồm 256/258 cảnh với khối và 40/40 cảnh hai câu lệnh.
+
+\textbf{Chạy lại trên mô phỏng.} Các bước như sau:
+
+\begin{enumerate}
+    \item Giải nén danh sách cảnh, chẳng hạn \code{round3/test33/soft/scenes.json.gz}, vào một thư mục mới với tên \code{scenes.json}.
+    \item Mở một máy chủ mô phỏng riêng. Không dùng máy chủ đang nối với robot thật hoặc đang có người dùng.
+    \item Trong trang web của máy chủ, mở bảng Inspector và bật ``Đệm ngón đàn hồi''. Nếu không bật, mô phỏng dùng mô hình kẹp cũ và kết quả sẽ khác.
+    \item Chạy chương trình thử với 12 cảnh đầu, từ thư mục \code{control}, thay hai chỗ viết hoa bằng thư mục kết quả và địa chỉ máy chủ:
+\end{enumerate}
+
+\begin{verbatim}
+python VlaRunner/hierarchy_study.py run --out THU_MUC \
+    --url DIA_CHI --conditions full --limit 12
+\end{verbatim}
+
+Cách này có hai giới hạn. Phần mã điều khiển nằm trong kho riêng của nhóm, nên người ngoài nhóm cần được cấp quyền. Kho mã chỉ giữ phiên bản hiện tại, có ba sửa đổi sau lần đo khóa (mục~\ref{muc-16-23}); mã của các phiên bản cũ không có trong kho, nên chưa chạy lại được các phép so giữa hai phiên bản.
+
+\section{Bảng, hình chi tiết và nhật ký tiêu biểu}
+\label{pl:chi-tiet}
+
+Phụ lục này chứa các bảng và hình mà Chương~\ref{sec:thu-nghiem} đã tóm tắt, xếp theo thứ tự kịch bản.
+
+\subsection{Phiên bản đầu: lượt hỏng, thời gian và độ bền}
+\label{pl:ban-dau}
+
+Hình~\ref{hinh-nguyen-nhan-hong} phân loại lý do kết thúc của các lượt hỏng ở TN01 đến TN03.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{Figures/results/nguyen-nhan-hong.pdf}
+\caption{Lý do kết thúc của các lượt hỏng theo điều kiện, phiên bản đầu; chỉ hiện điều kiện có từ 5 lượt hỏng}
+\label{hinh-nguyen-nhan-hong}
+\nguon{Nhóm thực hiện, TN01 đến TN03}
+\end{figure}
+
+Lon 150 g nổi bật vì gần như mọi lượt hỏng (33/34) có chung một lý do: camera không còn thấy vật. Hình~\ref{hinh-thoi-gian} cho biết thời gian của một nhiệm vụ được dùng vào đâu.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{Figures/results/thoi-gian.pdf}
+\caption{Thời gian thực hiện một nhiệm vụ của phiên bản đầu và của kịch bản cố định, và phần thời gian dành cho tính toán, 60 cảnh mỗi điều kiện}
+\label{hinh-thoi-gian}
+\nguon{Nhóm thực hiện, TN01}
+\ghichu{Trong hình, ``Pipeline'' là phiên bản đầu của hệ phân tầng.}
+\end{figure}
+
+Phần tính toán rất nhỏ so với thời gian tay di chuyển, nên muốn robot nhanh hơn thì phải rút ngắn chuyển động. Hình~\ref{hinh-bo-tung-thanh-phan} vẽ lại số liệu của Bảng~\ref{bang-bo-thanh-phan}.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.8\textwidth]{Figures/results/bo-tung-thanh-phan.pdf}
+\caption{Tỉ lệ thành công của phiên bản đầu khi bỏ dần từng thành phần, trên cùng 60 cảnh lạ, khối cao su và khối nhựa}
+\label{hinh-bo-tung-thanh-phan}
+\nguon{Nhóm thực hiện, TN02}
+\end{figure}
+
+Ba bảng sau ghi số liệu từng mức của TN03. Bảng~\ref{bang-do-ben-calibration} thay đổi độ lệch của camera so với vị trí mà robot tin.
+
+\begin{table}[H]
+\caption{Phiên bản đầu khi camera bị lệch, 40 cảnh mỗi mức}
+\label{bang-do-ben-calibration}
+\begin{tabularx}{\textwidth}{Xrrr}
+\toprule
+Camera lệch (mm) & Đạt & KTC 95\% (\%) & Nhấc được \\
+\midrule
+0 & 40/40 (100\%) & 91--100 & 100\% \\
+5 & 40/40 (100\%) & 91--100 & 100\% \\
+10 & 40/40 (100\%) & 91--100 & 100\% \\
+15 & 32/40 (80,0\%) & 65--90 & 92\% \\
+20 & 27/40 (67,5\%) & 52--80 & 98\% \\
+30 & 21/40 (52,5\%) & 37--67 & 60\% \\
+\bottomrule
+\end{tabularx}
+\nguon{Nhóm thực hiện, TN03}
+\end{table}
+
+Ở mức lệch 20 mm, tay vẫn nhấc được 98\% số khối nhưng chỉ đạt 67,5\%, tức là lỗi chủ yếu nằm ở bước sau khi nhấc. Bảng~\ref{bang-do-ben-friction} thay đổi ma sát.
+
+\begin{table}[H]
+\caption{Phiên bản đầu với các hệ số ma sát khác nhau giữa khối và tay kẹp, 40 cảnh mỗi mức}
+\label{bang-do-ben-friction}
+\begin{tabularx}{\textwidth}{Xrrr}
+\toprule
+Hệ số ma sát & Đạt & KTC 95\% (\%) & Nhấc được \\
+\midrule
+0,1 & 0/40 (0,0\%) & 0--9 & 0\% \\
+0,2 & 9/40 (22,5\%) & 12--38 & 75\% \\
+0,3 & 11/40 (27,5\%) & 16--43 & 75\% \\
+0,4 & 33/40 (82,5\%) & 68--91 & 100\% \\
+0,6 & 39/40 (97,5\%) & 87--100 & 100\% \\
+0,8 & 40/40 (100\%) & 91--100 & 100\% \\
+1,0 & 40/40 (100\%) & 91--100 & 100\% \\
+\bottomrule
+\end{tabularx}
+\nguon{Nhóm thực hiện, TN03}
+\end{table}
+
+Tỉ lệ đạt giảm mạnh nhất khi ma sát đi từ 0,4 xuống 0,3. Bảng~\ref{bang-do-ben-mass} thay đổi khối lượng.
+
+\begin{table}[H]
+\caption{Phiên bản đầu với khối nặng nhẹ khác nhau, lực kẹp 2 N mỗi ngón, 30 cảnh mỗi mức}
+\label{bang-do-ben-mass}
+\begin{tabularx}{\textwidth}{Xrrr}
+\toprule
+Khối lượng (g) & Đạt & KTC 95\% (\%) & Nhấc được \\
+\midrule
+30 & 6/30 (20,0\%) & 10--37 & 100\% \\
+60 & 30/30 (100\%) & 89--100 & 100\% \\
+100 & 29/30 (96,7\%) & 83--99 & 100\% \\
+150 & 22/30 (73,3\%) & 56--86 & 87\% \\
+200 & 2/30 (6,7\%) & 2--21 & 33\% \\
+300 & 2/30 (6,7\%) & 2--21 & 37\% \\
+\bottomrule
+\end{tabularx}
+\nguon{Nhóm thực hiện, TN03}
+\end{table}
+
+Kết quả thấp ở 30 g và ở từ 200 g trở lên có vẻ có nguyên nhân khác nhau: khối 30 g luôn được nhấc lên rồi mới trượt, còn khối từ 200 g phần lớn không nhấc nổi.
+
+\subsection{Sai số định vị theo vị trí trên bàn}
+\label{pl:dinh-vi}
+
+Hình~\ref{hinh-ban-do-sai-so-nhan-dien} đặt sai số định vị khối của TN04 lên vị trí của khối trên bàn; mỗi chấm là một lần định vị.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.9\textwidth]{Figures/results/ban-do-sai-so-nhan-dien.pdf}
+\caption{Sai số định vị khối theo vị trí trên bàn, 400 cảnh, nhiễu độ sâu 1,5 mm ở khoảng cách 1 m}
+\label{hinh-ban-do-sai-so-nhan-dien}
+\nguon{Nhóm thực hiện, TN04}
+\end{figure}
+
+Trong vùng đã đo, không có chỗ nào trên bàn mà camera định vị kém hẳn: hầu hết sai số dưới 3 mm, và các chấm đậm nằm rải rác.
+
+\subsection{Hiểu câu lệnh theo nhóm câu}
+\label{pl:hieu-lenh}
+
+Hình~\ref{hinh-hieu-cau-lenh} chia kết quả của TN05 theo loại câu.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.92\textwidth]{Figures/results/hieu-cau-lenh.pdf}
+\caption{Số câu được bộ luật v9 xử lý đúng theo loại câu, 91 câu phát triển và 78 câu viết thêm}
+\label{hinh-hieu-cau-lenh}
+\nguon{Nhóm thực hiện, TN05}
+\end{figure}
+
+Mọi loại câu trong tập lệnh giới hạn đều được xử lý đúng. Hình~\ref{hinh-so-do-tang-hieu-lenh} là cách tầng hiểu lệnh v6 xử lý một câu ở TN06.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.92\textwidth]{Figures/results/so-do-tang-hieu-lenh.pdf}
+\caption{Luồng xử lý của tầng hiểu lệnh v6: luật đọc trước, chỉ khi luật không biết vật nào được nói tới mới dùng camera và mô hình VLM}
+\label{hinh-so-do-tang-hieu-lenh}
+\nguon{Nhóm thực hiện}
+\end{figure}
+
+Sơ đồ này là của v6, chỉ dùng để đọc kết quả TN06. Phiên bản v9 đang dùng có thêm bước hỏi lại, xem mục~\ref{sec:hieu-lenh}. Hình~\ref{hinh-tang-hieu-lenh} vẽ lại số liệu của Bảng~\ref{bang-tang-hieu-lenh}.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.92\textwidth]{Figures/results/tang-hieu-lenh.pdf}
+\caption{Kết quả của bộ luật và của tầng hiểu lệnh v6 theo nhóm câu, 961 câu ở 40 cảnh mới}
+\label{hinh-tang-hieu-lenh}
+\nguon{Nhóm thực hiện, TN06}
+\end{figure}
+
+Bảng~\ref{bang-vong-hai-hieu-lenh} ghi kết quả của TN07 theo nhóm câu. Cột ``đúng'' tăng nhiều nhất ở câu về vật không có, còn câu chọn theo vị trí của bộ B lại giảm vì lỗi đọc tính từ tiếng Anh.
+
+\begin{table}[H]
+\caption{Tầng hiểu lệnh v6 và v7 trên 40 cảnh mới; ô ghi số câu đúng, trong ngoặc là số câu làm sai}
+\label{bang-vong-hai-hieu-lenh}
+\begin{tabularx}{\textwidth}{Xrrr}
+\toprule
+Nhóm câu & Số câu & v6 & v7 \\
+\midrule
+\multicolumn{4}{l}{Bộ A: câu cũ, cảnh mới} \\
+Câu thường & 200 & 200 (0) & 200 (0) \\
+Chọn theo vị trí & 195 & 195 (0) & 195 (0) \\
+Mô tả màu, hình, chất liệu & 240 & 177 (2) & 207 (5) \\
+Vật không có hoặc không rõ & 320 & 269 (51) & 320 (0) \\
+Tổng bộ A & 955 & 841 (53) & 922 (5) \\
+\multicolumn{4}{l}{Bộ B: câu mới, cảnh mới} \\
+Chọn theo vị trí & 93 & 78 (9) & 41 (9) \\
+Mô tả màu, hình, chất liệu & 200 & 146 (0) & 137 (1) \\
+Vật không có hoặc không rõ & 320 & 257 (63) & 320 (0) \\
+Tổng bộ B & 613 & 481 (72) & 498 (10) \\
+\bottomrule
+\end{tabularx}
+\nguon{Nhóm thực hiện, TN07}
+\end{table}
+
+Bảng~\ref{bang-ban-ba-hieu-lenh} ghi kết quả của TN08. Hai bộ A và B đã được dùng khi thiết kế v8, nên chỉ bộ C cho biết v8 xử lý câu mới ra sao.
+
+\begin{table}[H]
+\caption{Tầng hiểu lệnh v7 và v8 trên cảnh mới; ô ghi số câu đúng, trong ngoặc là số câu làm sai}
+\label{bang-ban-ba-hieu-lenh}
+\begin{tabularx}{\textwidth}{Xrrrr}
+\toprule
+Nhóm câu & Số câu & v7 & v8 & v8 hỏi lại \\
+\midrule
+\multicolumn{5}{l}{Bộ C: câu mới} \\
+Chọn theo vị trí & 125 & 54 (33) & 125 (0) & 0 \\
+Mô tả màu, hình, chất liệu & 360 & 210 (65) & 52 (44) & 224 \\
+Vật không có hoặc không rõ & 240 & 156 (84) & 120 (6) & 114 \\
+Tổng bộ C & 725 & 420 (182) & 297 (50) & 338 \\
+\multicolumn{5}{l}{Bộ A: câu cũ} \\
+Câu thường & 100 & 100 (0) & 100 (0) & 0 \\
+Chọn theo vị trí & 83 & 83 (0) & 83 (0) & 0 \\
+Mô tả màu, hình, chất liệu & 120 & 105 (0) & 93 (0) & 27 \\
+Vật không có hoặc không rõ & 160 & 160 (0) & 160 (0) & 0 \\
+Tổng bộ A & 463 & 448 (0) & 436 (0) & 27 \\
+\multicolumn{5}{l}{Bộ B: câu cũ} \\
+Chọn theo vị trí & 37 & 15 (2) & 37 (0) & 0 \\
+Mô tả màu, hình, chất liệu & 100 & 73 (0) & 82 (0) & 18 \\
+Vật không có hoặc không rõ & 160 & 160 (0) & 160 (0) & 0 \\
+Tổng bộ B & 297 & 248 (2) & 279 (0) & 18 \\
+\bottomrule
+\end{tabularx}
+\nguon{Nhóm thực hiện, TN08}
+\end{table}
+
+\subsection{Kiểm tra va chạm với vật trên bàn}
+\label{pl:va-cham}
+
+Bảng~\ref{bang-vat-can} so kết quả của cùng một chuyển động ở TN12 khi không gửi và khi có gửi vật cản. Trong 200 chuyển động có 199 chuyển động so được.
+
+\begin{table}[H]
+\caption{Cùng một chuyển động chạy hai lần: không gửi và có gửi các vật camera thấy làm vật cản, lần đo đầu}
+\label{bang-vat-can}
+\begin{tabularx}{\textwidth}{Xrrr}
+\toprule
+Khi không gửi vật cản & Có gửi: bị chặn & Có gửi: được chạy & Tổng \\
+\midrule
+Làm vật xê dịch hoặc đổ & 1 & 0 & 1 \\
+Không chạm vật nào & 63 & 135 & 198 \\
+Tổng & 64 & 135 & 199 \\
+\bottomrule
+\end{tabularx}
+\nguon{Nhóm thực hiện, TN12}
+\end{table}
+
+Bảng~\ref{bang-vong-hai-vat-can} cho thấy tác dụng của việc dùng đúng hình ngón tay và hình trụ cho lon.
+
+\begin{table}[H]
+\caption{Kiểm tra vật cản trước và sau khi dùng đúng hình ngón tay và hình trụ cho lon}
+\label{bang-vong-hai-vat-can}
+\begin{tabularx}{\textwidth}{Xrrrr}
+\toprule
+Lần đo & Có chạm, bị chặn & Có chạm, lọt & Chặn thừa & Cho chạy đúng \\
+\midrule
+Cảnh cũ, kiểm tra cũ & 1 & 0 & 63/198 & 135 \\
+Cảnh cũ, kiểm tra mới & 1 & 0 & 49/198 & 149 \\
+Cảnh mới, kiểm tra mới & 2 & 0 & 50/196 & 146 \\
+\bottomrule
+\end{tabularx}
+\nguon{Nhóm thực hiện, TN12}
+\ghichu{Chặn thừa: bị chặn dù khi không gửi vật cản, chuyển động không làm vật nào xê dịch.}
+\end{table}
+
+Chỉ có 3 chuyển động thật sự chạm vật trong cả hai bộ cảnh, nên bảng cho biết mức chặn thừa nhiều hơn là khả năng phát hiện va chạm.
+
+\subsection{Phiên bản 3 và 3.1}
+\label{pl:ban-ba-mot}
+
+Hình~\ref{hinh-ban-ba-mot} vẽ lại số liệu của Bảng~\ref{bang-ban-ba-mot}, giúp thấy nhanh hai tình huống có khác biệt rõ là khối ở xa và khối trơn.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\textwidth]{Figures/results/ban-ba-mot.pdf}
+\caption{Phiên bản 3 và 3.1 trên cùng 258 cảnh mới, mô hình kẹp cũ: lượt thành công (trái) và lượt robot ghi nhận khối tuột (phải). Vạch đen là khoảng tin cậy 95\%}
+\label{hinh-ban-ba-mot}
+\nguon{Nhóm thực hiện, TN15}
+\end{figure}
+
+\subsection{Độ chính xác đặt và tính lặp lại}
+\label{pl:dat-lap-lai}
+
+Hai hình sau là chi tiết của TN11, đo trên phiên bản đầu với mô hình kẹp cũ. Hình~\ref{hinh-sai-so-dat} gộp các lượt đạt với khối cao su, Hình~\ref{hinh-lap-lai} tách riêng ba cảnh được lặp lại.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{Figures/results/sai-so-dat.pdf}
+\caption{Vị trí đặt so với đích trong 606 lượt thành công với khối cao su, phiên bản đầu}
+\label{hinh-sai-so-dat}
+\nguon{Nhóm thực hiện, TN11}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{Figures/results/lap-lai.pdf}
+\caption{Vị trí đặt so với đích khi lặp lại ba cảnh, mỗi cảnh 30 lần, phiên bản đầu}
+\label{hinh-lap-lai}
+\nguon{Nhóm thực hiện, TN11}
+\end{figure}
+
+Cả 90/90 lượt lặp lại đều nằm trong ngưỡng 4 cm, nhưng vị trí đặt vẫn thay đổi giữa các lần chạy cùng một cảnh.
+
+\subsection{Lệnh nhiều bước}
+\label{muc-16-18}
+
+Hình~\ref{hinh-xep-thap} là một lượt xếp tháp ba khối từ một câu lệnh. Hình~\ref{hinh-nhieu-buoc} cho biết robot đi được tới đâu trên 40 cảnh của mỗi loại lệnh.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{Figures/results/xep-thap.png}
+\caption{Robot xếp tháp ba khối theo một câu lệnh, phiên bản đầu, dựng lại từ dữ liệu đã ghi}
+\label{hinh-xep-thap}
+\nguon{Nhóm thực hiện, TN11}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.75\textwidth]{Figures/results/nhieu-buoc.pdf}
+\caption{Phần trăm số cảnh đặt đúng được ít nhất một, hai và đủ ba khối, 40 cảnh mỗi loại lệnh, phiên bản đầu}
+\label{hinh-nhieu-buoc}
+\nguon{Nhóm thực hiện, TN11}
+\end{figure}
+
+Khi xếp tháp, tỉ lệ giảm dần theo số khối và còn 31/40 cảnh đủ cả ba khối; khi chia ba khối về ba chỗ, 38/40 cảnh hoàn thành. Trong 9 lượt xếp tháp hỏng, robot báo xong nhầm ở 2 lượt. Thời gian trung vị của hai loại lệnh là 47 và 49 giây.
+
+\subsection{Chuyển động của robot}
+\label{muc-16-20}
+
+Hình~\ref{hinh-duong-di-dau-kep} là đường đi của đầu kẹp trong 40 lượt, Hình~\ref{hinh-quy-dao-khop} là dữ liệu chi tiết của một lượt gắp và đặt.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{Figures/results/duong-di-dau-kep.pdf}
+\caption{Đường đi của đầu kẹp trong 40 lượt thành công của phiên bản đầu}
+\label{hinh-duong-di-dau-kep}
+\nguon{Nhóm thực hiện, TN11}
+\end{figure}
+
+Trong 40 lượt này, tay nâng vật lên khoảng 15 cm rồi mới đi ngang.
+
+Trong lượt ở Hình~\ref{hinh-quy-dao-khop}, tốc độ khớp lớn nhất là 59,4 độ/giây. Mô-men lớn nhất ở sáu khớp lần lượt là 0,8; 7,7; 4,0; 0,8; 0,0 và 0,0 N·m: khớp thứ hai và thứ ba gánh phần lớn trọng lượng tay.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.8\textwidth]{Figures/results/quy-dao-khop.pdf}
+\caption{Góc, tốc độ, mô-men các khớp và độ cao của vật trong một lượt gắp và đặt của phiên bản đầu}
+\label{hinh-quy-dao-khop}
+\nguon{Nhóm thực hiện, TN11}
+\end{figure}
+
+\subsection{Mô phỏng lon lắc}
+\label{pl:lon-lac}
+
+Bảng~\ref{bang-lon-lac} là phép thử riêng dùng để tìm lỗi lon lắc ở TN17: một lon đứng một mình, không có robot, được đặt xuống theo 252 cách.
+
+\begin{table}[H]
+\caption{Trạng thái của lon sau 6 giây khi được đặt xuống theo 252 cách, bốn phiên bản mô phỏng}
+\label{bang-lon-lac}
+\begin{tabularx}{\textwidth}{Xrrr}
+\toprule
+Cách tính điểm tựa & Đổ & Còn lắc & Đứng yên \\
+\midrule
+Đầu bước (chưa sửa) & 95 & 0 & 157 \\
+Cuối bước & 0 & 122 & 130 \\
+Cuối bước, ma sát lăn 0,5 mm & 0 & 67 & 185 \\
+Cuối bước, ma sát lăn 1 mm (đã dùng) & 0 & 0 & 252 \\
+\bottomrule
+\end{tabularx}
+\nguon{Nhóm thực hiện, TN17}
+\end{table}
+
+Chuyển điểm tựa về cuối bước đủ để lon không đổ. Ma sát lăn chỉ có vai trò làm lon ngừng lắc.
+
+\subsection{SmolVLA: xử lý khi máy chủ từ chối đích}
+\label{pl:tu-choi-dich}
+
+Hình~\ref{hinh-xu-ly-tu-choi} so bốn cách xử lý ở TN19.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{Figures/results/xu-ly-tu-choi.pdf}
+\caption{Bốn cách xử lý khi máy chủ từ chối đích của SmolVLA vì sắp chạm bàn, 150 cảnh cho mỗi cách, mặt bàn cao hơn mô hình 5 mm}
+\label{hinh-xu-ly-tu-choi}
+\nguon{Nhóm thực hiện, TN19}
+\end{figure}
+
+Số lượt đạt là 77/150 khi đứng chờ, 76/150 khi lọc rộng, 83/150 khi lọc theo quãng phanh và 84/150 khi lọc theo mặt bàn. Chênh lệch lớn nhất là 8 lượt, chưa đủ để kết luận.
+
+\subsection{Nhật ký một lượt có phục hồi}
+\label{pl:nhat-ky}
+
+Bảng~\ref{bang:nhat-ky} trích nhật ký thật của một lượt ở TN18 (cảnh plain\_335014, phiên bản 3.3), với câu lệnh ``gắp khối xanh dương rồi đặt sang bên trái''. Các dòng chỉ ghi phép tính động học ngược được lược bớt.
+
+\begin{longtable}{p{0.14\textwidth}p{0.30\textwidth}p{0.56\textwidth}}
+\caption{Nhật ký theo tầng của một lượt gắp hụt rồi gắp lại được}\label{bang:nhat-ky}\\
+\toprule
+Thời điểm (s) & Tầng & Sự kiện \\
+\midrule
+0,00 & Hiểu lệnh (L1) & Luật đọc được câu lệnh, không cần mô hình VLM \\
+0,37 & Nhận thức & Thấy khối xanh dương ở (0,363; 0,070) m \\
+0,37 & Nhiệm vụ (L2) & Lập kế hoạch và giao việc gắp khối \\
+0,39 & Chuyển động (L4) & Tính xong các cách gắp \\
+0,43 & Robot & Tay bắt đầu cử động \\
+5,98 & An toàn (L5) & Chương trình gắp đã được chấp nhận và chạy xong \\
+5,98 & Kỹ năng (L3) & Kiểm tra tay kẹp: gắp hụt; quyết định thử lại lần 1 \\
+8,30 & Nhận thức & Nhìn lại, thấy khối ở (0,348; 0,062) m \\
+8,31 & Chuyển động (L4) & Tính lại các cách gắp từ vị trí mới \\
+14,02 & Kỹ năng (L3) & Đã gắp được khối \\
+21,42 & An toàn (L5) & Các chương trình mang và đặt đã chạy xong \\
+21,56 & Kỹ năng (L3) & Nhìn lại, xác nhận khối đã ở đúng chỗ \\
+\bottomrule
+\end{longtable}
+\nguon{Nhóm thực hiện, TN18}
+
+Khối nằm cách đích 2,3 mm. Lần gắp hụt đã đẩy khối đi khoảng 1,7 cm, nên nếu robot gắp lại ở vị trí cũ thì có thể lại hụt. Nhật ký này cho thấy vì sao tầng kỹ năng phải nhìn lại trước khi thử lại.
+
+\section{Dữ liệu gốc và video}
+\label{pl:du-lieu}
+
+Phụ lục này chỉ ra nơi lưu dữ liệu của từng kịch bản, để người đọc đối chiếu các con số ở Chương~\ref{sec:thu-nghiem}.
+
+\subsection{Tệp dữ liệu theo kịch bản}
+\label{pl:tep-du-lieu}
+
+Dữ liệu nằm trong kho mã công khai của đồ án (địa chỉ ở Bảng~\ref{bang:lien-ket}), ở thư mục sau:
+
+\begin{verbatim}
+docs/project-report/project-1-2026-2027/data
+\end{verbatim}
+
+Bảng~\ref{bang:tep} ghi đường dẫn tính từ thư mục đó.
+
+\begin{longtable}{p{0.24\textwidth}p{0.42\textwidth}p{0.34\textwidth}}
+\caption{Tệp dữ liệu gốc của từng kịch bản}\label{bang:tep}\\
+\toprule
+Kịch bản & Tệp hoặc thư mục & Nội dung \\
+\midrule
+TN01 & \code{method_study}, \code{report_study/runs.json} & Kết quả từng lượt; SmolVLA nằm trong tệp thứ hai \\
+TN02, TN03, TN11 & \code{report_study/results} & Kết quả từng lượt của phiên bản đầu \\
+TN04 & \code{report_study/perception.jsonl} & 11.200 phép đo định vị \\
+TN06 & \code{vlm_study/test.jsonl}, \code{layer_study/results} & Kết quả từng câu; 30 lượt chạy trọn \\
+TN07 & \code{vlm_study/v7} & Kết quả từng câu của v6 và v7 \\
+TN08 & \code{round3/l1} & Kết quả từng câu của v7 và v8 \\
+TN09 & \code{round3/l1_v9} & Kết quả từng câu và kết quả chấm \\
+TN10 & \code{report_study/results}, \code{round3/workspace_on}, \code{round3/workspace_on_v3}, \code{round3/reach.json} & Lưới vùng làm việc, góc nghiêng cần có \\
+TN12 & \code{layer_study/results}, \code{obstacles_v2}, \code{push_demo} & Chuyển động có và không gửi vật cản \\
+TN13 & \code{report_study/results}, \code{estop_load}, \code{round3/stop_latency.jsonl} & Dừng, đích ngẫu nhiên, từ chối lệnh \\
+TN14 & \code{round3/test} & 368 lượt \\
+TN15 & \code{round3/test31} & 576 lượt \\
+TN16 & \code{round3/test32} & 1.032 lượt \\
+TN17 & \code{round3/testcan}, \code{round3/testcan_old} & 360 và 180 lượt; phép thử lon lắc \\
+TN18 & \code{round3/test33} & 716 lượt và kết quả phân tích \\
+TN19 & \code{report_study/runs.json}, \code{refusal_study} & SmolVLA; bốn cách xử lý từ chối \\
+\bottomrule
+\end{longtable}
+\nguon{Nhóm thực hiện}
+\ghichu{Câu thử của TN05 nằm trong mã nguồn. Ba số liệu của SmolVLA với cảnh lạ ở mục~\ref{muc-16-2} (0/35, 0/34 và 1/12) chưa có tệp dữ liệu trong thư mục này.}
+
+Kế hoạch đo viết trước nằm trong các tệp \code{PROTOCOL.md} của \code{report_study}, \code{method_study}, \code{refusal_study} và \code{vlm_study}; tệp cuối gồm kế hoạch của TN06 đến TN09, TN12 và TN14 đến TN18. Bảng tổng hợp \code{report_study/runs.json} có 6.892 lượt đã chấm, chia thành 18 nhóm. Dữ liệu chuyển động ghi 25 lần mỗi giây quá lớn nên chỉ lưu trên máy chạy thí nghiệm.
+
+\subsection{Video các lượt chạy}
+\label{muc-16-25}
+
+Bản web của báo cáo có 2.223 video, mỗi video kèm câu lệnh, điều kiện và kết quả của lượt. Bảng dữ liệu trong kho mã được tạo trước đó nên mới ghi 2.208 video; hai bảng giống nhau về kết quả của cả 6.892 lượt, chỉ khác ở 15 lượt của TN18 được gắn thêm video sau. Bảng~\ref{bang:lien-ket} ghi các trang công khai.
+
+\begin{table}[H]
+\caption{Các trang công khai của đồ án}
+\label{bang:lien-ket}
+\begin{tabularx}{\textwidth}{p{0.36\textwidth}X}
+\toprule
+Nội dung & Địa chỉ \\
+\midrule
+Trang chính & \url{https://doan1.blong.id.vn} \\
+Báo cáo và video & \url{https://doan1.blong.id.vn/bao-cao/} \\
+Bảng từng lượt, có bộ lọc & \url{https://doan1.blong.id.vn/bao-cao/so-lieu.html} \\
+Câu lệnh đi qua các tầng & \url{https://doan1.blong.id.vn/bao-cao/lenh-qua-tang.html} \\
+Kho mã & \url{https://github.com/baolongdev/DoAn1_CE201.R11} \\
+\bottomrule
+\end{tabularx}
+\nguon{Nhóm thực hiện}
+\end{table}
+
+\subsection{Hình ảnh trang điều khiển}
+\label{muc-16-24}
+
+Hình~\ref{hinh-web-dieu-khien} là trang điều khiển robot. Trang hiện mô hình 3D của tay và bàn, góc các khớp, trạng thái vật lý và nút dừng khẩn cấp.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\textwidth]{Figures/results/web-dieu-khien.png}
+\caption{Trang web điều khiển và theo dõi robot, đang nối với mô phỏng}
+\label{hinh-web-dieu-khien}
+\nguon{Nhóm thực hiện}
+\end{figure}
+
+Hình~\ref{hinh-web-thu-vla} là trang thử SmolVLA, cho chọn mô hình, gõ câu lệnh, xem ba camera và kết quả từng lần chạy. Các lần chạy trong hình là thử tay, không thuộc số liệu của TN01 hay TN19.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.8\textwidth]{Figures/results/web-thu-vla.png}
+\caption{Trang thử mô hình SmolVLA trong mô phỏng riêng}
+\label{hinh-web-thu-vla}
+\nguon{Nhóm thực hiện}
+\end{figure}

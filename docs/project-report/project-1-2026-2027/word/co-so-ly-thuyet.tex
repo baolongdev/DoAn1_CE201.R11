@@ -1,0 +1,27 @@
+% Phần "Cơ sở lý thuyết" mà mẫu đồ án môn học yêu cầu ở Chương I. Chỉ dùng trong bản theo mẫu (build_theo_mau.py).
+
+Mục này giải thích ngắn các khái niệm mà hệ thống dùng tới. Cách đồ án áp dụng từng khái niệm nằm ở mục~\ref{muc-7}.
+
+\subsection{Động học của cánh tay robot}
+
+Cánh tay của đồ án có sáu khớp quay. Động học thuận tính vị trí và hướng của tay kẹp khi đã biết sáu góc khớp; phép tính này nhân lần lượt các phép biến đổi tọa độ từ chân robot tới tay kẹp và luôn cho đúng một kết quả. Động học ngược làm việc ngược lại: biết vị trí và hướng mong muốn của tay kẹp, tìm sáu góc khớp. Bài toán ngược có thể có nhiều lời giải, hoặc không có lời giải nào khi điểm cần tới nằm ngoài tầm với hay vượt giới hạn khớp.
+
+\subsection{Tìm đường tránh vật cản}
+
+Mỗi bộ sáu góc khớp là một điểm trong không gian khớp sáu chiều. Một đường đi an toàn là một đường nối điểm đầu với điểm cuối mà không điểm nào trên đó làm tay chạm vật cản, chạm bàn hoặc tự chạm vào mình. RRT-Connect tìm đường như vậy bằng cách lấy điểm ngẫu nhiên và cho hai cây mọc từ hai đầu về phía nhau \cite{kuffner2000rrtconnect}. Vì điểm được lấy ngẫu nhiên nên đường tìm được thường vòng vèo và cần được rút ngắn. Khi hết thời gian mà chưa có đường, thuật toán cũng không chứng minh được là không có đường.
+
+\subsection{Ảnh màu kèm độ sâu}
+
+Camera RGB-D cho mỗi điểm ảnh một màu và một khoảng cách. Khi biết tiêu cự và tâm ảnh của camera, một điểm ảnh cùng độ sâu của nó đổi được thành một điểm ba chiều so với camera. Khi biết thêm vị trí và hướng của camera so với chân robot, điểm đó đổi được sang tọa độ của robot.
+
+\subsection{Mô hình ngôn ngữ--hình ảnh}
+
+Mô hình ngôn ngữ--hình ảnh (VLM) nhận một ảnh và một câu hỏi, rồi trả lời bằng chữ. Nó hiểu được các cách mô tả mà luật viết sẵn không có, nhưng có thể trả lời sai một cách tự tin.
+
+\subsection{Mô hình ngôn ngữ--hình ảnh--hành động}
+
+Mô hình ngôn ngữ--hình ảnh--hành động (VLA) nhận ảnh, câu lệnh và trạng thái của robot, rồi ra thẳng hành động cho robot. Nó học từ các lượt làm mẫu. SmolVLA là một mô hình nhỏ thuộc loại này \cite{aubakirova2025smolvla}.
+
+\subsection{Điều khiển khớp khi tay mang vật}
+
+Bộ điều khiển của mỗi khớp tạo mô-men dựa trên độ lệch giữa góc mong muốn và góc hiện tại. Khi tay mang thêm vật, trọng lượng của vật kéo tay thấp xuống cho tới khi độ lệch đủ lớn để sinh ra phần mô-men chống lại. Nếu biết trước trọng lượng của vật, bộ điều khiển cộng sẵn phần mô-men này, nhờ đó tay lệch ít hơn. Cách làm này gọi là bù trọng lực.
