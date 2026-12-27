@@ -1,0 +1,195 @@
+\section{Cơ sở lý thuyết và lựa chọn giải pháp}
+\label{sec:co-so}
+
+\subsection{Khái niệm và nguyên lý}
+\label{sec:khai-niem}
+
+Các nguyên lý dưới đây được trình bày theo thứ tự một câu lệnh đi qua hệ thống: từ ảnh và câu lệnh, tới tư thế khớp, đường đi, rồi mô-men của động cơ. Mỗi nguyên lý kèm theo quyết định thiết kế chịu ảnh hưởng của nó.
+
+\subsubsection{Định vị vật bằng ảnh màu kèm độ sâu}
+\label{sec:ly-thuyet-rgbd}
+
+Camera RGB-D cho mỗi điểm ảnh một màu và một độ sâu. Theo mô hình camera lỗ kim, điểm ảnh $(u, v)$ có độ sâu $d$ ứng với một điểm trong hệ tọa độ camera:
+
+\begin{equation}
+\label{eq:diem-anh}
+\mathbf{p}_c = \begin{bmatrix} \frac{(u - c_x) d}{f_x} \\ \frac{(v - c_y) d}{f_y} \\ d \end{bmatrix}
+\end{equation}
+
+Trong đó, $f_x$ và $f_y$ là tiêu cự, $c_x$ và $c_y$ là tọa độ tâm ảnh, tất cả tính bằng điểm ảnh; $d$ tính bằng mét. Khi biết hướng $\mathbf{R}_c$ và vị trí $\mathbf{t}_c$ của camera so với chân robot, điểm này được chuyển sang hệ tọa độ robot:
+
+\begin{equation}
+\label{eq:doi-he}
+\mathbf{p}_r = \mathbf{R}_c \mathbf{p}_c + \mathbf{t}_c
+\end{equation}
+
+Công thức~(\ref{eq:doi-he}) chỉ đúng khi vị trí của camera đã được hiệu chuẩn, nên sai số hiệu chuẩn trở thành sai số vị trí của vật. Vì vậy, đồ án dùng một camera cố định và đo riêng ảnh hưởng của việc camera bị lệch ở mục~\ref{muc-16-5}.
+
+\subsubsection{Hiểu câu lệnh bằng luật và bằng mô hình ngôn ngữ--hình ảnh}
+\label{sec:ly-thuyet-vlm}
+
+Bộ đọc câu theo luật đối chiếu các từ trong câu với một từ điển và các luật ghép từ, rồi trả về một hành động có cấu trúc. Cùng một câu luôn cho cùng một kết quả, và mọi quyết định đều truy được tới một luật. Nhược điểm là nó không hiểu những từ nằm ngoài từ điển, và không xử lý được những câu cần quan sát bàn để xác định vật được nhắc tới.
+
+Mô hình ngôn ngữ--hình ảnh (Vision-Language Model, VLM) nhận một ảnh và một câu hỏi, rồi trả lời bằng chữ. Mô hình hiểu được các cách mô tả nằm ngoài bộ luật, nhưng có thể trả lời sai với độ tin cậy cao. Khi các lựa chọn được đánh số, có thể đọc thẳng xác suất mà mô hình gán cho từng số thay vì để nó viết câu trả lời. Xác suất này giúp phát hiện một phần các trường hợp chưa chắc, nhưng không bảo đảm rằng lựa chọn có xác suất cao là đúng.
+
+Từ hai đặc điểm trên, tầng hiểu lệnh để luật đọc trước và chỉ dùng VLM để chọn một trong các vật mà camera đã tìm thấy. Mô hình không đưa ra tọa độ hay góc khớp. Ở phiên bản 3.3, khi chỉ có mô hình cho rằng câu nói tới một vật, robot hỏi lại người dùng thay vì tự thực hiện.
+
+\subsubsection{Động học thuận và động học ngược}
+\label{sec:ly-thuyet-dong-hoc}
+
+Động học thuận tính vị trí và hướng của tay kẹp khi biết sáu góc khớp $\mathbf{q}$. Phép tính nhân lần lượt các phép biến đổi tọa độ từ chân robot tới tay kẹp và luôn cho đúng một kết quả:
+
+\begin{equation}
+\label{eq:dong-hoc-thuan}
+\mathbf{T}(\mathbf{q}) = \left( \prod_{k=1}^{6} \mathbf{A}_k(q_k) \right) \mathbf{T}_e
+\end{equation}
+
+Ở đây, $\mathbf{A}_k(q_k)$ là phép biến đổi qua khớp thứ $k$, gồm một phép tịnh tiến theo kích thước khâu và một phép quay góc $q_k$ quanh trục khớp, nhân theo thứ tự từ khớp 1 đến khớp 6; $\mathbf{T}_e$ là phép tịnh tiến từ khâu cuối tới điểm làm việc giữa hai ngón kẹp.
+
+Động học ngược giải bài toán ngược lại: biết vị trí và hướng mong muốn, tìm sáu góc khớp. Bài toán này có thể có nhiều nghiệm, hoặc không có nghiệm khi đích nằm ngoài tầm với hay vượt giới hạn khớp. Đồ án giải lặp bằng phương pháp bình phương tối thiểu có hệ số tắt dần. Ở mỗi vòng, bước thay đổi góc khớp $\Delta \mathbf{q}$ là nghiệm của hệ:
+
+\begin{equation}
+\label{eq:dong-hoc-nguoc}
+\left( \mathbf{J}^T \mathbf{J} + \lambda^2 \mathbf{I} \right) \Delta \mathbf{q} = \mathbf{J}^T \mathbf{e}
+\end{equation}
+
+Trong đó, $\mathbf{J}$ là ma trận Jacobi, cho biết tay kẹp dịch và xoay bao nhiêu khi mỗi khớp quay một góc nhỏ; $\mathbf{e}$ là sai lệch vị trí và hướng so với đích; $\mathbf{I}$ là ma trận đơn vị; $\lambda$ là hệ số tắt dần. Phần hướng trong $\mathbf{J}$ và $\mathbf{e}$ được nhân trọng số 0,15~m/rad để cùng đơn vị với phần vị trí. Hệ số $\lambda$ giảm khi bước vừa thử làm sai lệch nhỏ đi và tăng khi không, nhờ đó phép lặp vẫn ổn định gần các tư thế suy biến, nơi tay mất khả năng dịch theo một hướng.
+
+Sau mỗi bước, góc khớp được giữ trong giới hạn cho phép. Phép lặp không hội tụ cho thấy đích có thể nằm ngoài tầm với, và tầng chuyển động (L4) phải thử tư thế kẹp khác.
+
+\subsubsection{Tìm đường tránh vật cản}
+\label{sec:ly-thuyet-rrt}
+
+Mỗi bộ sáu góc khớp là một điểm trong không gian khớp sáu chiều. Một đường đi an toàn nối điểm đầu với điểm cuối sao cho tại mọi điểm trên đường, tay không chạm vật cản, không chạm bàn và không tự chạm vào mình. RRT-Connect tìm đường như vậy bằng cách lấy điểm ngẫu nhiên và cho hai cây mọc từ hai đầu tiến về phía nhau \cite{kuffner2000rrtconnect}.
+
+Thuật toán có hai tính chất ảnh hưởng tới thiết kế. Thứ nhất, vì điểm được lấy ngẫu nhiên nên đường tìm được thường vòng vèo và cần được rút ngắn. Thứ hai, khi hết thời gian mà chưa có đường, thuật toán không chứng minh được là không có đường. Vì vậy, đồ án chỉ tìm đường vòng khi đường thẳng bị từ chối, giới hạn thời gian tìm, và khi không tìm được thì báo lên tầng trên để tìm cách khác, chẳng hạn dời vật cản.
+
+\subsubsection{Điều khiển khớp và bù trọng lượng của vật}
+\label{sec:ly-thuyet-bu-trong-luc}
+
+Bộ điều khiển của mỗi khớp tạo mô-men theo độ lệch giữa giá trị mong muốn và giá trị đo được, cộng thêm một phần mô-men tính trước:
+
+\begin{equation}
+\label{eq:mo-men}
+\tau = k_p (q^{*} - q) + k_d (\dot{q}^{*} - \dot{q}) + \tau_f
+\end{equation}
+
+Trong đó, $q^{*}$ và $\dot{q}^{*}$ là góc và tốc độ khớp mong muốn; $q$ và $\dot{q}$ là giá trị đo được; $k_p$ và $k_d$ là hệ số tỉ lệ và hệ số vi phân; $\tau_f$ là mô-men tính trước từ mô hình động lực học của cánh tay. Khi tay cầm vật mà bộ điều khiển không biết, trọng lượng của vật kéo tay thấp xuống cho tới khi độ lệch góc đủ lớn để sinh ra mô-men chống lại. Tay vì thế lệch khỏi đường đã được kiểm tra va chạm.
+
+Nếu biết khối lượng $m$ của vật, mô-men cần để đỡ vật được tính bằng $\mathbf{J}_v$, ma trận Jacobi của vị trí tâm vật:
+
+\begin{equation}
+\label{eq:bu-tai}
+\boldsymbol{\tau}_m = \mathbf{J}_v^T \begin{bmatrix} 0 \\ 0 \\ m g \end{bmatrix}
+\end{equation}
+
+Với $g$ là gia tốc trọng trường và trục thứ ba hướng lên trên. Mô-men $\boldsymbol{\tau}_m$ được cộng vào phần tính trước $\tau_f$ của từng khớp trong công thức~(\ref{eq:mo-men}). Cách làm này đòi hỏi tầng biết mình đang cầm vật gì phải báo cho bộ điều khiển. Vì vậy, khối lượng của vật là một phần của giao tiếp giữa tầng kỹ năng (L3) và tầng an toàn (L5). Phần khối lượng mà động cơ gánh không vượt quá số đã khai, và số này hiện lấy từ danh sách vật đã biết.
+
+\subsubsection{Mô hình ngôn ngữ--hình ảnh--hành động}
+\label{sec:ly-thuyet-vla}
+
+Mô hình VLA nhận ảnh, câu lệnh và trạng thái của robot, rồi sinh trực tiếp một chuỗi hành động như Hình~\ref{fig:vla-pipeline}. Mô hình học từ các lượt trình diễn mẫu. SmolVLA là một mô hình nhỏ thuộc loại này, huấn luyện được trên một GPU \cite{aubakirova2025smolvla}.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{Figures/v8/luong-du-lieu-vla.png}
+\caption{Luồng dữ liệu của mô hình VLA từ ảnh, câu lệnh và trạng thái robot tới chuỗi hành động}
+\label{fig:vla-pipeline}
+\nguon{Nhóm thực hiện}
+\end{figure}
+
+Ba loại đầu vào được mã hóa, ghép lại rồi đưa qua một mạng duy nhất để sinh chuỗi hành động. Sau khi robot thực hiện, ảnh và trạng thái mới quay lại đầu vào (khung nét đứt) cho lần tính sau. Việc kiểm tra an toàn nằm ở phía sau mô hình: máy chủ kiểm tra từng đích trước khi robot chạy, vì bản thân mô hình không cho biết riêng vị trí của vật hay tình trạng va chạm của đường đi. Do đó, khi robot thực hiện sai, khó xác định lỗi thuộc phần nhận thức, phần hiểu lệnh hay phần chuyển động. Trong đồ án, SmolVLA không thuộc hệ phân tầng mà được tinh chỉnh để làm mốc so sánh giữa một mô hình duy nhất và một hệ thống chia thành nhiều tầng (mục~\ref{muc-16-2}).
+
+\subsection{Công trình liên quan}
+\label{sec:lien-quan}
+
+Phần này trình bày sáu hướng nghiên cứu gần với đồ án. Các công trình dùng robot và tác vụ khác nhau, nên báo cáo chỉ so cách làm, không so số liệu.
+
+\textbf{Kiến trúc ba tầng.} Gat mô tả bộ điều khiển của robot di động gồm ba tầng: phản hồi nhanh, chọn hành vi và lập kế hoạch chậm \cite{gat1998threelayer}. Tầng dưới phải tự nhận ra khi mình thất bại, để các tầng trên tìm cách sửa. Đồ án theo nguyên tắc này và thêm một tầng an toàn có quyền từ chối cuối cùng.
+
+\textbf{Mô hình ngôn ngữ lập kế hoạch.} SayCan dùng mô hình ngôn ngữ để đánh giá mức phù hợp của từng kỹ năng với câu lệnh, và một hàm khác để đánh giá khả năng thực hiện kỹ năng đó ở trạng thái hiện tại \cite{ahn2022saycan}. Inner Monologue đưa kết quả từng bước và lời người dùng trở lại mô hình, nên robot có thể thử lại, đổi kế hoạch hoặc hỏi \cite{huang2022innermonologue}. KnowNo quyết định khi nào phải hỏi người, kèm bảo đảm thống kê về tỉ lệ hoàn thành \cite{ren2023knowno}. Đồ án cũng đưa lỗi lên trên và hỏi người dùng, nhưng bằng luật viết sẵn và ngưỡng cố định, không có bảo đảm thống kê.
+
+\textbf{Mô hình VLA một tầng.} RT-2 dùng một mô hình duy nhất đi từ ảnh và câu lệnh tới hành động \cite{brohan2023rt2}. SmolVLA cùng hướng nhưng nhỏ hơn \cite{aubakirova2025smolvla}. Ở đồ án, mô hình trong tầng hiểu lệnh không ra hành động. Nó chỉ chọn số của vật trên ảnh có đánh số, theo cách của Set-of-Mark: đặt ký hiệu lên từng vùng ảnh để mô hình gọi đúng vùng \cite{yang2023som}.
+
+\textbf{VLA phân tầng.} Các hệ này đặt một mô hình ngôn ngữ--hình ảnh ở trên để chia việc thành câu lệnh ngắn, và một VLA ở dưới để thực hiện \cite{shi2025hirobot,hu2026hivla}. Một nghiên cứu năm 2026 thấy hệ hai tầng được ghép tốt vượt VLA một tầng, nhất là ở các tác vụ dài. Nghiên cứu này cũng thấy rằng tóm tắt những gì vừa xảy ra rồi đưa lại cho mô hình lập kế hoạch không giúp ích \cite{hu2026hivla}. Ở Hi Robot, hai tầng chỉ biết khả năng của nhau qua dữ liệu huấn luyện \cite{shi2025hirobot}. Đồ án cùng ý tưởng phân tầng, nhưng các tầng dưới là chương trình, và lý do thất bại đi tới luật viết sẵn chứ không tới mô hình. Đồ án chưa so hai cách này với nhau.
+
+\textbf{Lập kế hoạch tác vụ và chuyển động.} Nhóm phương pháp này (Task and Motion Planning, TAMP) tìm cả thứ tự hành động lẫn chuyển động thực hiện được; ví dụ, robot tự di dời khối đang cản trước khi gắp chiếc cốc \cite{garrett2021tamp}. Tầng nhiệm vụ (L2) của đồ án giải quyết cùng loại bài toán, và hỏi người dùng trước khi dời vật không được nhắc tới. Tuy nhiên, tầng này chỉ thử một số phương án định sẵn, nên có thể bỏ sót lời giải.
+
+\textbf{Lớp an toàn.} VLSA gắn một lớp an toàn vào VLA có sẵn. Lớp này chỉ sửa lệnh khi có nguy cơ va chạm, và được chứng minh là giữ tay kẹp không chạm vật cản nếu vật đó được nhận biết chính xác \cite{hu2026vlsa}. Tầng an toàn (L5) của đồ án cũng là một lớp riêng, nhưng không sửa đường đi: nó kiểm tra cả đường trước khi chạy, rồi cho phép hoặc từ chối kèm lý do. Đồ án không có chứng minh như vậy.
+
+Bảng~\ref{bang:lien-quan} tóm tắt phần đồ án áp dụng từ mỗi hướng và điểm khác biệt.
+
+\begin{table}[H]
+\centering\footnotesize
+\caption{Quan hệ giữa đồ án và các hướng nghiên cứu liên quan}
+\label{bang:lien-quan}
+\begin{tabularx}{\textwidth}{@{}p{0.28\textwidth}p{0.34\textwidth}p{0.38\textwidth}@{}}
+\toprule
+\textbf{Hướng nghiên cứu} & \textbf{Phần đồ án áp dụng} & \textbf{Khác biệt hoặc hạn chế của đồ án} \\
+\midrule
+Kiến trúc ba tầng \cite{gat1998threelayer} & Tầng dưới nhận ra thất bại và báo lý do lên tầng trên & Có thêm tầng an toàn với quyền từ chối \\
+Mô hình ngôn ngữ lập kế hoạch \cite{ahn2022saycan,huang2022innermonologue,ren2023knowno} & Phản hồi sau mỗi bước; hỏi người dùng khi chưa chắc & Dùng luật và ngưỡng cố định, không có bảo đảm thống kê \\
+VLA một tầng \cite{brohan2023rt2,aubakirova2025smolvla} & Tinh chỉnh SmolVLA làm mốc so sánh & Chỉ gắp vật đã biết trước, trong khi RT-2 xử lý được vật mới \\
+VLA phân tầng \cite{shi2025hirobot,hu2026hivla} & Tách phần hiểu lệnh khỏi phần thực hiện & Các tầng dưới là chương trình, không học từ dữ liệu \\
+Lập kế hoạch tác vụ và chuyển động \cite{garrett2021tamp} & Dời vật cản trước khi gắp hoặc đặt & Chỉ thử một số phương án định sẵn \\
+Lớp an toàn \cite{hu2026vlsa} & Lớp kiểm tra riêng, độc lập với mô hình & Chỉ cho phép hoặc từ chối, không có chứng minh \\
+\bottomrule
+\end{tabularx}
+\nguon{Nhóm tổng hợp từ các tài liệu được trích dẫn}
+\end{table}
+
+So với các công trình trên, đồ án còn hẹp về tác vụ và chưa rời mô phỏng. RT-2 xử lý được vật mới và câu lệnh không có trong dữ liệu robot \cite{brohan2023rt2}. SayCan được thử với 101 tác vụ trên robot thật trong bếp \cite{ahn2022saycan}. Hi Robot dọn bàn, làm bánh mì kẹp và nghe lời sửa của người dùng khi đang làm \cite{shi2025hirobot}. Đồ án chỉ chạy trong mô phỏng, với ba khối màu và một lon đã biết trước; tác vụ dài nhất là xếp ba khối thành tháp, chia ba khối về ba vị trí, hoặc đổi chỗ hai khối.
+
+\subsection{So sánh và lựa chọn phương án}
+\label{sec:lua-chon}
+
+\subsubsection{Phương án cho từng thành phần}
+
+Việc lựa chọn không dựa trên một chỉ số duy nhất mà cân nhắc độ chính xác, độ trễ, khả năng lặp lại, độ phức tạp khi tích hợp và mức độ an toàn. Bảng~\ref{bang:lua-chon} đặt phương án được chọn cạnh phương án khác cho từng thành phần, kèm mã mục tiêu mà lựa chọn đó phục vụ.
+
+\begin{table}[H]
+\centering\footnotesize
+\caption{Phương án được chọn cho từng thành phần và căn cứ lựa chọn}
+\label{bang:lua-chon}
+\begin{tabularx}{\textwidth}{@{}p{0.16\textwidth}p{0.28\textwidth}p{0.22\textwidth}p{0.34\textwidth}@{}}
+\toprule
+\textbf{Thành phần} & \textbf{Phương án chọn} & \textbf{Phương án khác} & \textbf{Căn cứ} \\
+\midrule
+Môi trường & Mô phỏng trước & Triển khai trực tiếp trên robot thật & Giảm rủi ro phần cứng, lặp lại được thí nghiệm (MT01, MT07) \\
+Hiểu lệnh & Bộ đọc theo luật; camera và VLM nhỏ chỉ để chọn vật khi luật không biết vật nào & Để VLM hoặc VLA hiểu cả câu & Dễ kiểm tra hành động có cấu trúc, cô lập lỗi ngôn ngữ, mô hình không sinh tọa độ (MT04) \\
+Nhận thức & Camera RGB-D cố định, nhận vật theo màu và hình dạng & Dán mã ArUco; bộ nhận diện học sâu & Giảm độ phức tạp khi hiệu chuẩn và định vị, không cần dữ liệu huấn luyện (MT03) \\
+Chuyển động & Động học ngược và tìm đường tránh vật cản & Kịch bản cố định; SmolVLA ra thẳng góc khớp & Tách quyết định về tác vụ khỏi giới hạn vật lý của robot (MT02) \\
+Bàn tay & Tay kẹp hai ngón & Bàn tay nhiều ngón & Giữ phạm vi phù hợp trước khi điều khiển từng ngón (MT05) \\
+An toàn & Lớp kiểm tra độc lập với mô hình học sâu & Gửi thẳng đầu ra của mô hình xuống bộ điều khiển & Ngăn hành động không hợp lệ tới bộ điều khiển (MT06) \\
+Đánh giá & Gắp và đặt nhiều lượt & Trình diễn một vài lượt & Đo được tỉ lệ thành công, độ trễ, sai số và các trường hợp thất bại (MT07) \\
+\bottomrule
+\end{tabularx}
+\nguon{Nhóm thực hiện}
+\end{table}
+
+Điểm chung của các phương án được chọn là mỗi khối có đầu vào và đầu ra rõ ràng, nên có thể kiểm tra và thay thế riêng. Đổi lại, hệ thống phải được cho biết trước màu, kích thước, khối lượng của vật và vị trí camera, và chủ yếu hiểu những cách nói mà luật bao phủ. Đây là lựa chọn phù hợp với phạm vi của Đồ án 1, không phải khẳng định rằng một công nghệ luôn tốt hơn công nghệ khác. Kịch bản cố định, hệ thống của đồ án và SmolVLA được đo trên cùng các cảnh ở mục~\ref{muc-16-2}. Lợi ích và chi phí của việc thêm VLM vào bộ đọc theo luật được đo ở mục~\ref{muc-16-8}.
+
+\subsubsection{Rủi ro kỹ thuật và cách giảm thiểu}
+
+Các lựa chọn trên cũng nhằm giảm những rủi ro đã nhận diện của đề tài. Bảng~\ref{bang:rui-ro} ghép mỗi rủi ro với cách giảm thiểu.
+
+\begin{table}[H]
+\centering\footnotesize
+\caption{Rủi ro kỹ thuật và phương án giảm thiểu}
+\label{bang:rui-ro}
+\begin{tabularx}{\textwidth}{@{}p{0.3\textwidth}p{0.7\textwidth}@{}}
+\toprule
+\textbf{Rủi ro} & \textbf{Phương án giảm thiểu} \\
+\midrule
+Phạm vi quá rộng & Chỉ dùng một robot, một camera, ít vật thể và tay kẹp đơn giản \\
+Sai hệ tọa độ & Viết bài kiểm tra riêng cho từng phép biến đổi và thống nhất đơn vị \\
+Không lập được quỹ đạo & Kiểm tra vùng làm việc và tư thế hợp lệ; có trạng thái lỗi rõ ràng \\
+VLM hiểu sai câu lệnh & Dùng hành động có cấu trúc, ngưỡng xác suất và hỏi lại người dùng khi chưa chắc \\
+Robot va chạm & Kiểm tra va chạm, giới hạn vùng làm việc và dừng khẩn cấp \\
+Thiếu dữ liệu & Dùng bộ đọc câu và khối nhận thức không cần dữ liệu huấn luyện; SmolVLA chỉ học từ lượt mẫu trong mô phỏng, dữ liệu trên robot thật để ở Đồ án 2 \\
+\bottomrule
+\end{tabularx}
+\nguon{Nhóm thực hiện}
+\end{table}
+
+Hai rủi ro dẫn thẳng tới hành động sai của robot là hiểu sai câu lệnh và va chạm. Do đó, thiết kế ở Chương~\ref{sec:thiet-ke} có hai lớp bảo vệ riêng: hỏi lại người dùng khi chưa chắc, và kiểm tra cả đường đi trước khi chạy.

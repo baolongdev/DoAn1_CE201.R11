@@ -1,0 +1,11 @@
+68586ec3afc18f71d55c5c28169e608eb84357f0d769aaeff76d2cacf1889d40  test/scenes.json
+1e18413a979672541e21b8635c6d5c936bc0acc87c582f7df12711d9f9d0a76a  /home/aclab/Projects/DoAn1_CE201.R11/control/VlaRunner/task_pipeline.py
+ed7e4a979337e65e7e3382c9bf06636175fc14bc930e02c7444253f8ca6cfc34  /home/aclab/Projects/DoAn1_CE201.R11/control/VlaRunner/task_planner.py
+13f3c3af61a118d7a1cc6b12094bfce04b9283358bdf454809b8c4a5379645fe  /home/aclab/Projects/DoAn1_CE201.R11/control/VlaRunner/vlm_planner.py
+e788d8dbffcb776d560f26eae658267cec7f0f19c854e7687a8d2477c3fb6748  /home/aclab/Projects/DoAn1_CE201.R11/control/VlaRunner/object_locator.py
+27a5a4b2801510ddfa41e8115fcd4718b880bd3869d753db5af41ac414e73d5e  /home/aclab/Projects/DoAn1_CE201.R11/control/VlaRunner/rgbd_camera.py
+3947719d00e5c54516bc7fc21a4abfe3eee37785a66ac3bf6ef2790ae041ce13  /home/aclab/Projects/DoAn1_CE201.R11/control/VlaRunner/command_parser.py
+f06a75595e8d7b803f0b47d3358b6eb1fc8e3b3841ea0ec2596db31392138c2b  /home/aclab/Projects/DoAn1_CE201.R11/control/VlaRunner/hierarchy_study.py
+fe997784d05a608f448ada334158c93b8528eec8743a9f31d6e35b3159acd727  /home/aclab/Projects/DoAn1_CE201.R11/control/VlaRunner/vlm_study.py
+8f35b01e2b44a1e935aa4e548ab4475373f940e5c5d959f591dd7671b810ad66  /home/aclab/robotarm-vla/cargo-plan/release/arm-server
+ffdebd6e98676f7ce765ed23288f7f5bef59dd44c0fc753d39da0fb99fa1ffc6  /home/aclab/robotarm-vla/vlm_study/PROTOCOL.md

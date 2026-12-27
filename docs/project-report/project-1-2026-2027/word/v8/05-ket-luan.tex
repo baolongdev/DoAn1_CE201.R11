@@ -1,0 +1,99 @@
+\section{Kết luận và hướng phát triển}
+\label{sec:ket-luan}
+
+\subsection{Kết quả theo mục tiêu}
+\label{sec:ket-qua-muc-tieu}
+
+Bảng~\ref{bang:ket-qua-muc-tieu} đối chiếu kết quả ở Chương~\ref{sec:thu-nghiem} với điều kiện đạt của từng mục tiêu trong Bảng~\ref{bang:muc-tieu}. ``Đạt'' nghĩa là có bằng chứng cho thấy điều kiện được thỏa. ``Chưa đạt'' nghĩa là đã đo nhưng không thỏa đủ điều kiện, hoặc thấp hơn mức đã dự đoán trước khi đo. ``Chưa đánh giá'' nghĩa là chưa có số đo. Cột minh chứng ghi mã kịch bản thử và nơi có số liệu. Mục tiêu nào có nhiều phần với mức độ khác nhau thì được tách thành nhiều dòng. Mọi kết quả đều đo trong mô phỏng.
+
+\begin{table}[H]
+\centering\footnotesize
+\caption{Mức độ hoàn thành của từng mục tiêu}
+\label{bang:ket-qua-muc-tieu}
+\begin{tabularx}{\textwidth}{@{}p{0.10\textwidth}p{0.52\textwidth}p{0.2\textwidth}p{0.18\textwidth}@{}}
+\toprule
+\textbf{Mã} & \textbf{Kết quả} & \textbf{Minh chứng} & \textbf{Mức độ} \\
+\midrule
+MT01 & Robot 6 bậc tự do, tay kẹp, bàn, ba khối, một lon và camera chạy trong mô phỏng; robot hoàn thành trọn tác vụ từ câu lệnh & TN18; Bảng~\ref{bang-chi-so} & Đạt \\
+MT02 & Động học ngược cho nghiệm trong 2,6 mili giây (trung vị), sai số vị trí của nghiệm không quá 0,10~mm. Khi mang vật, độ lệch lớn nhất của tay khỏi đường đã kiểm tra là 3,5~mm và 1,2 độ với khối, 6,9~mm và 2,0 độ với lon (trung vị, phiên bản 3.3) & TN10, TN18; mục~\ref{muc-16-16}, Bảng~\ref{bang-chi-so} & Đạt \\
+MT03 & Trên 400 cảnh đơn giản, tìm thấy mọi khối và lon, sai số trung vị từ 1,10 đến 1,91~mm; trong cảnh phòng lab, tìm thấy mọi khối và 377/400 lon & TN04; Bảng~\ref{bang-nhan-dien} & Đạt \\
+MT04 & Tập lệnh giới hạn: đúng 91/91 câu dùng khi phát triển và 78/78 câu viết thêm (tính lại với v9, không còn là câu chưa thấy); câu không hiểu bị từ chối kèm lý do & TN05; mục~\ref{muc-16-7} & Đạt \\
+MT04 & Câu chưa thấy: xử lý đúng ngay 61/120 câu (gồm 21 câu phải từ chối hoặc phải hỏi lại), hỏi lại 19, từ chối nhầm 40, thực hiện sai 0. Dự đoán viết trước là đúng ngay ít nhất 75\% số câu & TN09; Bảng~\ref{bang-cau-kin} & Chưa đạt \\
+MT05 & Phiên bản 3.3 với đệm ngón đàn hồi hoàn thành 256/258 cảnh với khối và 59/60 cảnh với lon; thời gian trung vị 14,4 và 13,7 giây & TN18; Bảng~\ref{bang-ban-ba-ba} & Đạt \\
+MT05 & Số loại vật: bốn vật nhưng chỉ hai loại hình dạng, trong khi phạm vi ghi ba đến năm loại & Mục~\ref{sec:pham-vi} & Chưa đạt \\
+MT06 & Giới hạn và va chạm: 94/300 đích khớp ngẫu nhiên bị chặn và 15/15 lệnh gắp vật ngoài tầm với bị từ chối (phiên bản đầu); 0/318 lượt của phiên bản 3.3 làm xê dịch vật khác & TN13, TN18; Bảng~\ref{bang-chi-so}, Bảng~\ref{bang-tu-choi} & Đạt \\
+MT06 & Lệnh dừng (phiên bản đầu): tay đứng yên trong vòng 1~mm ở 30/30 lần & TN13; mục~\ref{muc-16-19} & Đạt \\
+MT06 & Dừng khẩn cấp (phiên bản đầu): 30/30 lần nhiệm vụ bị hủy, nhưng chỉ 27/30 lần tay đứng yên trong vòng 1~mm & TN13; mục~\ref{muc-16-19} & Chưa đạt \\
+MT06 & Giới hạn thời gian 200 mili giây: có bài kiểm tra tự động, chưa có số đo riêng & Bảng~\ref{bang:yeu-cau-phi-chuc-nang} & Chưa đánh giá \\
+MT07 & Cả tám chỉ số có số đo kèm điều kiện; các lượt thất bại được ghi lý do. Với CS08, 86/87 lượt gặp lỗi vẫn đạt (phiên bản 3.2, cảnh có khối, đệm đàn hồi), phần lớn là lỗi đường đi bị từ chối & TN16, TN18; Bảng~\ref{bang-chi-so}, Bảng~\ref{bang-phuc-hoi} & Đạt \\
+MT07 & Phục hồi sau lỗi nhận thức: trong các lượt được tính, không lượt nào robot không thấy vật & TN16; mục~\ref{muc-16-15} & Chưa đánh giá \\
+\bottomrule
+\end{tabularx}
+\nguon{Nhóm thực hiện}
+\end{table}
+
+Các chức năng chính của cả bảy mục tiêu đã có và chạy được trong mô phỏng. Năm nội dung chưa hoàn thiện gồm: phạm vi câu lệnh của tầng hiểu lệnh (L1), số loại vật, việc giữ tay đứng yên khi dừng khẩn cấp, số đo của giới hạn thời gian, và khả năng phục hồi sau lỗi nhận thức.
+
+Tỉ lệ của MT05 chỉ đúng với mô hình đệm ngón đàn hồi. Với mô hình ngón kẹp cũ, phiên bản 3.2 đạt 244/258 cảnh với khối và chỉ 7/60 cảnh với lon; phiên bản 3.3 chưa được đo với mô hình này. Nhóm chưa biết mô hình nào gần với tay kẹp thật hơn, nên các tỉ lệ này không phải là dự báo cho robot thật.
+
+Về sáu sản phẩm nêu ở mục~\ref{sec:phuong-phap}, môi trường mô phỏng, hệ thống chạy trọn từ câu lệnh, các khối chức năng, bộ kiểm tra cùng số liệu, và mã nguồn, báo cáo, video đều đã có. Riêng tác vụ gắp và đặt với nhiều vật mới đạt với bốn vật đã nêu. Trong lần chạy ngày 26/12/2026, 238 bài kiểm tra tự động của phần Python và 428 bài của máy chủ Rust đều đạt.
+
+\subsection{Đóng góp và hạn chế}
+\label{sec:dong-gop-han-che}
+
+\subsubsection{Đóng góp}
+
+Đồ án có bốn đóng góp trong phạm vi mô phỏng.
+
+\textbf{Một hệ thống điều khiển phân tầng chạy trọn từ câu lệnh tới tác vụ.} Khi không thể thực hiện nhiệm vụ, một tầng báo nguyên nhân để tầng trên chọn phương án khác. Trên các cảnh có hộp lạ chắn đường, phiên bản 3 đạt 36/40, còn phiên bản cũ chưa có khả năng này đạt 13/40. Khi vị trí đặt có vật, khối bị đè hoặc khối bị kẹp giữa hai khối khác, hai con số là 42/45 và 0/45 (mục~\ref{muc-16-11}).
+
+\textbf{Một cách kết hợp luật, tọa độ đo được và mô hình ngôn ngữ--hình ảnh để hiểu câu lệnh.} Mô hình chỉ chọn vật, không ra tọa độ. Trong lần đo đầu, số câu xử lý đúng tăng từ 520 lên 846 trên 961 câu, đổi lại, 54 câu thuộc nhóm phải từ chối bị hiểu thành hành động (mục~\ref{muc-16-8}). Các phiên bản sau thêm việc hỏi lại người dùng để giảm loại sai này. Trên 120 câu chưa thấy, tầng hiểu lệnh v9 không thực hiện sai câu nào và v8 thực hiện sai 4 câu, nhưng khác biệt này chưa đủ để kết luận (mục~\ref{muc-16-22}).
+
+\textbf{Một giao tiếp giữa tầng kỹ năng (L3) và tầng an toàn (L5) về vật đang cầm.} Khi bộ điều khiển biết trọng lượng của vật, độ lệch lớn nhất của tay khỏi đường đã kiểm tra giảm từ trung vị 14,4 xuống 3,6~mm với khối, khi dùng đệm đàn hồi (mục~\ref{muc-16-13}). Với lon 150~g, trên mô phỏng có đệm đàn hồi và đã sửa lỗi lon lắc, phiên bản 3.2 đạt 60/60 và phiên bản 3.1 đạt 32/60 trên cùng cảnh (mục~\ref{muc-16-14}).
+
+\textbf{Một bộ số liệu có so sánh trên cùng cảnh.} Với khối cao su, phiên bản đầu của hệ thống đạt 59/60 cảnh quen và 60/60 cảnh lạ, nhiều hơn kịch bản cố định (31/60 và 0/60) và SmolVLA v4 (28/60 và 0/60). So sánh này không hoàn toàn ngang nhau, vì hệ thống được cho biết trước màu, kích thước vật và vị trí camera (mục~\ref{muc-16-2}). Khi bỏ bước kiểm tra bằng camera và thử lại, kết quả trên 60 cảnh lạ khác giảm từ 59/60 xuống 44/60, và robot báo nhầm là đã hoàn thành ở 16 lượt (mục~\ref{muc-16-4}).
+
+Phiên bản mới không tốt hơn ở mọi khía cạnh. Phiên bản 3.1 với được khối ở xa mà phiên bản 3 từ chối, nhưng giả thuyết chính, rằng khối ít tuột hơn, không được xác nhận (p = 0,072), và có dấu hiệu phiên bản này kém hơn với khối trơn (mục~\ref{muc-16-12}). Trên 318 cảnh của các tình huống cũ, phiên bản 3.3 và phiên bản 3.2 cùng đạt 315. Ưu điểm của phiên bản 3.3 là thời gian thực hiện ngắn hơn và giữ được vật khi chờ giữa hai câu lệnh: 40/40 so với 22/40 (mục~\ref{muc-16-23}).
+
+\subsubsection{Hạn chế}
+
+Hạn chế lớn nhất là mọi kết quả mới đo trong mô phỏng. Các kết quả này chưa cho phép kết luận về robot thật hoặc về những vật chưa đo. Bên cạnh đó còn sáu hạn chế kỹ thuật:
+
+\begin{itemize}
+    \item Tỉ lệ thành công, số lần vật tuột và cả thứ tự hơn kém giữa các phiên bản phụ thuộc vào cách mô phỏng ngón kẹp. Đệm của tay kẹp thật chưa được đo.
+    \item Khi mang vật, tay vẫn lệch khỏi đường đã kiểm tra nhiều hơn khoảng chừa 2~mm, nên phép kiểm tra va chạm chưa phải là bảo đảm chắc chắn. Với lon, vẫn có lượt làm vật khác xê dịch quá 1~cm: phiên bản 3.1 có 1/60 lượt trên mỗi bàn thử có đệm đàn hồi (mục~\ref{muc-16-14}).
+    \item Robot chưa luôn nhận biết được lượt thất bại của chính mình. Phiên bản đầu báo hoàn thành ở 2/40 lượt xếp tháp dù tháp không đạt (mục~\ref{muc-16-17}). Phiên bản 3.3 có thêm bước kiểm tra cuối lượt và không báo nhầm lượt nào trong TN18, nhưng chưa được đo lại với phép thử xếp tháp đó.
+    \item Khi dừng khẩn cấp lúc đang mang khối, khối rơi ở 5/59 lượt của phiên bản đầu. Bản sửa thử chưa tốt hơn (10/59 lượt) nên chưa được dùng, và phép đo này chưa được làm lại với phiên bản 3.2.
+    \item Tầng hiểu lệnh v9 còn từ chối nhầm 40/120 câu chưa thấy. Các câu thử đều do nhóm hoặc một trợ lý AI viết, chưa có thử nghiệm với người dùng thật.
+    \item Robot chỉ gắp được bốn vật đã biết trước màu, kích thước và trọng lượng. Với khối trơn và mô hình ngón kẹp cũ, phiên bản 3.2 đạt 18/30, và chỉ 12/30 nếu tính cả việc tay phải thả khối.
+\end{itemize}
+
+\subsection{Hướng phát triển}
+\label{sec:huong-phat-trien}
+
+Mỗi hướng phát triển dưới đây xuất phát từ một hạn chế đã đo được. Bảng~\ref{bang:huong-phat-trien} ghép từng hạn chế với thay đổi dự kiến và cách kiểm tra xem thay đổi đó có cải thiện hay không.
+
+\begin{table}[H]
+\centering\footnotesize
+\caption{Hướng phát triển và cách kiểm tra}
+\label{bang:huong-phat-trien}
+\begin{tabularx}{\textwidth}{@{}p{0.27\textwidth}p{0.33\textwidth}p{0.4\textwidth}@{}}
+\toprule
+\textbf{Hạn chế} & \textbf{Thay đổi dự kiến} & \textbf{Cách kiểm tra} \\
+\midrule
+Kết quả phụ thuộc mô hình ngón kẹp & Đo độ đàn hồi của đệm ngón kẹp thật và độ trơn của vật, rồi đưa vào mô phỏng & So số lần vật tuột trong mô phỏng với tay kẹp thật, trên cùng vật và cùng cách kẹp \\
+Tay lệch quá khoảng chừa 2~mm khi mang vật & Giảm tiếp độ lệch, hoặc tăng khoảng chừa quanh vật đang cầm & Đo lại độ lệch lớn nhất của mỗi lượt; cải thiện khi độ lệch này nằm trong khoảng chừa \\
+Khối rơi khi dừng khẩn cấp & Sửa cách giữ vật khi dừng & Lặp lại phép đo dừng khi đang mang khối, chạy hai bản trên cùng cảnh; cải thiện khi số lần rơi ít hơn rõ rệt \\
+Trọng lượng lấy từ danh sách vật đã biết & Để robot tự ước lượng trọng lượng từ mô-men các khớp & So trọng lượng ước lượng với trọng lượng thật, gồm cả vật không có trong danh sách \\
+Từ chối nhầm câu lệnh & Mở rộng vốn câu: ``không'' và ``đừng'' ở phần nói thêm, câu tự sửa lời, từ địa phương & Đo trên bộ câu mới chưa dùng khi sửa; cải thiện khi số câu đúng ngay tăng mà số câu thực hiện sai không tăng \\
+Chưa kiểm chứng trên robot thật & Chạy trên tay robot thật, trước hết là việc gánh trọng lượng của vật và độ cao kẹp & Lặp lại các phép đo chính với cùng tiêu chí chấm một lượt \\
+\bottomrule
+\end{tabularx}
+\nguon{Nhóm thực hiện}
+\end{table}
+
+Việc đo đệm ngón kẹp thật cần được ưu tiên, vì kết quả đo quyết định cách diễn giải các tỉ lệ thành công trong mô phỏng.
+
+Ở Đồ án 2, hệ thống sẽ được mở rộng bằng cách thu thập lượt mẫu đa dạng hơn, chuẩn hóa dữ liệu camera, góc khớp và hành động, rồi tiếp tục tinh chỉnh một VLA nhỏ như SmolVLA. Lý do là hai bản đã thử trong Đồ án 1 đều đạt 0/60 cảnh lạ ở phép so chính (mục~\ref{muc-16-2}). Kết quả sẽ được so với hệ phân tầng của Đồ án 1 trên cùng các cảnh.
+
+Ở khóa luận tốt nghiệp, nhóm đề xuất nghiên cứu VLA phân tầng an toàn (Safe Hierarchical VLA). Trong hướng này, VLA lập kế hoạch cấp cao, một bộ kiểm chứng xét ngữ nghĩa và hình học, bộ lập kế hoạch chuyển động xét khả năng thực hiện, tầng an toàn kiểm soát rủi ro, và vòng phản hồi xử lý lỗi.

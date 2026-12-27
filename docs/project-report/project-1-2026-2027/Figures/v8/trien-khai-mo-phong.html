@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Các tiến trình trong mô phỏng và ranh giới thông tin</title>
+<style>html,body{margin:0;background:#ffffff}svg{display:block;width:100vw;height:auto}</style>
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 640" role="img" aria-labelledby="trien-khai-mo-phong-title trien-khai-mo-phong-desc" font-family="'Times New Roman','Liberation Serif',serif">
+<title id="trien-khai-mo-phong-title">Các tiến trình trong mô phỏng và ranh giới thông tin</title>
+<desc id="trien-khai-mo-phong-desc">Chương trình Python và máy chủ Rust trao đổi qua WebSocket; vị trí thật chỉ tới bộ dựng ảnh và chương trình chấm.</desc>
+<defs><marker id="trien-khai-mo-phong-m" markerUnits="userSpaceOnUse" markerWidth="16" markerHeight="13" refX="14" refY="6.5" orient="auto"><polygon points="0 0, 15 6.5, 0 13" fill="#111111"/></marker></defs>
+<rect width="960" height="640" fill="#ffffff"/>
+<rect x="10" y="10" width="380" height="490" rx="6" fill="#f3f3f3" stroke="#333333" stroke-width="1.2"/>
+<text x="24" y="37" font-size="20" font-weight="700" text-anchor="start" fill="#111111">Chương trình phân tầng (Python)</text>
+<rect x="570" y="10" width="380" height="490" rx="6" fill="#f3f3f3" stroke="#333333" stroke-width="1.2"/>
+<text x="584" y="37" font-size="20" font-weight="700" text-anchor="start" fill="#111111">Máy chủ điều khiển (Rust)</text>
+<path d="M 365 86 L 595 86" fill="none" stroke="#111111" stroke-width="1.7" marker-end="url(#trien-khai-mo-phong-m)"/>
+<path d="M 595 128 L 365 128" fill="none" stroke="#111111" stroke-width="1.7" stroke-dasharray="7,5" marker-end="url(#trien-khai-mo-phong-m)"/>
+<path d="M 200 246 L 200 156" fill="none" stroke="#111111" stroke-width="1.7" marker-end="url(#trien-khai-mo-phong-m)"/>
+<path d="M 200 406 L 200 312" fill="none" stroke="#111111" stroke-width="1.7" marker-end="url(#trien-khai-mo-phong-m)"/>
+<path d="M 660 156 L 660 230" fill="none" stroke="#111111" stroke-width="1.7" marker-end="url(#trien-khai-mo-phong-m)"/>
+<path d="M 690 230 L 690 156" fill="none" stroke="#111111" stroke-width="1.7" stroke-dasharray="7,5" marker-end="url(#trien-khai-mo-phong-m)"/>
+<path d="M 846 156 L 846 230" fill="none" stroke="#111111" stroke-width="1.7" marker-end="url(#trien-khai-mo-phong-m)"/>
+<path d="M 846 328 L 846 406" fill="none" stroke="#111111" stroke-width="1.7" marker-end="url(#trien-khai-mo-phong-m)"/>
+<path d="M 595 439 L 365 439" fill="none" stroke="#111111" stroke-width="1.7" marker-end="url(#trien-khai-mo-phong-m)"/>
+<path d="M 760 472 L 760 587 Q 760 595 752 595 L 650 595" fill="none" stroke="#111111" stroke-width="1.7" marker-end="url(#trien-khai-mo-phong-m)"/>
+<text x="480" y="34" font-size="19" font-weight="400" text-anchor="middle" fill="#111111">chương trình chuyển</text>
+<text x="480" y="56" font-size="19" font-weight="400" text-anchor="middle" fill="#111111">động, câu hỏi, dừng</text>
+<text x="480" y="152" font-size="19" font-weight="400" text-anchor="middle" fill="#111111">trạng thái, từ chối,</text>
+<text x="480" y="174" font-size="19" font-weight="400" text-anchor="middle" fill="#111111">câu trả lời</text>
+<text x="212" y="196" font-size="19" font-weight="400" text-anchor="start" fill="#111111">vị trí đo được,</text>
+<text x="212" y="218" font-size="19" font-weight="400" text-anchor="start" fill="#111111">hộp bao vật lạ</text>
+<text x="212" y="354" font-size="19" font-weight="400" text-anchor="start" fill="#111111">ảnh màu, độ sâu</text>
+<text x="212" y="376" font-size="19" font-weight="400" text-anchor="start" fill="#111111">có nhiễu</text>
+<text x="836" y="186" font-size="19" font-weight="400" text-anchor="end" fill="#111111">chương trình</text>
+<text x="836" y="208" font-size="19" font-weight="400" text-anchor="end" fill="#111111">đã duyệt</text>
+<text x="836" y="372" font-size="19" font-weight="400" text-anchor="end" fill="#111111">góc khớp cần tới</text>
+<text x="480" y="408" font-size="19" font-weight="400" text-anchor="middle" fill="#111111">vị trí thật,</text>
+<text x="480" y="430" font-size="19" font-weight="400" text-anchor="middle" fill="#111111">góc khớp</text>
+<text x="772" y="545" font-size="19" font-weight="400" text-anchor="start" fill="#111111">vị trí thật của vật</text>
+<rect x="35" y="56" width="330" height="100" rx="4" fill="#ffffff" stroke="#111111" stroke-width="1.6"/>
+<text x="200" y="100.8" font-size="20" font-weight="700" text-anchor="middle" fill="#111111">Tầng L1 đến L4</text>
+<text x="200" y="124.8" font-size="20" font-weight="400" text-anchor="middle" fill="#111111">VLM Qwen3-VL-2B chỉ nạp khi bật</text>
+<rect x="35" y="246" width="330" height="66" rx="4" fill="#ffffff" stroke="#111111" stroke-width="1.6"/>
+<text x="200" y="285.8" font-size="20" font-weight="700" text-anchor="middle" fill="#111111">Khối nhận thức RGB-D</text>
+<rect x="35" y="406" width="330" height="66" rx="4" fill="#ffffff" stroke="#111111" stroke-width="1.6"/>
+<text x="200" y="433.8" font-size="20" font-weight="700" text-anchor="middle" fill="#111111">Camera mô phỏng</text>
+<text x="200" y="457.8" font-size="20" font-weight="400" text-anchor="middle" fill="#111111">dựng ảnh 640 × 480</text>
+<rect x="595" y="56" width="330" height="100" rx="4" fill="#ffffff" stroke="#111111" stroke-width="2.6"/>
+<text x="760" y="100.8" font-size="20" font-weight="700" text-anchor="middle" fill="#111111">Tầng an toàn (L5)</text>
+<text x="760" y="124.8" font-size="20" font-weight="400" text-anchor="middle" fill="#111111">phân quyền, kiểm tra, dừng</text>
+<rect x="595" y="230" width="158" height="98" rx="4" fill="#ffffff" stroke="#111111" stroke-width="1.6"/>
+<text x="674" y="261.8" font-size="20" font-weight="700" text-anchor="middle" fill="#111111">Hỏi đáp</text>
+<text x="674" y="285.8" font-size="20" font-weight="400" text-anchor="middle" fill="#111111">động học ngược,</text>
+<text x="674" y="309.8" font-size="20" font-weight="400" text-anchor="middle" fill="#111111">tìm đường vòng</text>
+<rect x="767" y="230" width="158" height="98" rx="4" fill="#ffffff" stroke="#111111" stroke-width="1.6"/>
+<text x="846" y="261.8" font-size="20" font-weight="700" text-anchor="middle" fill="#111111">Bộ điều khiển</text>
+<text x="846" y="285.8" font-size="20" font-weight="400" text-anchor="middle" fill="#111111">khớp, tay kẹp</text>
+<text x="846" y="309.8" font-size="20" font-weight="400" text-anchor="middle" fill="#111111">200 Hz</text>
+<rect x="595" y="406" width="330" height="66" rx="4" fill="#ffffff" stroke="#111111" stroke-width="1.6"/>
+<text x="760" y="433.8" font-size="20" font-weight="700" text-anchor="middle" fill="#111111">Mô phỏng vật lý</text>
+<text x="760" y="457.8" font-size="20" font-weight="400" text-anchor="middle" fill="#111111">cánh tay, tay kẹp, vật (Rapier)</text>
+<rect x="310" y="562" width="340" height="66" rx="4" fill="#e6e6e6" stroke="#111111" stroke-width="1.6"/>
+<text x="480" y="589.8" font-size="20" font-weight="700" text-anchor="middle" fill="#111111">Chương trình chấm điểm</text>
+<text x="480" y="613.8" font-size="20" font-weight="400" text-anchor="middle" fill="#111111">chỉ dùng khi thử nghiệm</text>
+</svg>
+</body>
+</html>

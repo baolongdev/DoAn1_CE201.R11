@@ -1,0 +1,74 @@
+\section*{TÓM TẮT}
+
+Robot vận hành theo kịch bản được lập trình trước chỉ hoạt động đúng khi vật nằm ở vị trí định sẵn, trong khi mô hình sinh hành động trực tiếp từ ảnh lại khó kiểm chứng trước khi cánh tay chuyển động. Đồ án xây dựng một hệ thống điều khiển phân tầng để cánh tay robot 6 bậc tự do gắp và đặt vật theo câu lệnh tiếng Việt hoặc tiếng Anh trong mô phỏng. Hệ thống gồm năm tầng (hiểu lệnh, nhiệm vụ, kỹ năng, chuyển động, an toàn) và một khối nhận thức dùng camera RGB-D; khi không thể thực hiện nhiệm vụ, mỗi tầng trả về nguyên nhân để tầng trên chọn phương án khác, và mọi đường đi đều được kiểm tra va chạm trước khi thực thi. Trên các cảnh mới, với mô hình đệm ngón đàn hồi, phiên bản 3.3 hoàn thành 256/258 cảnh với khối và 59/60 cảnh với lon 150~g. Trên cùng 318 cảnh đó, phiên bản 3.2 cũng đạt 315, nhưng phiên bản 3.3 nhanh hơn và giữ được lon khi chờ giữa hai câu lệnh. Trên 120 câu lệnh chưa thấy khi viết chương trình, tầng hiểu lệnh xử lý đúng ngay 61 câu (gồm cả các câu phải từ chối hoặc phải hỏi lại), hỏi lại 19 câu khác, từ chối nhầm 40 câu và không thực hiện sai câu nào. Kết quả phụ thuộc mạnh vào cách mô phỏng ngón kẹp: với mô hình ngón kẹp cũ, phiên bản 3.2 đạt 244/258 cảnh với khối nhưng chỉ 7/60 cảnh với lon, còn phiên bản 3.3 chưa được đo với mô hình này. Mọi số liệu đều đo trong mô phỏng, chưa kiểm chứng trên robot thật.
+
+\noindent \textbf{Từ khóa:} cánh tay robot 6 bậc tự do; điều khiển phân tầng; ngôn ngữ tự nhiên; thị giác RGB-D; mô hình ngôn ngữ--hình ảnh; lập kế hoạch chuyển động; an toàn robot.
+
+\section*{ABSTRACT}
+
+\noindent \textbf{A Hierarchical Multimodal Control System for a 6-DoF Robotic Arm Based on Vision and Language}
+
+A robot that follows a fixed script works only when objects are exactly where the script expects them, while a model that maps images directly to actions is hard to check before the arm moves. This project builds a hierarchical control system that lets a 6-DoF robotic arm pick and place objects from Vietnamese or English commands in simulation. The system has five layers (language, task, skill, motion and safety) and an RGB-D perception module. A layer that cannot do its part reports the reason so that the layer above can try another way, and every path is checked for collisions before it runs. On new scenes, with an elastic finger-pad model, version 3.3 completed 256/258 scenes with cubes and 59/60 scenes with a 150~g can. On the same 318 scenes, version 3.2 also completed 315, but version 3.3 was faster and kept hold of the can while waiting between two commands. On 120 commands not seen while the program was written, the language layer handled 61 correctly at once (including commands that should be refused or queried), asked back on 19 others, wrongly refused 40, and performed no wrong action. The results depend strongly on how the fingers are simulated: with the earlier finger model, version 3.2 completed 244/258 scenes with cubes but only 7/60 with the can, and version 3.3 has not been measured with that model. All figures were measured in simulation and have not been verified on a real robot.
+
+\noindent \textbf{Keywords:} 6-DoF robotic arm; hierarchical control; natural language; RGB-D vision; vision-language model; motion planning; robot safety.
+
+\tableofcontents
+
+\listoffigures
+
+\listoftables
+
+\section*{DANH MỤC TỪ VIẾT TẮT}
+
+\begin{longtable}{p{0.17\textwidth}p{0.41\textwidth}p{0.42\textwidth}}
+\toprule
+\textbf{Viết tắt} & \textbf{Tên đầy đủ} & \textbf{Nghĩa tiếng Việt} \\
+\midrule
+AI & Artificial Intelligence & Trí tuệ nhân tạo \\
+CS01--CS08 & -- & Mã của tám chỉ số nghiệm thu \\
+GPU & Graphics Processing Unit & Bộ xử lý đồ họa \\
+JSON & JavaScript Object Notation & Định dạng văn bản để ghi dữ liệu có cấu trúc \\
+KTC & Khoảng tin cậy & Khoảng tin cậy 95\% của một tỉ lệ hoặc một chênh lệch \\
+L1--L5 & Layer 1 -- Layer 5 & Tầng hiểu lệnh, nhiệm vụ, kỹ năng, chuyển động và an toàn \\
+MT01--MT07 & -- & Mã của bảy mục tiêu cụ thể \\
+P95 & 95th percentile & Mức mà 95\% số lượt không vượt quá \\
+RGB-D & Red, Green, Blue and Depth & Ảnh màu kèm độ sâu \\
+RRT & Rapidly-exploring Random Tree & Cây ngẫu nhiên khám phá nhanh, dùng để tìm đường \\
+TAMP & Task and Motion Planning & Lập kế hoạch tác vụ và chuyển động \\
+TN01--TN19 & -- & Mã của các kịch bản thử nghiệm \\
+VLA & Vision-Language-Action & Mô hình ngôn ngữ--hình ảnh--hành động \\
+VLM & Vision-Language Model & Mô hình ngôn ngữ--hình ảnh \\
+\bottomrule
+\end{longtable}
+
+\section*{DANH MỤC KÝ HIỆU}
+
+\begin{longtable}{p{0.17\textwidth}p{0.6\textwidth}p{0.23\textwidth}}
+\toprule
+\textbf{Ký hiệu} & \textbf{Ý nghĩa} & \textbf{Đơn vị} \\
+\midrule
+$u, v$ & Tọa độ ngang và dọc của điểm ảnh & điểm ảnh \\
+$d$ & Độ sâu của điểm ảnh & m \\
+$f_x, f_y$ & Tiêu cự của camera theo hai chiều ảnh & điểm ảnh \\
+$c_x, c_y$ & Tọa độ tâm ảnh & điểm ảnh \\
+$\mathbf{p}_c, \mathbf{p}_r$ & Vị trí một điểm trong hệ tọa độ camera và hệ tọa độ robot & m \\
+$\mathbf{R}_c, \mathbf{t}_c$ & Hướng và vị trí của camera so với chân robot & --; m \\
+$\mathbf{q}, q_k$ & Bộ sáu góc khớp và góc của khớp thứ $k$ & rad \\
+$q^{*}, \dot{q}^{*}$ & Góc và tốc độ mong muốn của một khớp & rad; rad/s \\
+$q, \dot{q}$ & Góc và tốc độ đo được của một khớp & rad; rad/s \\
+$\Delta \mathbf{q}$ & Bước thay đổi góc khớp trong một vòng lặp & rad \\
+$\mathbf{T}, \mathbf{A}_k, \mathbf{T}_e$ & Phép biến đổi từ chân robot tới tay kẹp, qua khớp thứ $k$, và từ khâu cuối tới điểm giữa hai ngón & phần tịnh tiến: m \\
+$\mathbf{J}$ & Ma trận Jacobi của tay kẹp, phần hướng đã nhân trọng số & m/rad \\
+$\mathbf{J}_v$ & Ma trận Jacobi của vị trí tâm vật đang cầm & m/rad \\
+$\mathbf{e}$ & Sai lệch vị trí và hướng so với đích, phần hướng đã nhân trọng số & m \\
+$\mathbf{I}$ & Ma trận đơn vị & -- \\
+$\lambda$ & Hệ số tắt dần của phép giải động học ngược & m/rad \\
+$\tau, \tau_f$ & Mô-men khớp và phần mô-men tính trước & N$\cdot$m \\
+$\boldsymbol{\tau}_m$ & Mô-men các khớp cần để đỡ vật đang cầm & N$\cdot$m \\
+$k_p$ & Hệ số tỉ lệ của bộ điều khiển khớp & N$\cdot$m/rad \\
+$k_d$ & Hệ số vi phân của bộ điều khiển khớp & N$\cdot$m$\cdot$s/rad \\
+$m$ & Khối lượng của vật đang cầm & kg \\
+$g$ & Gia tốc trọng trường & m/s$^2$ \\
+$p$ & Giá trị p của kiểm định thống kê & -- \\
+\bottomrule
+\end{longtable}

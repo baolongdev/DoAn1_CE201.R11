@@ -30,7 +30,7 @@
 \definecolor{ReportBlue}{HTML}{0B3B8F}
 \definecolor{SoftBlue}{HTML}{EAF2FB}
 \definecolor{SoftGray}{HTML}{F3F5F7}
-\hypersetup{colorlinks=true,linkcolor=ReportBlue,citecolor=ReportBlue,urlcolor=ReportBlue,pdftitle={Đề cương Đồ án 1 - Robot Arm VLA},pdfauthor={[Họ và tên]}}
+\hypersetup{colorlinks=true,linkcolor=ReportBlue,citecolor=ReportBlue,urlcolor=ReportBlue,pdftitle={Báo cáo kỹ thuật Đồ án 1 - Robot Arm VLA},pdfauthor={Lê Bảo Long, Phạm Duy Hưng}}
 \setlength{\parindent}{0pt}
 \setlength{\parskip}{0.45em}
 \renewcommand{\arraystretch}{1.12}
@@ -41,13 +41,13 @@
 \titleformat{\subsubsection}{\normalsize\bfseries\color{ReportBlue}}{\thesubsubsection}{.45em}{}
 \pagestyle{fancy}
 \fancyhf{}
-\fancyhead[C]{\small\bfseries\color{ReportBlue}Đề cương Đồ án 1 -- Robot Arm VLA}
+\fancyhead[C]{\small\bfseries\color{ReportBlue}Báo cáo kỹ thuật Đồ án 1 -- Robot Arm VLA}
 \fancyfoot[R]{\footnotesize Trang \thepage\ / \pageref*{LastPage}}
 \renewcommand{\headrulewidth}{.4pt}
 \input{tikz-figures.tex}
 
 \title{\textbf{BÁO CÁO KỸ THUẬT ĐỒ ÁN 1}} 
-\author{Sinh viên: [Họ và tên] \\ MSSV: [MSSV] \\ Giảng viên hướng dẫn: ThS. Nguyễn Duy Xuân Bách}
+\author{Sinh viên: Lê Bảo Long, Phạm Duy Hưng \\ MSSV: 24520998, 24520619 \\ Giảng viên hướng dẫn: ThS. Nguyễn Duy Xuân Bách}
 \date{Học kỳ 1, năm học 2026--2027}
 
 \begin{document}
@@ -61,12 +61,12 @@
 \vspace{25mm}
 {\Large \textbf{BÁO CÁO KỸ THUẬT ĐỒ ÁN 1}\\}
 \vspace{15mm}
-{\LARGE \textbf{THIẾT KẾ HỆ THỐNG ĐIỀU KHIỂN PHÂN TẦNG CÁNH TAY ROBOT 6 BẬC TỰ DO VÀ BÀN TAY ROBOT BẰNG LỆNH NGÔN NGỮ TỰ NHIÊN KẾT HỢP THÔNG TIN HÌNH ẢNH}\\}
+{\LARGE \textbf{HỆ THỐNG ĐIỀU KHIỂN PHÂN TẦNG ĐA PHƯƠNG THỨC CHO CÁNH TAY ROBOT 6 BẬC TỰ DO DỰA TRÊN THỊ GIÁC VÀ NGÔN NGỮ}\\}
 \vfill
 \begin{flushleft}
-\textbf{Sinh viên:} [Họ và tên]\\
-\textbf{MSSV:} [MSSV]\\
-\textbf{Lớp:} [Lớp]\\
+\textbf{Sinh viên:} Lê Bảo Long, Phạm Duy Hưng\\
+\textbf{MSSV:} 24520998, 24520619\\
+\textbf{Lớp:} CE201.R11\\
 \textbf{Giảng viên hướng dẫn:} ThS. Nguyễn Duy Xuân Bách
 \end{flushleft}
 \vfill
@@ -76,6 +76,8 @@
 \hypersetup{pageanchor=true}
 \pagenumbering{roman}
 \tableofcontents
+\clearpage
+\listoffigures
 \clearpage
 \listoftables
 \clearpage
@@ -87,22 +89,42 @@
 \toprule
 \textbf{Nội dung} & \textbf{Thông tin} \\
 \midrule
-Tên đề tài tiếng Việt & Thiết kế hệ thống điều khiển phân tầng cánh tay robot 6 bậc tự do và bàn tay robot bằng lệnh ngôn ngữ tự nhiên kết hợp thông tin hình ảnh \\
-Tên đề tài tiếng Anh & Design of a Hierarchical Control System for a 6-DoF Robotic Arm and Robotic Hand Using Natural-Language Commands and Visual Information \\
+Tên đề tài tiếng Việt & Hệ thống điều khiển phân tầng đa phương thức cho cánh tay robot 6 bậc tự do dựa trên thị giác và ngôn ngữ \\
+Tên đề tài tiếng Anh & A Hierarchical Multimodal Control System for a 6-DoF Robotic Arm Based on Vision and Language \\
 Học phần & Đồ án 1 -- CE201/CE206 \\
 Thời gian thực hiện & Học kỳ 1, năm học 2026--2027 \\
 Giảng viên hướng dẫn & ThS. Nguyễn Duy Xuân Bách \\
-Sinh viên thực hiện & [Họ và tên, MSSV] \\
+Sinh viên thực hiện & Lê Bảo Long (24520998), Phạm Duy Hưng (24520619) \\
 \bottomrule
 \end{longtable}
 
 \section{Giới thiệu và bài toán kỹ thuật}
+
+\textbf{Tóm tắt.} Đồ án xây dựng một hệ thống năm tầng để tay robot 6 bậc tự do làm theo câu lệnh tiếng Việt hoặc tiếng Anh, trong mô phỏng. Hệ thống đọc câu lệnh, nhìn bàn bằng camera RGB-D, lập kế hoạch và kiểm tra va chạm trước khi cho tay chạy. Trên các cảnh mới, với mô hình đệm ngón đàn hồi, bản 3.3 hoàn thành 256/258 cảnh với khối và 59/60 cảnh với lon 150~g. Trên cùng các cảnh đó, bản 3.2 cũng đạt 315/318, nhưng bản 3.3 nhanh hơn và giữ được lon khi chờ giữa hai câu lệnh. Với mô hình ngón kẹp cũ, bản 3.2 chỉ đạt 244/258 cảnh với khối và 7/60 cảnh với lon; bản 3.3 chưa được đo với mô hình này. Khi bàn chưa sẵn sàng, robot tìm đường vòng, dời vật cản hoặc hỏi người dùng. Mọi số liệu đều đo trong mô phỏng, chưa kiểm chứng trên robot thật.
 
 Robot hiện đại cần có khả năng tiếp nhận yêu cầu của con người, quan sát môi trường và thực hiện thao tác trong thế giới thực. Các mô hình Vision-Language-Action (VLA) mở ra hướng tiếp cận trong đó robot có thể kết hợp thông tin ngôn ngữ, hình ảnh và trạng thái vận động để thực hiện tác vụ thao tác. Những nghiên cứu gần đây như OpenVLA và $\pi_0$ cho thấy tiềm năng của việc dùng mô hình pretrained và dữ liệu demonstration để xây dựng chính sách điều khiển tổng quát \cite{kim2024openvla,black2024pi0}.
 
 Tuy nhiên, một hệ thống robot thực tế không thể chỉ dựa vào mô hình VLA. Lệnh do mô hình sinh ra cần được chuyển thành hành động có cấu trúc, kiểm tra khả năng thực hiện, lập kế hoạch chuyển động và giám sát an toàn. Vì vậy, Đồ án 1 tập trung xây dựng nền tảng điều khiển phân tầng cho cánh tay robot 6 bậc tự do và bàn tay robot ở mức abstraction đơn giản.
 
 Đồ án ưu tiên môi trường mô phỏng và tác vụ pick-and-place. Kết quả của đồ án sẽ là nền tảng cho việc thu thập dữ liệu, imitation learning và fine-tuning VLA trong Đồ án 2, đồng thời có thể mở rộng thành nghiên cứu Safe Hierarchical VLA trong khóa luận tốt nghiệp.
+
+\section{Công trình liên quan}
+
+Hệ thống của đồ án có năm tầng: L1 đọc câu lệnh, L2 xếp các bước, L3 gắp và đặt, L4 tìm tư thế và đường đi, L5 kiểm tra mọi đường đi. Phần này so sánh nó với các công trình gần nhất.
+
+\textbf{Kiến trúc ba tầng.} Gat mô tả bộ điều khiển của robot di động gồm ba tầng: phản hồi nhanh, chọn hành vi và lập kế hoạch chậm \cite{gat1998threelayer}. Tầng dưới phải tự nhận ra khi mình thất bại, để các tầng trên tìm cách sửa. Đồ án theo nguyên tắc này: tầng không làm được thì báo lý do lên trên. Đồ án thêm L5, tầng có quyền từ chối cuối cùng.
+
+\textbf{Mô hình ngôn ngữ lập kế hoạch.} SayCan để mô hình ngôn ngữ chấm kỹ năng nào hợp câu lệnh, và một hàm khác chấm kỹ năng nào làm được lúc này \cite{ahn2022saycan}. Inner Monologue đưa kết quả từng bước và lời người dùng trở lại mô hình, nên robot có thể thử lại, đổi kế hoạch hoặc hỏi \cite{huang2022innermonologue}. KnowNo quyết định khi nào phải hỏi người, kèm bảo đảm thống kê về tỉ lệ hoàn thành \cite{ren2023knowno}. Đồ án cũng đưa lỗi lên trên và hỏi người dùng, nhưng bằng luật viết sẵn và ngưỡng cố định, không có bảo đảm thống kê.
+
+\textbf{Mô hình VLA.} RT-2 dùng một mô hình duy nhất đi từ ảnh và câu lệnh tới hành động \cite{brohan2023rt2}. SmolVLA là một VLA nhỏ, huấn luyện được trên một GPU \cite{aubakirova2025smolvla}; báo cáo này tinh chỉnh nó để ra thẳng góc khớp, làm mốc so sánh. Mô hình ở L1 không ra tọa độ hay góc khớp. Nó chỉ trả lời câu hỏi ngắn: chọn số của vật trên ảnh có đánh số, hoặc nói tên một màu. Việc đánh số theo cách của Set-of-Mark: đặt ký hiệu lên từng vùng ảnh để mô hình gọi đúng vùng \cite{yang2023som}.
+
+\textbf{VLA phân tầng.} Các hệ này đặt một mô hình ngôn ngữ--hình ảnh ở trên để chia việc thành câu lệnh ngắn, và một VLA ở dưới để thực hiện \cite{shi2025hirobot,hu2026hivla}. Một nghiên cứu năm 2026 thấy hệ hai tầng được ghép tốt vượt VLA một tầng, nhất là ở việc dài \cite{hu2026hivla}. Đồ án cùng ý tưởng, nhưng các tầng dưới là chương trình, và lỗi đi lên kèm lý do. Ở Hi Robot, hai tầng chỉ biết khả năng của nhau qua dữ liệu huấn luyện \cite{shi2025hirobot}. Nghiên cứu năm 2026 nói trên cũng thấy rằng tóm tắt những gì vừa xảy ra trong lượt chạy rồi đưa lại cho mô hình lập kế hoạch không giúp ích \cite{hu2026hivla}. Ở đồ án, lý do thất bại đi tới luật viết sẵn chứ không tới mô hình; đồ án chưa so hai cách này với nhau.
+
+\textbf{Lập kế hoạch tác vụ và chuyển động (TAMP).} Nhóm này tìm cả thứ tự hành động lẫn chuyển động thực hiện được; ví dụ, robot tự dời khối đang chắn rồi mới gắp cái cốc \cite{garrett2021tamp}. L2 làm cùng loại việc đó, và hỏi người dùng trước khi dời vật không được nhắc tới. Nhưng nó chỉ thử vài cách định sẵn, nên có thể bỏ lỡ lời giải. Đường vòng được tìm bằng RRT-Connect: hai cây mọc từ điểm đầu và điểm cuối, tiến về phía nhau \cite{kuffner2000rrtconnect}.
+
+\textbf{Lớp an toàn.} VLSA gắn một lớp an toàn vào VLA có sẵn. Lớp này chỉ sửa lệnh khi có nguy cơ va chạm, và được chứng minh là giữ tay kẹp không chạm vật cản, nếu vật đó được nhận biết chính xác \cite{hu2026vlsa}. L5 cũng là một lớp riêng, nhưng không sửa đường đi: nó kiểm tra cả đường trước khi chạy, rồi cho phép hoặc từ chối kèm lý do. Đồ án không có chứng minh như vậy.
+
+\textbf{Những điều đồ án chưa làm được.} RT-2 xử lý được vật mới và câu lệnh không có trong dữ liệu robot \cite{brohan2023rt2}. SayCan được thử với 101 việc trên robot thật trong bếp \cite{ahn2022saycan}. Hi Robot dọn bàn, làm bánh mì kẹp và nghe lời sửa của người dùng khi đang làm \cite{shi2025hirobot}. Đồ án chỉ chạy trong mô phỏng, với ba khối màu và một lon đã biết trước; việc dài nhất là xếp ba khối thành tháp, chia ba khối về ba chỗ, hoặc đổi chỗ hai khối. Các bài trên dùng robot và tác vụ khác, nên báo cáo không so sánh số liệu.
 
 \section{Mục tiêu kỹ thuật}
 
@@ -140,12 +162,12 @@ Thiết kế và hiện thực một hệ thống điều khiển phân tầng c
 
 \section{Kiến trúc điều khiển phân tầng}
 
-Hình~\ref{fig:system-architecture} trình bày kiến trúc tổng thể của hệ thống. Hình~\ref{fig:vla-pipeline} mô tả riêng pipeline VLA từ dữ liệu đa phương thức đến action chunk, trong khi Hình~\ref{fig:safety-loop} thể hiện vòng lặp kiểm tra an toàn, thực thi và phục hồi. Ba hình được tách theo từng câu hỏi kỹ thuật để tránh làm một sơ đồ duy nhất quá tải thông tin.
+Hình~\ref{fig:system-architecture} trình bày kiến trúc tổng thể theo đề cương. Trong hệ thống đã làm, khối “VLA / VLM” là bộ luật đọc câu trước, rồi mới tới mô hình VLM khi luật không biết vật nào được nói tới. Hình~\ref{fig:vla-pipeline} mô tả cách một mô hình VLA sinh chuỗi hành động (action chunk) từ câu lệnh, ảnh và trạng thái robot; hướng này chỉ được thử riêng ở mục 16.21, không nằm trong hệ phân tầng. Hình~\ref{fig:safety-loop} thể hiện vòng lặp kiểm tra an toàn, thực thi và phục hồi. Hình~\ref{fig:project-1-control-pipeline} tóm tắt thứ tự xử lý một câu lệnh.
 
 \begin{figure}[H]
     \centering
     \resizebox{\textwidth}{!}{\SystemArchitectureFigure}
-    \caption{Kiến trúc tổng thể của hệ thống điều khiển cánh tay robot 6 bậc tự do và bàn tay robot.}
+    \caption{Kiến trúc tổng thể của hệ thống điều khiển cánh tay robot 6 bậc tự do và tay kẹp.}
     \label{fig:system-architecture}
 \end{figure}
 
@@ -175,30 +197,60 @@ Hình~\ref{fig:system-architecture} trình bày kiến trúc tổng thể của 
 \textbf{Tầng} & \textbf{Chức năng} & \textbf{Đầu ra} \\
 \midrule
 Hiểu lệnh & Phân tích ngôn ngữ tự nhiên và hình ảnh & Ý định và vật thể cần thao tác \\
-Lập kế hoạch tác vụ & Chuyển ý định thành chuỗi hành động & \texttt{pick}, \texttt{place}, \texttt{move\_to} \\
-Nhận thức & Phát hiện và định vị vật thể & Tọa độ/pose trong hệ tọa độ robot \\
-Lập kế hoạch chuyển động & Tính IK và quỹ đạo không va chạm & Joint trajectory \\
+Lập kế hoạch tác vụ & Chuyển ý định thành chuỗi hành động; thêm bước dọn vật cản và hỏi người dùng khi cần & \texttt{pick}, \texttt{place}, \texttt{move\_to}, hoặc một câu hỏi \\
+Nhận thức & Phát hiện và định vị vật thể; báo cả vật lạ và khối bị vật khác nằm lên & Tọa độ/pose trong hệ tọa độ robot \\
+Lập kế hoạch chuyển động & Tính IK và quỹ đạo không va chạm; tìm đường vòng khi đường thẳng bị chặn & Joint trajectory \\
 Kiểm tra an toàn & Kiểm tra giới hạn và khả năng thực hiện & Cho phép, từ chối hoặc dừng \\
 Điều khiển & Gửi lệnh đến cánh tay và bàn tay & Chuyển động robot \\
 Phản hồi & Xác nhận kết quả và phục hồi lỗi & Thành công, retry hoặc stop \\
 \bottomrule
 \end{longtable}
 
+Trong mã nguồn, bảy chức năng trên nằm ở năm tầng: L1 hiểu lệnh, L2 tác vụ, L3 kỹ năng gắp và đặt, L4 chuyển động, L5 an toàn và điều khiển; phần nhận thức dùng chung cho các tầng. Phản hồi không phải một tầng riêng. Khi một tầng gặp lỗi, nó tự xử lý trong khả năng của mình trước, hết cách mới chuyển lỗi kèm lý do lên tầng trên. Ví dụ, L5 từ chối một đường đi vì vướng vật; L4 nhờ máy chủ tìm đường vòng; nếu không có đường, L2 thêm bước dời vật đó; và nếu câu lệnh không nhắc tới vật đó, robot hỏi người dùng trước khi dời.
+
+Bảng~\ref{tab:doi-chieu} đối chiếu từng phần của tên đề tài với phần đã hiện thực và nơi có số liệu kiểm chứng.
+
+\begin{table}[H]
+\centering\small
+\caption{Đối chiếu tên đề tài với hệ thống đã hiện thực.}
+\label{tab:doi-chieu}
+\begin{tabularx}{\textwidth}{p{0.2\textwidth}XX}
+\toprule
+\textbf{Trong tên đề tài} & \textbf{Đã hiện thực} & \textbf{Bằng chứng} \\
+\midrule
+Cánh tay robot 6 bậc tự do & Panthera-HT trong máy chủ mô phỏng Rust, động học thuận và ngược, tay kẹp mở/đóng & Mục 16.16 \\
+Điều khiển phân tầng & Năm tầng và phần nhận thức dùng chung; mỗi tầng nhận đầu ra của tầng trên và vị trí vật từ phần nhận thức, có thể từ chối, và trả lỗi kèm lý do lên tầng trên & Mục 16.4, 16.11 và 16.19 \\
+Ngôn ngữ & Bộ phân tích luật tiếng Việt và tiếng Anh; câu không hiểu thì từ chối có lý do & Mục 16.7 \\
+Thị giác & Camera RGB-D cố định, định vị vật theo màu và độ sâu; camera kiểm tra lại sau khi gắp, đặt & Mục 16.6 \\
+Đa phương thức & Tầng hiểu lệnh dùng cả câu lệnh, ảnh camera và tọa độ đo được: từ vị trí do luật và tọa độ quyết định, mô tả vật do mô hình VLM nhỏ chọn trên ảnh có đánh số & Mục 16.8, 16.10 và 16.11 \\
+An toàn & Giới hạn khớp, tự va chạm, mặt bàn, vật camera thấy (kể cả vật lạ), vật đang cầm, dừng, dừng khẩn cấp & Mục 16.9, 16.10 và 16.19 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
 \section{Các phương pháp và module hệ thống}
 
-Phần phương pháp được tổ chức theo câu hỏi kỹ thuật cần trả lời, thay vì theo thứ tự phát triển phần mềm. Mỗi hạng mục được mô tả bằng mục tiêu, điều kiện thực hiện, bằng chứng cần thu thập, cách diễn giải và quyết định kỹ thuật tương ứng. Do Đồ án 1 đang ở giai đoạn đề xuất, các mục ``kết quả'' trong tài liệu này là tiêu chí xác nhận dự kiến; chúng sẽ được thay bằng số liệu thực nghiệm sau khi hệ thống được triển khai.
+Phần phương pháp được tổ chức theo câu hỏi kỹ thuật cần trả lời, thay vì theo thứ tự phát triển phần mềm. Mỗi mục nêu cách làm đã chọn. Hệ thống đã được hiện thực và đo trong mô phỏng; số liệu thực nghiệm được trình bày ở mục~\ref{muc-16}.
 
 \subsection{Mô phỏng robot}
 
-Robot và môi trường thao tác sẽ được dựng trong một simulator phù hợp như Gazebo, Isaac Sim hoặc PyBullet. Mô hình cần mô tả khớp, giới hạn chuyển động, end-effector, bàn tay/gripper, vật thể và camera.
+Robot và môi trường thao tác được dựng trong máy chủ mô phỏng riêng của đồ án, viết bằng Rust và dùng thư viện vật lý Rapier. Mô hình mô tả khớp, giới hạn chuyển động, end-effector, gripper và vật thể. Ảnh của camera RGB-D cố định được dựng từ trạng thái của cảnh mô phỏng.
+
+Ngón kẹp có hai mô hình. Mô hình cũ giữ vật chỉ bằng ma sát. Mô hình “đệm đàn hồi” thêm lực đẩy vật về giữa hai ngón, như đệm cao su. Các phép đo trước bản 3.2 dùng mô hình cũ; từ bản 3.2, kết quả luôn ghi rõ dùng mô hình nào.
 
 \subsection{Động học và lập kế hoạch}
 
-Với pose mục tiêu của end-effector, hệ thống sử dụng inverse kinematics để tính cấu hình joint phù hợp. Motion planner sau đó tạo quỹ đạo, kiểm tra giới hạn và tránh va chạm trước khi gửi đến controller.
+Với pose mục tiêu của end-effector, hệ thống sử dụng inverse kinematics để tính cấu hình joint phù hợp. Quỹ đạo sau đó được kiểm tra giới hạn khớp, va chạm với bàn, tự va chạm và va chạm với các vật camera thấy trên bàn trước khi chạy. Quỹ đạo được gửi cho máy chủ dưới dạng một “chương trình chuyển động”, tức là danh sách các điểm dừng mà tay phải đi qua, kèm hộp bao của các vật (hộp chữ nhật vừa đủ chứa vật). Vật đang cầm trong tay kẹp cũng được tính vào phép kiểm tra này.
+
+Khi tay cầm vật, tầng kỹ năng gửi kèm trọng lượng của vật. Bộ điều khiển để động cơ gánh phần trọng lượng mà các khớp cảm thấy, không bao giờ nhiều hơn số đã khai. Nhờ đó tay đi gần đúng đường đã kiểm tra, thay vì bị vật kéo thấp xuống.
+
+Tay kẹp thường đi xuống theo phương thẳng đứng. Với khối lập phương, robot xét ba hướng kẹp song song với các mặt của khối; với lon, sáu hướng. Hướng có nhiều chỗ trống cho hai ngón nhất được thử trước. Có hai trường hợp tay phải nghiêng. Khối ở xa hơn khoảng 48~cm thì tay thẳng đứng không với tới, nên robot nghiêng tay ra ngoài từng nấc 10 độ, chỉ nghiêng vừa đủ để với tới. Khối xa hơn 62~cm thì bị từ chối. Khối có vật cao đứng sát bên thì tay thẳng đứng bị vướng, nên robot thử nghiêng tay sang hai bên 10, 20 và 30 độ.
+
+Khi đường thẳng tới điểm đầu của chương trình bị từ chối, máy chủ tìm một đường vòng trong không gian khớp bằng thuật toán RRT-Connect, rồi rút ngắn đường tìm được. Đường vòng được kiểm tra bằng đúng phép kiểm tra của chương trình chuyển động, giữ thêm khoảng hở với vật cản nếu có thể, và giữ vật đang cầm không nghiêng quá 45 độ so với phương thẳng đứng. Việc tìm đường chạy trên một luồng riêng để không làm chậm lệnh dừng. Nếu không có đường, robot thử hướng kẹp khác, rồi mới báo lên tầng tác vụ kèm tên vật cản.
 
 \subsection{Nhận diện vật thể}
 
-Giai đoạn đầu sử dụng ArUco marker hoặc nhận diện dựa trên màu sắc/hình dạng để giảm độ phức tạp. Tọa độ vật thể được chuyển qua chuỗi hệ tọa độ:
+Để giảm độ phức tạp, hệ thống nhận diện khối lập phương dựa trên màu sắc và lon dựa trên hình dạng từ ảnh RGB-D, không dùng ArUco marker. Phần ảnh độ sâu không khớp với mặt bàn, cánh tay hay các vật đã biết được gom thành “vật lạ”: robot không biết đó là vật gì, không bao giờ dời nó, nhưng biết nó chiếm chỗ nào để tránh. Khối bị khối khác nằm lên cũng được nhận ra nhờ khối ở trên. Tọa độ vật thể được chuyển qua chuỗi hệ tọa độ:
 
 \begin{verbatim}
 world -> camera -> robot_base -> end_effector -> object
@@ -206,7 +258,7 @@ world -> camera -> robot_base -> end_effector -> object
 
 \subsection{Xử lý ngôn ngữ}
 
-Hệ thống hỗ trợ tập lệnh giới hạn, ví dụ “Gắp khối màu đỏ” hoặc “Đặt khối đỏ vào hộp xanh”. Lệnh được chuyển thành dạng:
+Hệ thống hỗ trợ tập lệnh giới hạn, ví dụ “Gắp khối màu đỏ” hoặc “Đặt khối đỏ sang bên trái”. Lệnh được chuyển thành dạng:
 
 \begin{verbatim}
 {
@@ -215,23 +267,51 @@ Hệ thống hỗ trợ tập lệnh giới hạn, ví dụ “Gắp khối màu
 }
 \end{verbatim}
 
-Đồ án có thể sử dụng parser luật hoặc VLM có sẵn. VLA được xem là module thử nghiệm ở mức hiểu lệnh, không được phép bỏ qua lớp kiểm tra an toàn.
+Đồ án sử dụng parser luật làm lớp đọc đầu tiên. Khi câu mô tả vật mà không gọi tên màu (ví dụ “khối gần robot nhất”, “khối có màu giống bầu trời”), tầng hiểu lệnh nhìn ảnh camera: từ chỉ vị trí được giải bằng tọa độ camera đo, mô tả khác được mô hình ngôn ngữ--hình ảnh Qwen3-VL-2B chọn trên ảnh có đánh số vật, rồi parser đọc lại câu đã thay tên vật. Mô hình chỉ chọn vật, không sinh tọa độ hay góc khớp, và không bỏ qua được lớp kiểm tra an toàn.
+
+Ngoài các lệnh đơn, parser đọc được ba mục tiêu cần nhiều bước: đổi chỗ hai vật, xếp tháp và dọn trống một chỗ. Tầng tác vụ tự tách mỗi mục tiêu thành các bước gắp và đặt.
+
+Robot hỏi lại trong hai trường hợp: mô hình chưa chắc người dùng nói tới vật nào, hoặc phải dời một vật mà câu lệnh không nhắc tới. Câu trả lời “đồng ý” hoặc “không” quyết định việc tiếp theo; một câu lệnh khác thì hủy câu hỏi. SmolVLA điều khiển trực tiếp khớp chỉ được thử nghiệm như phần mở rộng cho Đồ án 2.
 
 \subsection{Tác vụ pick-and-place}
 
-Flow chính của hệ thống là:
+Các bước chính của hệ thống:
 
 \begin{enumerate}
     \item Nhận lệnh người dùng.
     \item Tìm vật thể và vị trí đích.
+    \item Xét xem bàn đã sẵn sàng chưa: vật có bị đè không, chỗ đặt có trống không. Nếu phải dời vật khác thì hỏi người dùng.
     \item Tính pose gắp.
-    \item Lập quỹ đạo không va chạm.
+    \item Lập quỹ đạo và kiểm tra va chạm; tìm đường vòng nếu đường thẳng bị chặn.
     \item Di chuyển đến vật thể và đóng gripper/bàn tay.
     \item Di chuyển đến vị trí đích.
-    \item Mở gripper/bàn tay và xác nhận kết quả.
+    \item Mở gripper/bàn tay, xác nhận kết quả bằng camera và thử lại nếu chưa đạt.
 \end{enumerate}
 
-\section{Phương pháp validation và thiết kế thí nghiệm}
+\subsection{Các bản của hệ thống}
+
+Hệ thống được làm qua nhiều bản. Bảng~\ref{tab:cac-ban} cho biết mỗi tên gọi trong báo cáo là bản nào.
+
+\begin{table}[H]
+\centering\small
+\caption{Các bản được nhắc tới trong báo cáo.}
+\label{tab:cac-ban}
+\begin{tabularx}{\textwidth}{p{0.2\textwidth}XX}
+\toprule
+\textbf{Tên gọi} & \textbf{Thêm gì so với bản trước} & \textbf{Số liệu ở mục} \\
+\midrule
+Bản đầu & Luật đọc câu lệnh, camera định vị vật, động học ngược, kiểm tra và thử lại; chưa tránh vật trên bàn & 16.2 đến 16.7, 16.14, 16.16 đến 16.20 \\
+Bản cũ & Tầng hiểu lệnh dùng thêm ảnh và mô hình VLM (v6, rồi v7); kiểm tra va chạm với vật trên bàn & 16.8 đến 16.11 \\
+Bản 3 & Tìm đường vòng, dời vật cản, hỏi người dùng, thấy vật lạ; tầng hiểu lệnh v8 & 16.11, 16.12, 16.16 \\
+Bản 3.1 & Kẹp thấp hơn, biết nghiêng tay & 16.12 đến 16.14, 16.16 \\
+Bản 3.2 & Báo trọng lượng của vật đang cầm cho bộ điều khiển; kẹp sâu hơn khi gắp lại & 16.13 đến 16.15, 16.23 \\
+Bản 3.3 & Bắt đầu cử động sớm hơn, giữ vật đứng thẳng khi chờ câu sau, lệnh dừng đi trước mọi việc khác; tầng hiểu lệnh v9 & 16.1, 16.22, 16.23 \\
+SmolVLA v4, v5 & Mô hình điều khiển thẳng các khớp, dùng để so sánh, không thuộc hệ phân tầng & 16.2, 16.21 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Phương pháp kiểm chứng và thiết kế thí nghiệm}
 
 Mục tiêu của validation không chỉ là chứng minh robot có thể di chuyển, mà là xác định pipeline có chuyển lệnh ngôn ngữ thành thao tác an toàn và có thể lặp lại hay không.
 
@@ -259,7 +339,7 @@ Nếu các điều kiện không được ghép cặp, kết quả chỉ đượ
 Báo cáo cần tách rõ ba cấp độ:
 
 \begin{enumerate}
-    \item \textbf{Quan sát:} chỉ ghi những gì đo được, chẳng hạn tỷ lệ tác vụ thành công, sai số pose hoặc số lần collision.
+    \item \textbf{Quan sát:} chỉ ghi những gì đo được, chẳng hạn tỉ lệ tác vụ thành công, sai số pose hoặc số lần collision.
     \item \textbf{Diễn giải:} giải thích thận trọng điều quan sát gợi ý, dùng các cụm như ``cho thấy'', ``phù hợp với'' hoặc ``có thể liên quan đến''.
     \item \textbf{Hệ quả kỹ thuật:} nêu quyết định thiết kế, ví dụ cần thêm confidence threshold, calibration hoặc recovery policy.
 \end{enumerate}
@@ -268,13 +348,15 @@ Không được trình bày nguyên nhân giả định như một nguyên nhân
 
 \subsection{Các chỉ số báo cáo}
 
-Chỉ số chính gồm task success rate, grasp success rate, position/orientation error, task completion time, command interpretation accuracy, perception/planning latency, collision count và recovery success rate. Phần thảo luận chỉ nên nhấn mạnh các chỉ số trả lời trực tiếp câu hỏi kỹ thuật; không liệt kê mọi mẫu dữ liệu đã thu thập.
+Báo cáo dùng tám chỉ số ghi ở mục 10: tỉ lệ hoàn thành tác vụ, tỉ lệ gắp thành công, sai số vị trí và hướng, thời gian hoàn thành, độ chính xác chuyển lệnh thành hành động, độ trễ, số lần va chạm và tỉ lệ phục hồi sau lỗi. Số đo của cả tám chỉ số nằm ở mục 16.1.
 
 \subsection{Quyết định lựa chọn cấu hình}
 
 Việc lựa chọn parser, VLM/VLA, motion planner hoặc hand interface không dựa trên một chỉ số duy nhất. Quyết định cuối cùng cần cân bằng độ chính xác, độ trễ, khả năng tái lập, độ phức tạp tích hợp, mức độ an toàn và phạm vi validation. Nếu một cấu hình có tracking tốt hơn nhưng chi phí tính toán cao hơn, báo cáo phải nêu rõ trade-off thay vì tuyên bố cấu hình đó tốt nhất trong mọi tiêu chí.
 
 \section{Kế hoạch triển khai và mốc bàn giao}
+
+Đây là kế hoạch lập ở đầu học kỳ. Tới lúc nộp báo cáo, các việc trong bảng đã làm xong trong mô phỏng; tình trạng từng đầu ra nằm ở mục 11.
 
 \begin{longtable}{p{0.12\textwidth}p{0.48\textwidth}p{0.30\textwidth}}
 \toprule
@@ -297,32 +379,34 @@ Tuần 15 & Đánh giá, báo cáo và video & Sản phẩm bàn giao \\
 \section{Chỉ số đánh giá và tiêu chí nghiệm thu}
 
 \begin{itemize}
-    \item Tỷ lệ hoàn thành tác vụ.
-    \item Tỷ lệ gắp thành công.
+    \item Tỉ lệ hoàn thành tác vụ.
+    \item Tỉ lệ gắp thành công.
     \item Sai số vị trí và hướng của end-effector.
     \item Thời gian hoàn thành tác vụ.
     \item Độ chính xác chuyển lệnh thành action.
     \item Độ trễ nhận thức, lập kế hoạch và điều khiển.
     \item Số lần va chạm và vi phạm giới hạn.
-    \item Tỷ lệ phục hồi sau lỗi perception, planning hoặc grasp.
+    \item Tỉ lệ phục hồi sau lỗi perception, planning hoặc grasp.
 \end{itemize}
 
-Nên so sánh ba cấu hình: (1) script cố định, (2) parser ngôn ngữ kết hợp motion planning và (3) VLM/VLA kết hợp motion planning.
+Kết quả đo cho cả tám chỉ số được tóm tắt trong một bảng ở đầu mục~\ref{muc-16}.
 
-\section{Kết quả dự kiến và bằng chứng cần đạt}
+Đề cương đề nghị so sánh ba cấu hình: (1) kịch bản cố định, (2) parser ngôn ngữ kết hợp motion planning và (3) VLM/VLA kết hợp motion planning. Hai cấu hình đầu được so trực tiếp ở mục 16.2, cùng với SmolVLA điều khiển thẳng các khớp. Cấu hình thứ ba được đo riêng ở mục 16.8. Đề cương không đặt ngưỡng số cho tám chỉ số, nên báo cáo ghi số đo kèm điều kiện đo chứ không kết luận đạt hay không đạt cho từng chỉ số. Ngưỡng để tính một lượt là thành công nằm ở đầu mục~\ref{muc-16}.
 
-Ở thời điểm lập đề cương, chưa có số liệu thực nghiệm để kết luận hiệu năng. Các kết quả dưới đây là đầu ra cần được xác nhận sau khi triển khai:
+\section{Kết quả đạt được và bằng chứng}
+
+Đề cương đặt ra sáu đầu ra cần được xác nhận sau khi triển khai. Tình trạng của từng đầu ra được tóm tắt dưới đây; số liệu chi tiết nằm ở mục~\ref{muc-16}.
 
 \begin{enumerate}
-    \item Một môi trường mô phỏng robot arm 6 bậc tự do.
-    \item Một pipeline từ lệnh ngôn ngữ đến robot thực thi.
-    \item Module perception, IK, motion planning, hand control và safety.
-    \item Tác vụ pick-and-place hoạt động trên nhiều vị trí/vật thể.
-    \item Bộ test, bảng số liệu và phân tích failure cases theo từng module.
-    \item Mã nguồn, báo cáo kỹ thuật và video demo.
+    \item \textbf{Môi trường mô phỏng robot arm 6 bậc tự do:} đã có, gồm robot, bàn, ba khối màu, một lon và camera RGB-D cố định.
+    \item \textbf{Pipeline từ lệnh ngôn ngữ đến robot thực thi:} đã có. Với khối cao su, bản đầu đạt 59/60 cảnh quen và 60/60 cảnh lạ.
+    \item \textbf{Module perception, IK, motion planning, hand control và safety:} đã hiện thực. Phần motion planning kiểm tra va chạm với vật camera thấy và tìm đường vòng khi đường thẳng bị chặn; trong lần đo bản 3, máy chủ tìm được đường vòng tới điểm dừng đầu tiên ở cả 71/71 lần được hỏi, nhưng 5/173 lượt vẫn hỏng vì chính các điểm dừng của tay chạm vật cản. Hệ phân tầng còn xử lý được khi bàn chưa sẵn sàng: dời vật cản, hỏi người dùng khi cần, và tự báo khi không làm được. Về giới hạn thời gian (mục tiêu 6): khi lệnh được gửi thành luồng liên tục mà quá 200 mili giây không có lệnh mới, máy chủ cho tay đứng yên; phần này có bài kiểm tra tự động nhưng chưa có số đo riêng.
+    \item \textbf{Tác vụ pick-and-place trên nhiều vị trí/vật thể:} đạt với bốn vật: ba khối cạnh 4~cm nặng 60~g, khác màu, và một lon cao 10~cm nặng 150~g. Tính theo hình dạng thì mới có hai loại, ít hơn mức ba đến năm loại ghi ở phạm vi. Với khối lập phương, bản 3.1 hoàn thành 237/240 lượt trong phạm vi 62~cm tính từ chân robot. Với lon 150~g, bản 3.2 đạt 60/60 cảnh mới khi mô phỏng có đệm ngón đàn hồi và đã sửa lỗi lon lắc; trên cùng cảnh và cùng mô phỏng đó, bản đầu đạt 24/60 và bản 3.1 đạt 32/60. Với mô hình ngón kẹp cũ, ba bản chỉ đạt từ 7 đến 12 trên 60 cảnh. Ở lần đo sau, trên 60 cảnh khác và với đệm đàn hồi, bản 3.3 đạt 59/60 và bản 3.2 đạt 58/60.
+    \item \textbf{Bộ test, bảng số liệu và phân tích failure cases:} đã có. Phần Python có 238 bài kiểm tra tự động, máy chủ Rust có 428 bài; lần chạy ngày 26/12/2026 không bài nào hỏng; số liệu và các lượt hỏng nằm ở mục~\ref{muc-16}.
+    \item \textbf{Mã nguồn, báo cáo kỹ thuật và video demo:} đã có; video nằm trong bản web của báo cáo.
 \end{enumerate}
 
-\section{Phân tích trade-off và rủi ro kỹ thuật}
+\section{Phân tích đánh đổi và rủi ro kỹ thuật}
 
 \begin{longtable}{p{0.27\textwidth}p{0.60\textwidth}}
 \toprule
@@ -331,25 +415,36 @@ Nên so sánh ba cấu hình: (1) script cố định, (2) parser ngôn ngữ k�
 Phạm vi quá rộng & Chỉ dùng một robot, một camera, ít vật thể và gripper đơn giản \\
 Sai hệ tọa độ & Viết test riêng cho từng phép biến đổi và thống nhất đơn vị \\
 Không lập được quỹ đạo & Kiểm tra workspace, pose hợp lệ và có trạng thái lỗi rõ ràng \\
-VLA hiểu sai lệnh & Dùng action schema, confidence threshold và xác nhận trước khi chạy \\
+Mô hình VLM hiểu sai lệnh & Dùng action schema, ngưỡng xác suất và hỏi lại người dùng khi chưa chắc \\
 Va chạm robot & Collision checking, workspace limit và emergency stop \\
-Thiếu dữ liệu & Đồ án 1 dùng parser/perception đơn giản; thu thập dataset ở Đồ án 2 \\
+Thiếu dữ liệu & Đồ án 1 dùng parser/perception đơn giản, không cần dữ liệu huấn luyện; SmolVLA mới học từ lượt mẫu trong mô phỏng, dữ liệu trên robot thật để ở Đồ án 2 \\
 \bottomrule
 \end{longtable}
 
 \section{Hướng phát triển sau Đồ án 1}
 
-Ở Đồ án 2, hệ thống sẽ được mở rộng bằng cách thu thập demonstration, chuẩn hóa dữ liệu camera--joint--action, huấn luyện imitation learning và fine-tune một VLA nhỏ như SmolVLA. Các kết quả sẽ được so sánh với baseline motion planning của Đồ án 1.
+Từ kết quả của Đồ án 1, có sáu việc cần làm tiếp.
+
+\begin{enumerate}
+    \item Đo độ đàn hồi của đệm ngón kẹp thật và độ trơn của vật. Trong mô phỏng, số lần vật tuột phụ thuộc mạnh vào cách mô tả đệm ngón: cùng bản 3.1, khối tuột trong 77/258 lượt với mô hình cũ và 4/258 lượt với đệm đàn hồi.
+    \item Giảm tiếp độ lệch của tay khi mang vật, hoặc tăng khoảng chừa quanh vật đang cầm. Ở bản 3.2 và bản 3.3, chỗ lệch xa nhất của mỗi lượt vẫn hơn 2~mm, tức là lớn hơn khoảng chừa hiện nay.
+    \item Giữ được vật khi dừng khẩn cấp. Ở phép đo riêng trên bản đầu, khối rơi ở 5/59 lượt; bản sửa thử chưa tốt hơn (10/59 lượt) nên chưa được dùng.
+    \item Để robot tự ước lượng trọng lượng của vật lạ từ mô-men các khớp. Hiện nay trọng lượng lấy từ danh sách vật đã biết.
+    \item Mở rộng vốn câu của tầng hiểu lệnh. Trên 120 câu chưa thấy, v9 còn từ chối nhầm 40 câu, chủ yếu là câu có “không” hoặc “đừng” ở phần nói thêm, câu tự sửa lời và từ địa phương. Sau khi sửa phải đo lại trên câu mới.
+    \item Đo lại trên tay robot thật, nhất là việc gánh trọng lượng của vật và độ cao kẹp, vì mô phỏng tính lực lúc kẹp khác với thực tế.
+\end{enumerate}
+
+Ở Đồ án 2, hệ thống sẽ được mở rộng bằng cách thu thập demonstration đa dạng hơn, chuẩn hóa dữ liệu camera--joint--action, huấn luyện imitation learning và fine-tune tiếp một VLA nhỏ như SmolVLA, vì hai bản đã thử trong Đồ án 1 đều đạt 0/60 cảnh lạ ở phép so chính (mục 16.2). Các kết quả sẽ được so sánh với baseline motion planning của Đồ án 1.
 
 Ở khóa luận tốt nghiệp, hướng nghiên cứu đề xuất là Safe Hierarchical VLA: VLA tạo kế hoạch cấp cao, verifier kiểm tra ngữ nghĩa và hình học, motion planner kiểm tra khả năng thực hiện, safety layer kiểm soát rủi ro và feedback loop xử lý lỗi.
 
 \section{Tổng hợp quyết định kỹ thuật}
 
-Các quyết định dưới đây xác định baseline được đánh giá trong Đồ án 1. Đây là quyết định về kiến trúc và khả năng validation, không phải tuyên bố rằng một công nghệ luôn tốt hơn các công nghệ khác.
+Bảng~\ref{tab:architecture_decision} liệt kê các quyết định xác định baseline được đánh giá trong Đồ án 1. Đây là quyết định về kiến trúc và khả năng validation, không phải tuyên bố rằng một công nghệ luôn tốt hơn các công nghệ khác.
 
 \begin{table}[H]
 \centering
-\caption{Baseline kỹ thuật được đề xuất cho Đồ án 1.}
+\caption{Baseline kỹ thuật đã dùng trong Đồ án 1.}
 \label{tab:architecture_decision}
 \small
 \begin{tabularx}{\textwidth}{@{}p{0.23\textwidth}XX@{}}
@@ -357,10 +452,10 @@ Các quyết định dưới đây xác định baseline được đánh giá tr
 \textbf{Hạng mục} & \textbf{Baseline} & \textbf{Lý do kỹ thuật} \\
 \midrule
 Môi trường & Simulation-first & Giảm rủi ro phần cứng và cho phép lặp lại thí nghiệm \\
-Hiểu lệnh & Parser có cấu trúc, mở rộng bằng VLM/VLA & Dễ kiểm thử action schema và cô lập lỗi ngôn ngữ \\
-Nhận thức & Camera cố định, marker/màu sắc trước & Giảm độ phức tạp calibration và định vị ban đầu \\
+Hiểu lệnh & Parser có cấu trúc; camera + VLM nhỏ chỉ để chọn vật khi parser không biết vật nào & Dễ kiểm thử action schema, cô lập lỗi ngôn ngữ, mô hình không sinh tọa độ \\
+Nhận thức & Camera RGB-D cố định, nhận vật theo màu và hình dạng, không dùng marker & Giảm độ phức tạp calibration và định vị ban đầu \\
 Điều khiển chuyển động & IK kết hợp motion planning & Tách quyết định tác vụ khỏi giới hạn vật lý của robot \\
-Bàn tay & Gripper hoặc hand abstraction & Giữ phạm vi phù hợp trước khi điều khiển từng ngón tay \\
+Bàn tay & Tay kẹp hai ngón & Giữ phạm vi phù hợp trước khi điều khiển từng ngón tay \\
 An toàn & Safety verifier độc lập với VLA & Ngăn hành động không hợp lệ đi thẳng xuống controller \\
 Đánh giá & Pick-and-place nhiều episode & Đo được success rate, latency, pose error và failure cases \\
 \bottomrule
@@ -371,9 +466,25 @@ Trong phạm vi khảo sát của Đồ án 1, baseline này được ưu tiên 
 
 \section{Kết luận và phạm vi kết luận}
 
-Đồ án 1 được định nghĩa là một baseline kỹ thuật cho hệ thống robot có khả năng nhận lệnh bằng ngôn ngữ tự nhiên, quan sát vật thể và thực hiện tác vụ gắp--đặt an toàn trong môi trường mô phỏng. Việc ưu tiên simulation, motion planning, perception đơn giản và safety giúp phạm vi có thể kiểm chứng.
+Đồ án 1 được định nghĩa là một baseline kỹ thuật cho hệ thống robot có khả năng nhận lệnh bằng ngôn ngữ tự nhiên, quan sát vật thể và thực hiện tác vụ gắp--đặt an toàn trong môi trường mô phỏng. Việc ưu tiên simulation, motion planning, perception đơn giản và safety giúp phạm vi có thể kiểm chứng. Tên các bản và điều kiện đo nhắc tới dưới đây được giải thích ở mục 7.6 và đầu mục~\ref{muc-16}.
 
-Kết luận về controller, VLA hoặc khả năng tổng quát hóa chỉ được đưa ra sau khi hoàn thành các thí nghiệm có điều kiện phù hợp và công bố đầy đủ metric, cấu hình, số episode và failure cases. Nếu dữ liệu không đủ để so sánh hoặc đánh giá một điều kiện, báo cáo sẽ ghi nhận đây là giới hạn của nghiên cứu và chuyển thành hạng mục tiếp theo cho Đồ án 2.
+Trong mô phỏng, với khối cao su, bản đầu của pipeline hoàn thành 59/60 cảnh quen (vật lệch tối đa 2~cm so với vị trí chuẩn) và 60/60 cảnh lạ (vật ở chỗ bất kỳ trong vùng thí nghiệm chính), nhiều hơn kịch bản cố định (31/60 và 0/60) và SmolVLA v4 (28/60 và 0/60) trên cùng các cảnh. So sánh với SmolVLA không hoàn toàn ngang nhau, vì pipeline được cho biết trước màu, kích thước vật và vị trí camera. Bước kiểm tra bằng camera và thử lại có đóng góp rõ: trên 60 cảnh lạ khác, khi bỏ cả hai, kết quả với khối cao su giảm từ 59/60 xuống 44/60, và robot báo nhầm là đã xong ở 16 lượt.
+
+Phần đa phương thức của tên đề tài nằm ở tầng hiểu lệnh: luật đọc trước, câu cần nhìn mới hiểu được thì dùng ảnh camera, tọa độ đo được và mô hình Qwen3-VL-2B. Trên 961 câu ở 40 cảnh mới, số câu được xử lý đúng tăng từ 520 lên 846; tất cả câu chọn theo vị trí đều đúng (201/201). Cái giá là 54/320 câu đáng lẽ phải từ chối lại bị hiểu thành hành động, trong đó 40 câu là “cái cốc” bị nhầm thành cái lon. Khi chạy trọn trong mô phỏng, robot hoàn thành 12/12 lệnh chọn theo vị trí và 9/12 lệnh mô tả màu, và từ chối đúng 4/6 lệnh nói về vật không có. Vì vậy, từ bản 3, robot hỏi lại người dùng khi mô hình chưa chắc. Máy chủ điều khiển nay cũng kiểm tra va chạm với các vật camera thấy. Trong ví dụ minh họa, nó chặn cả 5 lần tay kẹp quét qua khối đỏ, nhưng trên các chuyển động ngẫu nhiên nó chặn thừa 63/198 lần.
+
+Vòng cải thiện thứ hai, đo trên 40 cảnh mới, giảm số câu làm sai từ 53 xuống 5 với các mẫu câu cũ, và từ 72 xuống 10 với các mẫu câu mới. Trong lần đo này, mọi câu về vật không có đều được từ chối đúng; nhưng với bộ câu mới ở vòng sau, cũng bản đó hiểu sai 84/240 câu loại này. Đổi lại, một luật mới từ chối nhầm các cụm tiếng Anh có tính từ đứng trước danh từ (“the leftmost cube”, “the metal object”). Số lần kiểm tra vật cản chặn thừa giảm từ khoảng 32\% xuống 25\%.
+
+Vòng thứ ba đo đúng việc mà cấu trúc phân tầng được lập ra để làm: khi một tầng không làm được, nó báo lý do và tầng trên tìm cách khác. Trên các cảnh mới, khi có hộp lạ chắn đường, bản 3 đạt 36/40, bản cũ 13/40. Khi chỗ đặt có vật, khối bị đè hoặc bị kẹp giữa hai khối, bản 3 đạt 42/45, bản cũ 0/45. Bản cũ làm xê dịch vật khác trong 26/125 lượt; bản 3 không lượt nào trong 173 lượt. Ở phần hiểu lệnh, bản v8 hành động sai ở 50/725 câu mới, so với 182 câu của v7. Đổi lại, nó hỏi lại ở 338 câu, và số câu làm đúng ngay giảm từ 420 xuống 297. Bản v9 được đo trên 120 câu do một trợ lý AI khác viết khi chưa thấy chương trình: nó làm đúng ngay 61 câu (51\%), bản v8 làm đúng 24 câu. Dự đoán viết trước là ít nhất 75\%, nên dự đoán này sai. Bản v9 không làm sai câu nào, bản v8 làm sai 4 câu, nhưng khác biệt này chưa đủ để kết luận (p = 0,12).
+
+Bản 3.1 kẹp thấp hơn và biết nghiêng tay. Trên 258 cảnh mới, nó đạt 161/168 cảnh ở sáu tình huống đã đo với bản 3 (bản 3 đạt 149/168) và 30/30 cảnh có khối ở xa (bản 3 đạt 0/30). Giả thuyết chính của lần đo này, rằng khối sẽ ít tuột khỏi tay hơn, không được xác nhận (54 so với 70 lượt trong 168 lượt, p = 0,072). Với khối trơn, có dấu hiệu bản 3.1 kém hơn bản 3 (17/30 so với 26/30).
+
+Bản 3.2 báo trọng lượng của vật đang cầm cho bộ điều khiển. Trên 258 cảnh mới, chỗ tay lệch xa nhất khỏi đường đã kiểm tra giảm từ trung vị 14,4 xuống 3,6~mm; với mô hình đệm đàn hồi, tỉ lệ thành công với khối gần như không đổi (257/258 so với 255/258 của bản 3.1); với mô hình ngón kẹp cũ, cả hai bản đều đạt 244/258. Với lon 150~g, khi mô phỏng có đệm đàn hồi và đã sửa lỗi lon lắc, bản 3.2 đạt 60/60 và bản 3.1 đạt 32/60 trên cùng cảnh; khác biệt nằm gần như hoàn toàn ở những lon cách chân robot từ 45~cm trở lên. Với mô hình ngón kẹp cũ, cả hai bản chỉ đạt 7/60. Vậy cả số lần vật tuột lẫn tỉ lệ thành công đều phụ thuộc mạnh vào cách mô phỏng ngón kẹp; nhóm chưa biết mô hình nào gần với tay kẹp thật hơn.
+
+Bản 3.3 không làm đúng nhiều hơn bản 3.2 ở các tình huống cũ: trên 318 cảnh mới, với đệm đàn hồi, mỗi bản đạt 315, trong giới hạn kém không quá 3 điểm phần trăm đã đặt trước. Bản 3.3 nhanh hơn: với lon, robot bắt đầu cử động sau 0,17 giây so với 5,54 giây, và cả lượt mất 13,7 so với 20,1 giây; với khối, cả lượt mất 14,4 so với 16,3 giây. Khi vật phải chờ trong tay giữa hai câu lệnh, bản 3.3 đạt 40/40 và bản 3.2 đạt 22/40; cả 18 lượt hỏng là lon.
+
+Các kết quả này chưa cho phép kết luận về robot thật hoặc về những vật chưa đo. Những điểm yếu đã biết gồm: khi mang vật, tay vẫn lệch khỏi đường đã kiểm tra nhiều hơn khoảng chừa 2~mm, nên phép kiểm tra va chạm chưa phải bảo đảm chắc chắn; khối trơn khi dùng mô hình ngón kẹp cũ (bản 3.2 đạt 18/30, và chỉ 12/30 nếu tính cả việc tay phải thả khối); đệm của tay kẹp thật chưa được đo; khối có thể rơi khi dừng khẩn cấp (5/59 lượt); và tầng hiểu lệnh: bản v8 hiểu sai 50/725 câu mới, bản v9 mới làm đúng ngay 61/120 câu chưa thấy. Những nội dung này, cùng với việc kiểm chứng trên robot thật và khả năng tổng quát hóa của VLA, là hạng mục tiếp theo cho Đồ án 2.
+
+\input{results.tex}
 
 \printbibliography[heading=bibintoc,title={Tài liệu tham khảo}]
 

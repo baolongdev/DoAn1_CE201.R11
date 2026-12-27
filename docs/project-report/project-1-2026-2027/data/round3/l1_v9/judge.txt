@@ -1,0 +1,39 @@
+v8 576 answers; asked the model in 126
+  thuong    n= 36 right 4 asks_right 0 asks_wrong 0 wrong_refusal 32 wrong_action 0 | right 4-25%
+  vi_tri    n= 24 right 0 asks_right 1 asks_wrong 0 wrong_refusal 21 wrong_action 2 | right 0-14%
+  mo_ta     n= 24 right 1 asks_right 0 asks_wrong 1 wrong_refusal 20 wrong_action 2 | right 1-20%
+  khac      n= 12 right 1 asks_right 0 asks_wrong 0 wrong_refusal 11 wrong_action 0 | right 1-35%
+  tu_choi   n= 18 right 18 asks_right 0 asks_wrong 0 wrong_refusal 0 wrong_action 0 | right 82-100%
+  hoi_lai   n=  6 right 0 asks_right 0 asks_wrong 0 wrong_refusal 6 wrong_action 0 | right 0-39%
+  total     n=120 right 24 asks_right 1 asks_wrong 1 wrong_refusal 90 wrong_action 4 | right 14-28%
+v9 576 answers; asked the model in 20
+  thuong    n= 36 right 14 asks_right 5 asks_wrong 0 wrong_refusal 17 wrong_action 0 | right 25-55%
+  vi_tri    n= 24 right 9 asks_right 7 asks_wrong 0 wrong_refusal 8 wrong_action 0 | right 21-57%
+  mo_ta     n= 24 right 12 asks_right 5 asks_wrong 0 wrong_refusal 7 wrong_action 0 | right 31-69%
+  khac      n= 12 right 5 asks_right 1 asks_wrong 0 wrong_refusal 6 wrong_action 0 | right 19-68%
+  tu_choi   n= 18 right 17 asks_right 0 asks_wrong 1 wrong_refusal 0 wrong_action 0 | right 74-99%
+  hoi_lai   n=  6 right 4 asks_right 0 asks_wrong 0 wrong_refusal 2 wrong_action 0 | right 30-90%
+  total     n=120 right 61 asks_right 18 asks_wrong 1 wrong_refusal 40 wrong_action 0 | right 42-60%
+right        total     only v8 2, only v9 39, McNemar p = 7.8e-10
+right        thuong    only v8 1, only v9 11, McNemar p = 0.0063
+right        vi_tri    only v8 0, only v9 9, McNemar p = 0.0039
+right        mo_ta     only v8 0, only v9 11, McNemar p = 0.00098
+right        khac      only v8 0, only v9 4, McNemar p = 0.12
+right        tu_choi   only v8 1, only v9 0, McNemar p = 1
+right        hoi_lai   only v8 0, only v9 4, McNemar p = 0.12
+wrong_action total     only v8 4, only v9 0, McNemar p = 0.12
+wrong_action thuong    only v8 0, only v9 0, McNemar p = 1
+wrong_action vi_tri    only v8 2, only v9 0, McNemar p = 0.5
+wrong_action mo_ta     only v8 2, only v9 0, McNemar p = 0.5
+wrong_action khac      only v8 0, only v9 0, McNemar p = 1
+wrong_action tu_choi   only v8 0, only v9 0, McNemar p = 1
+wrong_action hoi_lai   only v8 0, only v9 0, McNemar p = 1
+A same questions: True
+A v8 463 {'right': 436, 'asks_wrong': 9, 'asks_right': 18}
+A v9 463 {'right': 462, 'asks_right': 1}
+B same questions: True
+B v8 297 {'right': 279, 'asks_wrong': 8, 'asks_right': 10}
+B v9 297 {'right': 296, 'asks_right': 1}
+C same questions: True
+C v8 725 {'right': 297, 'asks_right': 173, 'wrong_action': 50, 'asks_wrong': 165, 'wrong_refusal': 40}
+C v9 725 {'right': 684, 'asks_right': 41}
