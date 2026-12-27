@@ -500,7 +500,7 @@ Bảng~\ref{bang:tep} ghi đường dẫn tính từ thư mục đó.
 \toprule
 Kịch bản & Tệp hoặc thư mục & Nội dung \\
 \midrule
-TN01 & \code{method_study}, \code{report_study/runs.json} & Kết quả từng lượt; SmolVLA nằm trong tệp thứ hai \\
+TN01 & \code{method_study}, \code{smolvla/luot.jsonl} & Kết quả từng lượt; SmolVLA nằm trong tệp thứ hai \\
 TN02, TN03, TN11 & \code{report_study/results} & Kết quả từng lượt của phiên bản đầu \\
 TN04 & \code{report_study/perception.jsonl} & 11.200 phép đo định vị \\
 TN06 & \code{vlm_study/test.jsonl}, \code{layer_study/results} & Kết quả từng câu; 30 lượt chạy trọn \\
@@ -515,13 +515,13 @@ TN15 & \code{round3/test31} & 576 lượt \\
 TN16 & \code{round3/test32} & 1.032 lượt \\
 TN17 & \code{round3/testcan}, \code{round3/testcan_old} & 360 và 180 lượt; phép thử lon lắc \\
 TN18 & \code{round3/test33} & 716 lượt và kết quả phân tích \\
-TN19 & \code{report_study/runs.json}, \code{refusal_study} & SmolVLA; bốn cách xử lý từ chối \\
+TN19 & \code{smolvla/luot.jsonl}, \code{refusal_study} & SmolVLA; bốn cách xử lý từ chối \\
 \bottomrule
 \end{longtable}
 \nguon{Nhóm thực hiện}
-\ghichu{Câu thử của TN05 nằm trong mã nguồn. Ba số liệu của SmolVLA với cảnh lạ ở mục~\ref{muc-16-2} (0/35, 0/34 và 1/12) chưa có tệp dữ liệu trong thư mục này.}
+\ghichu{Câu thử của TN05 nằm trong mã nguồn. Ba phép thử phụ của SmolVLA ở mục~\ref{muc-16-2} (0/35, 0/34 và 1/12) cũng nằm trong \code{smolvla/luot.jsonl}, nhưng không tính vào 6.892 lượt.}
 
-Kế hoạch đo viết trước nằm trong các tệp \code{PROTOCOL.md} của \code{report_study}, \code{method_study}, \code{refusal_study} và \code{vlm_study}; tệp cuối gồm kế hoạch của TN06 đến TN09, TN12 và TN14 đến TN18. Bảng tổng hợp \code{report_study/runs.json} có 6.892 lượt đã chấm, chia thành 18 nhóm. Dữ liệu chuyển động ghi 25 lần mỗi giây quá lớn nên chỉ lưu trên máy chạy thí nghiệm.
+Kế hoạch đo viết trước nằm trong các tệp \code{PROTOCOL.md} của \code{report_study}, \code{method_study}, \code{refusal_study} và \code{vlm_study}; tệp cuối gồm kế hoạch của TN06 đến TN09, TN12 và TN14 đến TN18. Bảng tổng hợp \code{report_study/runs.json} có 6.892 lượt đã chấm, chia thành 18 nhóm. Hai chương trình trong \code{kiem_chung} đối chiếu bảng này với tệp gốc và tính lại các con số của Chương~\ref{sec:thu-nghiem}. Dữ liệu chuyển động ghi 25 lần mỗi giây quá lớn nên chỉ lưu trên máy chạy thí nghiệm.
 
 \subsection{Video các lượt chạy}
 \label{muc-16-25}

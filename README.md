@@ -41,23 +41,30 @@ DoAn1_CE201.R11/
 
 ---
 
-## Clone repository (kèm submodules)
+## Tải mã nguồn
+
+`control` và `firmware` là kho riêng, cần được cấp quyền trước khi tải: xem [Quyền truy cập](docs/moi-truong-va-trien-khai.md#quyền-truy-cập).
+Báo cáo, dữ liệu và slide nằm ngay trong kho này nên xem được mà không cần quyền.
+
+### Đúng phiên bản đi kèm báo cáo
 
 ```bash
-# Clone với submodules
-git clone -b update-control-submodule --recurse-submodules https://github.com/baolongdev/DoAn1_CE201.R11.git
-
-# Hoặc clone rồi init submodules
-git clone -b update-control-submodule https://github.com/baolongdev/DoAn1_CE201.R11.git
+git clone --recurse-submodules https://github.com/baolongdev/DoAn1_CE201.R11.git
 cd DoAn1_CE201.R11
-git submodule update --init --recursive
+git submodule status      # control 5810fd1, firmware 2d061e4
 ```
 
-Mã mới nhất của phần điều khiển nằm ở nhánh `dev-long`:
+Nếu đã clone mà chưa có submodule: `git submodule update --init --recursive`.
+
+### Bản phát triển mới nhất
+
+Mã mới của phần điều khiển nằm ở nhánh `dev-long`. Bản này có thể cho kết quả khác với báo cáo.
 
 ```bash
 cd control && git checkout dev-long && git pull origin dev-long && cd ..
 ```
+
+Hướng dẫn cài từ đầu và cách xử lý lỗi: [docs/moi-truong-va-trien-khai.md](docs/moi-truong-va-trien-khai.md#8-cài-đặt-trên-máy-mới).
 
 ---
 
@@ -119,6 +126,7 @@ Cần bản dựng release của arm-server (mục 2) và môi trường Python 
 | Báo cáo theo mẫu khóa luận UIT | [PDF](docs/project-report/project-1-2026-2027/word/Bao_cao_Do_an_1_mau_UIT.pdf), [Word](docs/project-report/project-1-2026-2027/word/Bao_cao_Do_an_1_mau_UIT.docx) |
 
 Hệ thống chạy trên một máy HP Elite Tower 800 G9 (Intel Core i7-12700, 32 GB RAM, NVIDIA RTX 3070 8 GB, Ubuntu 24.04).
+Kiểm chứng số liệu trong báo cáo với dữ liệu gốc: [báo cáo kiểm chứng](docs/project-report/project-1-2026-2027/data/kiem_chung/README.md).
 Chi tiết thiết bị, phần mềm, dịch vụ và các trang web: [docs/moi-truong-va-trien-khai.md](docs/moi-truong-va-trien-khai.md).
 
 ---
@@ -149,8 +157,8 @@ Chi tiết thiết bị, phần mềm, dịch vụ và các trang web: [docs/moi
   git add control && git commit -m "chore: update control submodule"
   ```
 - **Không commit** file build artifacts (`out/`, `target/`, `*.elf`, `*.map`)
-- **WebUI** cần build riêng: `cd control/WebUI && npm install && npm run build`
+- **WebUI** cần build riêng: `cd control/WebUI && npm ci && npm run build`
 
 ---
 
-*Cập nhật: 2026-12-27*
+*Cập nhật: 2026-12-28*

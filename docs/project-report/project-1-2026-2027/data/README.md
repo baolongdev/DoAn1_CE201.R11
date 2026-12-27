@@ -4,7 +4,9 @@ Bản sao các file kết quả từ `~/robotarm-vla/` trên máy chạy thí ng
 
 | Thư mục | Nội dung |
 |---|---|
-| `report_study/so-lieu.csv` | 6176 lượt chạy có chấm điểm, mỗi dòng một lượt (UTF-8, mở được bằng Excel) |
+| `kiem_chung/` | Báo cáo kiểm chứng số liệu và hai chương trình tính lại từ tệp gốc |
+| `smolvla/luot.jsonl` | 471 lượt chạy SmolVLA: 390 lượt trong bảng tổng hợp và 81 lượt thử phụ |
+| `report_study/so-lieu.csv` | 6892 lượt chạy có chấm điểm, mỗi dòng một lượt (UTF-8, mở được bằng Excel) |
 | `report_study/runs.json` | Cùng dữ liệu, dùng cho trang web `so-lieu.html` |
 | `report_study/results/` | Kết quả từng lượt theo nhóm thí nghiệm (`*.wN.jsonl`, N = tiến trình chạy) |
 | `report_study/perception.jsonl` | 11.200 phép đo nhận diện vật bằng camera |
@@ -13,7 +15,7 @@ Bản sao các file kết quả từ `~/robotarm-vla/` trên máy chạy thí ng
 | `refusal_study/` | Thí nghiệm dừng và từ chối lệnh (chỉ giữ file tổng hợp) |
 | `estop_load/`, `estop_check/` | Thí nghiệm dừng khẩn cấp khi đang cầm vật |
 
-Không đưa lên git (quá nặng, chỉ có trên máy chạy): video (1,3 GB), dữ liệu chuyển động 25 Hz (`traces/`, 71 MB), dữ liệu SmolVLA, log từng lượt của `refusal_study` (1,2 GB).
+Không đưa lên git (quá nặng, chỉ có trên máy chạy): video (1,3 GB), dữ liệu chuyển động 25 Hz (`traces/`, 71 MB), video và dữ liệu chuyển động của SmolVLA, log từng lượt của `refusal_study` (1,2 GB).
 
 ## Tầng hiểu lệnh đa phương thức và kiểm tra vật cản (22/12/2026)
 - `vlm_study/`: PROTOCOL.md (viết trước khi chạy), `dev/` (8 lần thử thiết kế trên 8 cảnh phát triển), `test.jsonl` (961 câu, 40 cảnh mới, chạy một lần), code_version.txt (sha256 của mã).

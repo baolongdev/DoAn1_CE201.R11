@@ -163,6 +163,9 @@ def for_print(docx):
     """Also STYLEREF and SEQ as plain text in the printed copy: LibreOffice counts them in its own way."""
     print_v8(docx)
     doc = v.Document(str(docx))
+    for p in doc.paragraphs:                                   # LibreOffice would leave only the head of this table at the foot of a page
+        if p.style.name == "Caption" and "Bỏ từng thành phần của phiên bản đầu" in p.text:
+            p.paragraph_format.page_break_before = True
     for p in doc.element.body.iter(qn("w:p")):
         runs = []
         for r in list(p.iter(qn("w:r"))):

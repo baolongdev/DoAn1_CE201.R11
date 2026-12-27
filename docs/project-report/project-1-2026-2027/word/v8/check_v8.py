@@ -367,6 +367,49 @@ for p in body.iter(qn("w:p")):
             break
 check("mọi đoạn và ô bảng trong tệp Word đều có trong PDF", err, f"{seen} đoạn")
 
+# ---- every Word equation must really be printed (LibreOffice without its Math part leaves them blank, silently)
+def plain(s):
+    return "".join(c for c in unicodedata.normalize("NFKD", s) if not c.isspace() and not unicodedata.combining(c)).replace("∗", "*").replace("−", "-")
+
+
+raw_pages = subprocess.run(["pdftotext", "-raw", str(PDF), "-"], capture_output=True, text=True, check=True).stdout.split("\f")
+flat = plain("".join("\n".join(ln for ln in pg.rstrip().split("\n")[:None if not pg.rstrip().split("\n")[-1].strip().isdigit() else -1]) for pg in raw_pages))
+blocks = [b for b in body.iter(qn("w:p"), qn("w:tr")) if b.tag == qn("w:tr") or not any(True for _ in b.iterancestors(qn("w:tr")))]
+line = []                                                      # the whole document as ("t", text) and ("m", equation), in reading order
+for b in blocks:
+    for e in b.iter(qn("w:t"), qn("m:oMath")):
+        if e.tag == qn("m:oMath"):
+            line.append(("m", plain("".join(t.text or "" for t in e.iter(qn("m:t"))))))
+        elif line and line[-1][0] == "t":
+            line[-1] = ("t", line[-1][1] + plain(e.text or ""))
+        else:
+            line.append(("t", plain(e.text or "")))
+err, equations, k = [], 0, 0
+while k < len(line):
+    if line[k][0] == "t":
+        k += 1
+        continue
+    last = k                                                   # equations with only a few characters between them are read together
+    while last + 2 < len(line) and line[last + 1][0] == "t" and len(line[last + 1][1]) < 12:
+        last += 2
+    want = "".join(s for _, s in line[k:last + 1])
+    before, after = line[k - 1][1][-14:], line[last + 1][1][:14]
+    found = [m[1] for m in re.finditer(re.escape(before) + "(.{0,%d}?)" % (len(want) + 40) + re.escape(after), flat)]
+    lost = [Counter(want) - Counter(g) for g in found]
+    if not found or all(lost):
+        err.append(f"sau {before!r}: cần {want!r}, trong PDF {found[:1]}")
+    equations += sum(kind == "m" for kind, _ in line[k:last + 1])
+    k = last + 1
+omml = sum(1 for _ in body.iter(qn("m:oMath")))
+if equations != omml:
+    err.append(f"chỉ đối chiếu được {equations}/{omml} công thức")
+check("mọi công thức Word đều hiện trong PDF", err, f"{equations}/{omml} công thức")
+
+fonts = [ln.split()[0].split("+")[-1] for ln in subprocess.run(["pdffonts", str(PDF)], capture_output=True, text=True, check=True).stdout.split("\n")[2:] if ln.strip()]
+known = ("TimesNewRoman", "STIX", "OpenSymbol", "LiberationMono", "NimbusRoman", "CourierNew", "CambriaMath", "SymbolMT")
+err = [f"font lạ: {f}" for f in fonts if not f.startswith(known)] + ([] if any(f.startswith("TimesNewRoman") for f in fonts) else ["không nhúng Times New Roman"])
+check("PDF nhúng Times New Roman, không có font lạ", err, ", ".join(sorted(set(fonts))))
+
 where = pages_of(PDF)
 err = []
 for p in body.iter(qn("w:p")):
@@ -386,6 +429,7 @@ check("số trang trong mục lục, danh mục và PAGEREF khớp trang in", er
 err, half = [], []
 boxes = subprocess.run(["pdftotext", "-bbox-layout", str(PDF), "-"], capture_output=True, text=True, check=True).stdout.split("<page ")[1:]
 titles = {norm(t) for _, t, _ in heads if t}
+group_rows = {norm(text(tr)) for tr in body.iter(qn("w:tr")) if len(tr.findall(qn("w:tc"))) == 1}
 for i, pg in enumerate(boxes):
     if i < 2:
         continue
@@ -404,6 +448,8 @@ for i, pg in enumerate(boxes):
         err.append(f"trang in {i}: đề mục nằm cuối trang: {t[:60]!r}")
     if "....." not in t and re.match(r"Bảng\s[\w.]+[.:]\s", t):
         err.append(f"trang in {i}: tên bảng nằm cuối trang: {t[:60]!r}")
+    if norm(t) in group_rows:
+        err.append(f"trang in {i}: dòng nhóm của bảng nằm cuối trang: {t[:60]!r}")
     if y < 520 and not images[i + 1] and i + 1 < n:
         half.append(f"{i - SKIP} (chữ dừng ở {y / 72 * 2.54:.0f}/{26.2 if UIT else 27.7} cm)")
 check("không có đề mục hay tên bảng mồ côi, không có chữ ngoài lề", err)

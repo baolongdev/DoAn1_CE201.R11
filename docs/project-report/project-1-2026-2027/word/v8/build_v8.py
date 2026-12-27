@@ -727,7 +727,7 @@ class Report(Builder):
                 sums = re.search(r"(?<!\\)\$", text) and not self.sign(text.strip("$ "))      # an equation is set wider than its letters
                 if sums:
                     shown = unicodedata.normalize("NFKC", shown)
-                size = [cm(w, r < head) * (1.22 if mono else 1.0) + (0.15 * len(w) if sums and len(w) < 14 else 0) for w in re.split(r"[ \u200b]+", shown) if w]
+                size = [cm(w, r < head or shown.strip() in STATUS) * (1.22 if mono else 1.0) + (0.15 * len(w) if sums and len(w) < 14 else 0) for w in re.split(r"[ \u200b]+", shown) if w]
                 words[r].append((at, span, size))
                 if span == 1:
                     need[at] = max([need[at]] + [min(s, 6.0) + PAD + 0.06 for s in size])
