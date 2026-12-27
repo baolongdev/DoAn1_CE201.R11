@@ -109,6 +109,20 @@ Cần bản dựng release của arm-server (mục 2) và môi trường Python 
 
 ---
 
+## Trang web, báo cáo và máy chạy hệ thống
+
+| Nội dung | Liên kết |
+|---|---|
+| Trang web của đồ án | <https://doan1.blong.id.vn> |
+| Trang chiếu thuyết trình | <https://doan1.blong.id.vn/thuyet-trinh/> |
+| Báo cáo | [PDF](docs/project-report/project-1-2026-2027/word/Bao_cao_Do_an_1_Formatted.pdf), [Word](docs/project-report/project-1-2026-2027/word/Bao_cao_Do_an_1_Formatted.docx) |
+| Báo cáo theo mẫu khóa luận UIT | [PDF](docs/project-report/project-1-2026-2027/word/Bao_cao_Do_an_1_mau_UIT.pdf), [Word](docs/project-report/project-1-2026-2027/word/Bao_cao_Do_an_1_mau_UIT.docx) |
+
+Hệ thống chạy trên một máy HP Elite Tower 800 G9 (Intel Core i7-12700, 32 GB RAM, NVIDIA RTX 3070 8 GB, Ubuntu 24.04).
+Chi tiết thiết bị, phần mềm, dịch vụ và các trang web: [docs/moi-truong-va-trien-khai.md](docs/moi-truong-va-trien-khai.md).
+
+---
+
 ## Tài liệu tham khảo
 
 - `docs/` - Tài liệu chung đồ án
@@ -139,4 +153,4 @@ Cần bản dựng release của arm-server (mục 2) và môi trường Python 
 
 ---
 
-*Cập nhật: 2026-11-09*
+*Cập nhật: 2026-12-27*
