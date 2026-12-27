@@ -43,11 +43,14 @@ from omml import SYMBOL, omath  # noqa: E402
 OUT = HERE.parent / "Bao_cao_Do_an_1_Formatted.docx"
 FILES = ["00-phan-dau.tex", "01-gioi-thieu.tex", "02-co-so-ly-thuyet.tex", "03-thiet-ke.tex", "04-thu-nghiem.tex", "05-ket-luan.tex", "06-phu-luc.tex"]
 TITLE = "Hệ thống điều khiển phân tầng đa phương thức cho cánh tay robot 6 bậc tự do dựa trên thị giác và ngôn ngữ"
+ENGLISH = "A Hierarchical Multimodal Control System for a 6-DoF Robotic Arm Based on Vision and Language"
 AUTHORS = "Lê Bảo Long, Phạm Duy Hưng"
 MONO, MONO_SIZE = "Courier New", 11.5
 TERM = {"figure": "Hình", "table": "Bảng", "equation": "Phương_trình"}
 REFS = "TÀI LIỆU THAM KHẢO"
-PAD = 0.38                                                    # cm, left + right cell margins (0.19 cm each)
+PAD = 0.42                                                    # cm, left + right cell margins (0.21 cm each)
+HEAD_FILL, GROUP_FILL, RULE = "DCE6F0", "F1F4F8", "7F8C9B"     # tables: heading row, group rows, thin rules
+STATUS = {"Đạt": "DDEFE0", "Chưa đạt": "F8DCD6", "Chưa đánh giá": "ECECEC"}   # the word says it, the colour only helps
 PT = 2.54 / 72
 
 
@@ -249,7 +252,7 @@ class Report(Builder):
         cap = st["Caption"]
         cap.paragraph_format.keep_together = True
         cell = st["Table Text"]
-        cell.paragraph_format.space_before = cell.paragraph_format.space_after = Pt(1.5)
+        cell.paragraph_format.space_before = cell.paragraph_format.space_after = Pt(2)
         for name, parent, align in (("Table Head", "Table Text", AL.CENTER),):
             s = new(name, name.replace(" ", ""), parent, nxt=None)
             s.paragraph_format.alignment, s.font.bold = align, True
@@ -637,7 +640,7 @@ class Report(Builder):
         for image, width in sizes:
             with Image.open(image) as im:
                 w, h = im.size
-            top = 20.0 if len(sizes) == 1 else 12.0            # room for the caption and the source on the same page
+            top = TEXT_H - 5.7 if len(sizes) == 1 else 12.0            # room for the caption and the source on the same page
             if width * h / w > top:
                 self.notes.append(f"{label}: thu nhỏ còn {top * w / h:.1f} cm để vừa trang")
                 width = top * w / h
@@ -832,7 +835,7 @@ class Report(Builder):
         twips[-1] -= max(0, sum(twips) - round(TEXT_W * 567))
         borders, margins = el("w:tblBorders"), el("w:tblCellMar")
         for side in ("top", "left", "bottom", "right", "insideH", "insideV"):
-            borders.append(el(f"w:{side}", w_val="single", w_sz=4, w_space=0, w_color="000000"))
+            borders.append(el(f"w:{side}", w_val="single", w_sz=4, w_space=0, w_color=RULE))
         for side in ("left", "right"):
             margins.append(el(f"w:{side}", w_w=round(PAD / 2 * 567), w_type="dxa"))
         for e in (el("w:tblW", w_w=sum(twips), w_type="dxa"), el("w:jc", w_val="left"), el("w:tblInd", w_w=0, w_type="dxa"), borders, el("w:tblLayout", w_type="fixed"), margins,
@@ -862,6 +865,10 @@ class Report(Builder):
                 tcpr.append(el("w:tcW", w_w=sum(twips[at:at + span]), w_type="dxa"))
                 if span > 1:
                     tcpr.append(el("w:gridSpan", w_val=span))
+                shown = self.plain(text).strip()
+                fill = HEAD_FILL if r < top_n else GROUP_FILL if group[r] else STATUS.get(shown) if at + span == n else None
+                if fill:
+                    tcpr.append(el("w:shd", w_val="clear", w_color="auto", w_fill=fill))
                 cell = _Cell(tc, t)
                 cell.vertical_alignment = WD_CELL_VERTICAL_ALIGNMENT.CENTER
                 p = cell.paragraphs[0]
@@ -872,7 +879,7 @@ class Report(Builder):
                         p.alignment = side
                     if short and (r < len(rows) - 1 or notes) or not short and (r == top_n or group[r] or r == len(rows) - 2 or r == len(rows) - 1 and notes):
                         p.paragraph_format.keep_with_next = True
-                self.inline(p, re.sub(r"^\\textbf\{(.*)\}$", r"\1", text) if r < top_n and text.count(r"\textbf") == 1 else text)
+                self.inline(p, re.sub(r"^\\textbf\{(.*)\}$", r"\1", text) if r < top_n and text.count(r"\textbf") == 1 else r"\textbf{" + text + "}" if fill in STATUS.values() else text)
                 at += span
         self.last = "table"
         self.source(notes)
@@ -985,62 +992,66 @@ class Report(Builder):
             raise ValueError(f"môi trường lạ {kind}")
 
     # ------------------------------------------------------------------------------------ front matter and the end
+    def cover_section(self):
+        """The section that starts at the inner cover; the footer of both covers stays empty."""
+        sec = self.new_section("decimal", None)
+        for r in list(sec.footer.paragraphs[0].runs):
+            r._r.getparent().remove(r._r)
+        return sec
+
     def cover(self):
-        sec = self.doc.sections[0]
-        self.page(sec)
-
-        def line(text, size=SIZE, bold=False, before=0, after=6, align=AL.CENTER):
+        """Main cover and inner cover, after the first two pages of Phụ lục 3 (double frame, no logo)."""
+        def line(text, size=13, before=0):
             p = self.doc.add_paragraph(style="Cover")
-            p.paragraph_format.space_before, p.paragraph_format.space_after, p.alignment = Pt(before), Pt(after), align
+            p.paragraph_format.space_before, p.paragraph_format.space_after, p.paragraph_format.line_spacing = Pt(before), Pt(4), 1.5
             r = p.add_run(text)
-            r.font.size, r.bold = Pt(size), bold or None
-            return p
-        line("ĐẠI HỌC QUỐC GIA THÀNH PHỐ HỒ CHÍ MINH", 14)
-        line("TRƯỜNG ĐẠI HỌC CÔNG NGHỆ THÔNG TIN", 14, True)
-        line("KHOA KỸ THUẬT MÁY TÍNH", 14, True)
-        p = self.doc.add_paragraph(style="Cover")
-        p.paragraph_format.space_before, p.paragraph_format.space_after = Pt(24), Pt(24)
-        p.paragraph_format.line_spacing = 1.0
-        pic = p.add_run().add_picture(str(self.logo()), width=Cm(3.6))
-        pic._inline.docPr.set("descr", "Logo Trường Đại học Công nghệ Thông tin")
-        pic._inline.docPr.set("name", "Logo")
-        line("BÁO CÁO KỸ THUẬT ĐỒ ÁN 1", 16, True, before=12, after=24)
-        line(TITLE.upper(), 18, True, after=80)
-        rows = [("Sinh viên thực hiện:", "Lê Bảo Long", "24520998"), ("", "Phạm Duy Hưng", "24520619"), ("Lớp:", "CE201.R11", ""),
-                ("Giảng viên hướng dẫn:", "ThS. Nguyễn Duy Xuân Bách", ""), ("Thời gian thực hiện:", "Học kỳ 1, năm học 2026–2027", "")]
-        t = self.doc.add_table(rows=len(rows), cols=3)          # layout only: no borders, no caption
-        t.alignment, t.autofit = WD_TABLE_ALIGNMENT.CENTER, False
-        pr, widths = t._tbl.tblPr, [5.4, 6.2, 2.6]
-        for child in list(pr):
-            pr.remove(child)
-        for e in (el("w:tblW", w_w=round(sum(widths) * 567), w_type="dxa"), el("w:jc", w_val="center"), el("w:tblLayout", w_type="fixed"), el("w:tblCaption", w_val="Thông tin bìa")):
-            pr.append(e)
-        for g, w in zip(t._tbl.tblGrid.findall(qn("w:gridCol")), widths):
-            g.set(qn("w:w"), str(round(w * 567)))
-        for r, row in enumerate(rows):
-            for c, text in enumerate(row):
-                cell = t.rows[r].cells[c]
-                cell.width = Cm(widths[c])
-                p = cell.paragraphs[0]
-                p.style = self.doc.styles["Table Text"]
-                p.paragraph_format.space_before = p.paragraph_format.space_after = Pt(3)
-                p.add_run(text).bold = c == 0 or None
-            if not row[2]:
-                t.rows[r].cells[1].merge(t.rows[r].cells[2])
-                for extra in t.rows[r].cells[1].paragraphs[1:]:
-                    extra._p.getparent().remove(extra._p)
-        line("Thành phố Hồ Chí Minh, 2026", 14, before=145, after=0)
+            r.font.size, r.bold = Pt(size), True
 
-    @staticmethod
-    def logo() -> Path:
-        """The logo of the school, from the course-project template in word/mau."""
-        import zipfile
-        out = HERE / "build" / "logo-uit.png"
-        if not out.exists():
-            out.parent.mkdir(exist_ok=True)
-            with zipfile.ZipFile(next((HERE.parent / "mau").glob("*.docx"))) as z:
-                out.write_bytes(z.read("word/media/image1.png"))
-        return out
+        def head():
+            line("ĐẠI HỌC QUỐC GIA TP. HỒ CHÍ MINH", 14)
+            line("TRƯỜNG ĐẠI HỌC CÔNG NGHỆ THÔNG TIN", 16)
+            line("KHOA KỸ THUẬT MÁY TÍNH", 16)
+
+        def title(before):
+            line("BÁO CÁO KỸ THUẬT ĐỒ ÁN 1", 14, before)
+            line(TITLE.upper(), 16, 6)
+            line(ENGLISH, 14, 6)
+
+        def course(before):
+            line("LỚP CE201.R11", 13, before)
+            line("HỌC KỲ 1, NĂM HỌC 2026–2027", 13)
+
+        def frame(sec, kinds, size):
+            sec.top_margin, sec.bottom_margin, sec.left_margin, sec.right_margin = Cm(2), Cm(1.5), Cm(2.54), Cm(2)
+            b = el("w:pgBorders", w_offsetFrom="page")
+            for side, kind in zip(("top", "left", "bottom", "right"), kinds):
+                b.append(el(f"w:{side}", w_val=kind, w_sz=size, w_space=24, w_color="000000"))
+            sec._sectPr.find(qn("w:pgMar")).addnext(b)
+        self.page(self.doc.sections[0])
+        head()
+        line("LÊ BẢO LONG", 14, 80)
+        line("PHẠM DUY HƯNG", 14)
+        title(70)
+        course(45)
+        line("TP. HỒ CHÍ MINH, 2026", 13, 120)
+        inner = self.cover_section()
+        frame(self.doc.sections[0], ("thinThickSmallGap",) * 2 + ("thickThinSmallGap",) * 2, 24)
+        head()
+        line("LÊ BẢO LONG – 24520998", 14, 60)
+        line("PHẠM DUY HƯNG – 24520619", 14)
+        title(50)
+        course(30)
+        line("GIẢNG VIÊN HƯỚNG DẪN", 13, 40)
+        line("ThS. NGUYỄN DUY XUÂN BÁCH", 13)
+        line("TP. HỒ CHÍ MINH, 2026", 13, 72)
+        frame(inner, ("double",) * 4, 4)
+
+    def after_covers(self):
+        """A new section copies the frame and the margins of the one before: give the text its own."""
+        for s in self.doc.sections[2:]:
+            for b in s._sectPr.findall(qn("w:pgBorders")):
+                s._sectPr.remove(b)
+            self.page(s)
 
     def toc_field(self, title: str, instr: str, entries, listed: bool, style: str):
         if listed:
@@ -1100,6 +1111,7 @@ class Report(Builder):
     def build(self):
         self.cover()
         sec = self.new_section("decimal", None)
+        self.after_covers()
         for s in self.doc.sections:
             s.footer_distance = Cm(1.0)
         assert sec is self.doc.sections[-1] or True
@@ -1215,10 +1227,10 @@ def to_pdf(docx: Path, folder: Path) -> Path:
 
 
 def pages_of(pdf: Path) -> dict[str, int]:
-    """bookmark -> printed page number (the cover is not counted)."""
+    """bookmark -> printed page number (the two covers are not counted)."""
     out = subprocess.run(["pdfinfo", "-dests", str(pdf)], capture_output=True, text=True, check=True).stdout
     # LibreOffice writes "_" as "5F" in these names; the hash in our marks is lower case, so this is safe to undo
-    return {m[2].replace("5F", "_"): int(m[1]) - 1 for m in re.finditer(r'^\s*(\d+)\s+\[.*?\]\s+"(.*?)"', out, re.M)}
+    return {m[2].replace("5F", "_"): int(m[1]) - 2 for m in re.finditer(r'^\s*(\d+)\s+\[.*?\]\s+"(.*?)"', out, re.M)}
 
 
 def main():

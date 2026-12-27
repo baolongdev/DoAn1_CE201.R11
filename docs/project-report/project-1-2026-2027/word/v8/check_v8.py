@@ -25,6 +25,13 @@ from build_v8 import OUT, pages_of  # noqa: E402
 
 DOCX = Path(sys.argv[1]).resolve() if len(sys.argv) > 1 else OUT
 PDF = DOCX.with_suffix(".pdf")
+UIT = "mau_UIT" in DOCX.stem                                   # the layout of build_uit.py
+LEFT, WIDE, LINE, SEP = (3.5, 15.5, 1.5, ":") if UIT else (3.0, 16.0, 1.3, ".")
+BEFORE = {1: 6, 2: 10, 3: 6} if UIT else {1: 12, 2: 12, 3: 6}
+if UIT:
+    from build_uit import front_pages, pages_of  # noqa: E402,F811
+SKIP = front_pages(PDF) - 1 if UIT else 1                      # pages before page 1, less the cover that is always there
+BIG = {"Heading 1", "Appendix Heading 1", "Heading Unnumbered", "Front Title"} if UIT else set()
 TW = 1 / 567                                                   # cm per twip
 EMU = 1 / 360000
 bad: list[str] = []
@@ -78,13 +85,13 @@ heading_level = {**{f"Heading {i}": i for i in range(1, 4)}, **{f"Appendix Headi
 err = []
 for k, s in enumerate(doc.sections):
     got = [round(x.cm, 2) for x in (s.page_width, s.page_height, s.left_margin, s.right_margin, s.top_margin, s.bottom_margin)] + [round((s.gutter or 0) / 360000, 2)]
-    if got != [21.0, 29.7, 3.0, 2.0, 2.0, 2.0, 0]:
+    if got != ([21.0, 29.7, 2.54, 2.0, 2.0, 1.5, 0] if k < 2 else [21.0, 29.7, 3.5, 2.0, 3.0, 3.5, 0] if UIT else [21.0, 29.7, 3.0, 2.0, 2.0, 2.0, 0]):
         err.append(f"section {k + 1}: {got}")
-check("khổ A4, lề 3/2/2/2 cm ở mọi section", err, f"{len(doc.sections)} section")
+check("khổ A4, lề " + ("trên 3, dưới 3,5, trái 3,5, phải 2 cm (bìa theo mẫu)" if UIT else "3/2/2/2 cm (bìa theo mẫu Phụ lục 3)"), err, f"{len(doc.sections)} section")
 
 err = []
 mono = {"Source Code", "Code Char"}
-cover_end = next(i for i, b in enumerate(blocks) if b.find(f".//{qn('w:sectPr')}") is not None)
+cover_end = [i for i, b in enumerate(blocks) if b.find(f".//{qn('w:sectPr')}") is not None][1]
 for i, b in enumerate(blocks):
     for r in b.iter(qn("w:r")):
         rpr = r.find(qn("w:rPr"))
@@ -104,11 +111,11 @@ for name in used - mono:
         s = s.base_style
     while f.font.name is None:
         f = f.base_style
-    if s.font.size.pt != 13 or f.font.name != "Times New Roman":
+    if s.font.size.pt != (14 if name in BIG else 13) or f.font.name != "Times New Roman":
         err.append(f"style {name}: {f.font.name} {s.font.size.pt}")
-check("Times New Roman 13 pt, đen (mã nguồn dùng phông đơn cách; bìa giữ cỡ riêng)", err, f"{len(used)} style đang dùng")
+check("Times New Roman 13 pt" + (", tên chương 14 pt" if UIT else "") + ", đen (mã nguồn dùng phông đơn cách; bìa giữ cỡ riêng)", err, f"{len(used)} style đang dùng")
 
-want = {"Heading 1": (12, 6, 1.3), "Heading 2": (12, 6, 1.3), "Heading 3": (6, 6, 1.3), "Normal": (0, 6, 1.3), "Caption": (6, 6, 1.3)}
+want = {**{f"Heading {i}": (BEFORE[i], 6, LINE) for i in BEFORE}, "Normal": (0, 6, LINE), "Caption": (6, 6, LINE)}
 err = []
 for name, (b, a, line) in want.items():
     f = styles[name].paragraph_format
@@ -117,7 +124,7 @@ for name, (b, a, line) in want.items():
         err.append(f"{name}: {got}")
 if round(styles["Normal"].paragraph_format.first_line_indent.cm, 2) != 1.0:
     err.append("Normal không thụt 1 cm")
-check("khoảng cách trong style đúng bảng cấu hình ĐỒ ÁN", err)
+check("khoảng cách trong style đúng bảng cấu hình " + ("mẫu UIT" if UIT else "ĐỒ ÁN"), err)
 
 err, heads = [], []
 flat = blocks[cover_end + 1:]
@@ -133,21 +140,21 @@ for i, b in enumerate(flat):
     prev = flat[i - 1] if i else None
     brk = effective(b, lambda p: (lambda e: None if e is None else e.get(qn("w:val")) not in ("0", "false"))(p.find(qn("w:pageBreakBefore"))))
     follows = prev is not None and prev.tag == qn("w:p") and style(prev) in heading_level
-    target = 0 if brk or follows else {1: 12, 2: 12, 3: 6}[lvl]
+    target = BEFORE[lvl] if UIT else 0 if brk or follows else BEFORE[lvl]
     if (before, after) != (target, 6):
         err.append(f"{text(b)[:50]!r}: trước {before}, sau {after}, cần {target}/6")
-    if (effective(b, attr("w:jc", "w:val")) or "left") not in ("left", "start"):
-        err.append(f"{text(b)[:50]!r}: không căn trái")
+    if (effective(b, attr("w:jc", "w:val")) or "left") not in (("center",) if name in ("Heading Unnumbered", "Front Title") and UIT else ("left", "start")):
+        err.append(f"{text(b)[:50]!r}: căn lề sai")
     left, hang = (int(effective(b, attr("w:ind", w)) or 0) for w in ("w:left", "w:hanging"))
     if abs(left - hang) > 1:
         err.append(f"{text(b)[:50]!r}: số mục không ở 0 cm")
     if lvl == 1 and not brk:
         print("  chú ý: đề mục cấp 1 không sang trang mới:", text(b)[:60])
-check("đề mục căn trái, 0 cm, khoảng cách và hai ngoại lệ (liền nhau 6 pt, đầu trang 0 pt)", err, f"{len(heads)} đề mục")
+check("đề mục căn đúng lề, 0 cm, khoảng cách" + (" theo mẫu" if UIT else " và hai ngoại lệ (liền nhau 6 pt, đầu trang 0 pt)"), err, f"{len(heads)} đề mục")
 
 err = [f"{t[:60]!r}" for _, t, _ in heads if re.match(r"\s*(\d+[.)]|chương|phụ lục [A-Z]\b)", t, re.I)]
 check("không có số mục gõ tay trong đề mục", err)
-err = [f"đoạn trắng sau {text(flat[i - 1])[:40]!r}" for i, b in enumerate(flat) if b.tag == qn("w:p") and not text(b).strip() and b.find(f".//{qn('w:drawing')}") is None]
+err = [f"đoạn trắng sau {text(flat[i - 1])[:40]!r}" for i, b in enumerate(flat) if b.tag == qn("w:p") and not text(b).strip() and b.find(f".//{qn('w:drawing')}") is None and b.find(f".//{qn('w:sectPr')}") is None]
 check("không dùng đoạn trắng", err)
 
 # ---------------------------------------------------------------- tables
@@ -159,7 +166,7 @@ for i, b in enumerate(blocks):
     name = f"bảng thứ {data} ({text(b)[:30]!r})"
     pr = b.find(qn("w:tblPr"))
     width = sum(int(g.get(qn("w:w"))) for g in b.find(qn("w:tblGrid"))) * TW
-    if width > 16.02:
+    if width > WIDE + 0.02:
         err.append(f"{name}: rộng {width:.2f} cm")
     if pr.find(qn("w:tblInd")).get(qn("w:w")) != "0" or pr.find(qn("w:jc")).get(qn("w:val")) != "left":
         err.append(f"{name}: không căn trái ở 0 cm")
@@ -193,13 +200,13 @@ for i, b in enumerate(blocks):
             pw, ph = im.size
         if abs(w / h / (pw / ph) - 1) > 0.01:
             err.append(f"ảnh {figures} méo: {w:.1f}x{h:.1f} cm, gốc {pw}x{ph}")
-        if w > 16.02:
+        if w > WIDE + 0.02:
             err.append(f"ảnh {figures} rộng {w:.1f} cm")
         if d.find(f".//{qn('wp:docPr')}").get("descr") in (None, ""):
             err.append(f"ảnh {figures} thiếu mô tả thay thế")
         if pw / (w / 2.54) < 150:
             print(f"  chú ý: ảnh {figures} chỉ {pw / (w / 2.54):.0f} ppi ở cỡ in")
-check("hình nhúng, đúng tỷ lệ, không quá 16 cm, có mô tả", err, f"{figures} ảnh")
+check("hình nhúng, đúng tỷ lệ, không quá " + f"{WIDE:g} cm, có mô tả", err, f"{figures} ảnh")
 
 # ---------------------------------------------------------------- captions, lists, references
 marks = Counter(b.get(qn("w:name")) for b in body.iter(qn("w:bookmarkStart")))
@@ -259,10 +266,27 @@ for kind in ("Hình", "Bảng"):
             err.append(f"chú thích không đi cùng đối tượng: {t[:60]}")
         if t.endswith("."):
             err.append(f"dấu chấm cuối chú thích: {t[:60]}")
-    nums = [int(re.match(rf"{kind} (\d+)\.", t)[1]) for t, _, _ in caps]
+    if UIT:                                                    # 4.1, 4.2 ...: from 1 in every chapter, the chapter is the one it stands in
+        split = [re.match(rf"{kind} (\w+)\.(\d+):", t).groups() for t, _, _ in caps]
+        nums, chap, heads1 = [int(k) for _, k in split], {}, 0
+        for i, b in enumerate(blocks):
+            if b.tag == qn("w:p") and style(b) in ("Heading 1", "Appendix Heading 1"):
+                heads1 += 1
+                chap[i] = str(heads1) if style(b) == "Heading 1" else chr(64 + heads1 - 5)
+        want_n, seen_n = [], Counter()
+        for _, _, i in caps:
+            c = chap[max(k for k in chap if k < i)]
+            seen_n[c] += 1
+            want_n.append((c, str(seen_n[c])))
+        if split != want_n:
+            err.append(f"số theo chương sai: {[(a, b) for a, b in zip(split, want_n) if a != b][:5]}")
+        if [s for c, s, p in codes if c.startswith("STYLEREF") and text(p).startswith(kind)] != [c for c, _ in split]:
+            err.append("số chương trong chú thích không phải trường STYLEREF")
+    else:
+        nums = [int(re.match(rf"{kind} (\d+)\.", t)[1]) for t, _, _ in caps]
+        if nums != list(range(1, len(nums) + 1)):
+            err.append(f"số không liên tục: {nums}")
     count[kind] = len(caps)
-    if nums != list(range(1, len(nums) + 1)):
-        err.append(f"số không liên tục: {nums}")
     if [int(s) for c, s, _ in codes if c.startswith(f"SEQ {kind}")] != nums:
         err.append("số trong chú thích không phải trường SEQ")
     listed = [re.sub(r"\t\d+$", "", text(p)).replace("\u00a0", " ") for p in body.iter(qn("w:p")) if style(p) == "table of figures" and text(p).startswith(kind)]
@@ -270,7 +294,7 @@ for kind in ("Hình", "Bảng"):
         err += [f"khác giữa chú thích và danh mục: {x[:70]}" for x in sorted(set(listed) ^ {t for t, _, _ in caps})] or ["thứ tự danh mục khác thứ tự chú thích"]
     for t, names, i in caps:
         hits = [(shown.replace("\u00a0", " "), top(p)) for c, shown, p in codes if (m := re.match(r"REF _(?:Ref|Num)_(\S+)", c)) and m[1] in names]
-        label = t.split(".")[0]
+        label = t.split(SEP)[0]
         if not hits:
             err.append(f"chưa được dẫn trong bài: {t[:70]}")
         elif min(at for _, at in hits) > i:
@@ -303,14 +327,26 @@ check("không còn Error!, TODO, ??, ô điền, lệnh LaTeX, đường dẫn h
 sp = [text(p) for p in body.iter(qn("w:p")) if style(p) != "Source Code" and re.search(r"\S  +\S", "".join("x" if t.tag == qn("m:oMath") else t.text or "" for t in p.iter(qn("w:t"), qn("m:oMath"))))]
 check("không có dấu cách kép", [repr(t[:60]) for t in sp])
 
+# ---------------------------------------------------------------- the two covers
+COVER = ["ĐẠI HỌC QUỐC GIA TP. HỒ CHÍ MINH", "TRƯỜNG ĐẠI HỌC CÔNG NGHỆ THÔNG TIN", "KHOA KỸ THUẬT MÁY TÍNH", "BÁO CÁO KỸ THUẬT ĐỒ ÁN 1", "HỆ THỐNG ĐIỀU KHIỂN PHÂN TẦNG ĐA PHƯƠNG THỨC CHO CÁNH TAY ROBOT 6 BẬC TỰ DO DỰA TRÊN THỊ GIÁC VÀ NGÔN NGỮ",
+         "A Hierarchical Multimodal Control System for a 6-DoF Robotic Arm Based on Vision and Language", "LÊ BẢO LONG", "PHẠM DUY HƯNG", "LỚP CE201.R11", "HỌC KỲ 1, NĂM HỌC 2026–2027", "TP. HỒ CHÍ MINH, 2026"]
+INNER = ["LÊ BẢO LONG – 24520998", "PHẠM DUY HƯNG – 24520619", "GIẢNG VIÊN HƯỚNG DẪN", "ThS. NGUYỄN DUY XUÂN BÁCH"]
+three = [" ".join(p.split()) for p in subprocess.run(["pdftotext", "-l", "3", str(PDF), "-"], capture_output=True, text=True, check=True).stdout.split("\f")]
+err = [f"bìa {i + 1} thiếu {x!r}" for i, want_ in enumerate((COVER, COVER + INNER)) for x in want_ if x not in three[i]]
+err += [f"bìa chính có {x!r} của bìa phụ" for x in INNER if x in three[0]]
+err += [f"section {i + 1}: khung viền {'thiếu' if i < 2 else 'thừa'}" for i, s in enumerate(doc.sections) if (s._sectPr.find(qn("w:pgBorders")) is not None) != (i < 2)]
+if not three[2].startswith("MỤC LỤC" if UIT else "TÓM TẮT"):
+    err.append(f"trang 3 bắt đầu bằng {three[2][:40]!r}")
+check("đúng hai bìa có khung kép, trang 3 là " + ("Mục lục" if UIT else "Tóm tắt"), err)
+
 # ---------------------------------------------------------------- the printed pages
 raw = subprocess.run(["pdftotext", "-layout", str(PDF), "-"], capture_output=True, text=True, check=True).stdout.split("\f")[:-1]
 norm = lambda s: re.sub(r"[\W_]+", "", s).lower()  # noqa: E731
 pages = [[x for x in p.split("\n") if x.strip()] for p in raw]
 n = len(pages)
 feet = [p[-1].strip() if p else "" for p in pages]
-err = [f"trang {i + 1}: chân trang {f!r}" for i, f in enumerate(feet) if i and f != str(i)] + ([f"bìa có số trang {feet[0]!r}"] if feet[0].isdigit() else [])
-check("số trang: bìa không số, sau bìa từ 1, liên tục", err, f"{n} trang PDF")
+err = [f"trang {i + 1}: chân trang {f!r}" for i, f in enumerate(feet) if i > SKIP and f != str(i - SKIP)] + [f"trang {i + 1} trước trang 1 mà có số {f!r}" for i, f in enumerate(feet[:SKIP + 1]) if f.isdigit()]
+check("số trang: " + ("bìa và các danh mục không số, từ Tóm tắt là 1" if UIT else "hai bìa không số, Tóm tắt là 1") + ", liên tục", err, f"{n} trang PDF")
 listing = subprocess.run(["pdfimages", "-list", str(PDF)], capture_output=True, text=True).stdout.split("\n")[2:]
 images = Counter(int(x.split()[0]) for x in listing if x.strip())
 check("không có trang trắng", [f"trang in {i}" for i, p in enumerate(pages) if i and len(p) <= 1 and not images[i + 1]])
@@ -342,7 +378,7 @@ for p in body.iter(qn("w:p")):
     title = re.sub(r"\t\d+$", "", t).split("\t")[-1]
     if where.get(mark) != shown:
         err.append(f"{title[:50]!r}: ghi {shown}, đích ở {where.get(mark)}")
-    elif norm(title)[:30] not in norm("".join(pages[shown])):
+    elif norm(title)[:30] not in norm("".join(pages[shown + SKIP])):
         err.append(f"{title[:50]!r}: không thấy chữ trên trang {shown}")
 err += [f"{c}: ghi {shown}, đích ở {where.get(m[1])}" for c, shown, _ in codes if (m := re.match(r"PAGEREF (\S+)", c)) and str(where.get(m[1])) != shown]
 check("số trang trong mục lục, danh mục và PAGEREF khớp trang in", err, f"{len(where)} đích")
@@ -351,25 +387,25 @@ err, half = [], []
 boxes = subprocess.run(["pdftotext", "-bbox-layout", str(PDF), "-"], capture_output=True, text=True, check=True).stdout.split("<page ")[1:]
 titles = {norm(t) for _, t, _ in heads if t}
 for i, pg in enumerate(boxes):
-    if not i:
+    if i < 2:
         continue
     lines = sorted((float(m[4]), float(m[1]), float(m[3]), " ".join(re.findall(r">([^<]+)</word>", m[5])))
                    for m in re.finditer(r'<line xMin="([\d.]+)" yMin="([\d.]+)" xMax="([\d.]+)" yMax="([\d.]+)">(.*?)</line>', pg, re.S))
     for y, x0, x1, t in lines:
-        if x0 / 72 * 2.54 < 2.9 or x1 / 72 * 2.54 > 19.15:
+        if x0 / 72 * 2.54 < LEFT - 0.1 or x1 / 72 * 2.54 > 19.15:
             err.append(f"trang in {i}: chữ ra ngoài lề ({x0 / 72 * 2.54:.2f}–{x1 / 72 * 2.54:.2f} cm): {t[:50]!r}")
-    inside = [x for x in lines if x[0] < 788]
+    inside = [x for x in lines if x[0] < (745 if UIT else 788)]
     if not inside:
         continue
     y, x0, _, t = inside[-1]
-    at_margin = abs(x0 / 72 * 2.54 - 3) < 0.08 and "....." not in t     # not a table cell, not a line of the contents
+    at_margin = abs(x0 / 72 * 2.54 - LEFT) < 0.08 and "....." not in t     # not a table cell, not a line of the contents
     k = norm(re.sub(r"^((CHƯƠNG|PHỤ LỤC) \w+\.|[\dA-Z]+(\.\d+)+\.)\s*", "", t))
     if k and at_margin and any(k == x or (len(k) > 12 and x.startswith(k)) for x in titles):
         err.append(f"trang in {i}: đề mục nằm cuối trang: {t[:60]!r}")
-    if "....." not in t and re.match(r"Bảng\s\d+\.\s", t):
+    if "....." not in t and re.match(r"Bảng\s[\w.]+[.:]\s", t):
         err.append(f"trang in {i}: tên bảng nằm cuối trang: {t[:60]!r}")
     if y < 520 and not images[i + 1] and i + 1 < n:
-        half.append(f"{i} (chữ dừng ở {y / 72 * 2.54:.0f}/27,7 cm)")
+        half.append(f"{i - SKIP} (chữ dừng ở {y / 72 * 2.54:.0f}/{26.2 if UIT else 27.7} cm)")
 check("không có đề mục hay tên bảng mồ côi, không có chữ ngoài lề", err)
 if half:
     print("  chú ý: trang còn trống nhiều (cuối chương thì được):", ", ".join(half))

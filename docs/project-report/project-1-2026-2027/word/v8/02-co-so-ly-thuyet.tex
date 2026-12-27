@@ -28,11 +28,11 @@ Công thức~(\ref{eq:doi-he}) chỉ đúng khi vị trí của camera đã đư
 \subsubsection{Hiểu câu lệnh bằng luật và bằng mô hình ngôn ngữ--hình ảnh}
 \label{sec:ly-thuyet-vlm}
 
-Bộ đọc câu theo luật đối chiếu các từ trong câu với một từ điển và các luật ghép từ, rồi trả về một hành động có cấu trúc. Cùng một câu luôn cho cùng một kết quả, và mọi quyết định đều truy được tới một luật. Nhược điểm là nó không hiểu những từ nằm ngoài từ điển, và không hiểu được những câu phải nhìn bàn mới biết nói tới vật nào.
+Bộ đọc câu theo luật đối chiếu các từ trong câu với một từ điển và các luật ghép từ, rồi trả về một hành động có cấu trúc. Cùng một câu luôn cho cùng một kết quả, và mọi quyết định đều truy được tới một luật. Nhược điểm là nó không hiểu những từ nằm ngoài từ điển, và không xử lý được những câu cần quan sát bàn để xác định vật được nhắc tới.
 
-Mô hình ngôn ngữ--hình ảnh (Vision-Language Model, VLM) nhận một ảnh và một câu hỏi, rồi trả lời bằng chữ. Nó hiểu được các cách mô tả mà luật viết sẵn không có, nhưng có thể trả lời sai một cách tự tin. Khi các lựa chọn được đánh số, có thể đọc thẳng xác suất mà mô hình gán cho từng số thay vì để nó viết câu trả lời. Xác suất này giúp phát hiện một phần các trường hợp chưa chắc, nhưng không bảo đảm rằng lựa chọn có xác suất cao là đúng.
+Mô hình ngôn ngữ--hình ảnh (Vision-Language Model, VLM) nhận một ảnh và một câu hỏi, rồi trả lời bằng chữ. Mô hình hiểu được các cách mô tả nằm ngoài bộ luật, nhưng có thể trả lời sai với độ tin cậy cao. Khi các lựa chọn được đánh số, có thể đọc thẳng xác suất mà mô hình gán cho từng số thay vì để nó viết câu trả lời. Xác suất này giúp phát hiện một phần các trường hợp chưa chắc, nhưng không bảo đảm rằng lựa chọn có xác suất cao là đúng.
 
-Từ hai đặc điểm trên, tầng hiểu lệnh để luật đọc trước và chỉ dùng VLM để chọn một trong các vật mà camera đã tìm thấy. Mô hình không đưa ra tọa độ hay góc khớp. Ở phiên bản 3.3, khi chỉ có mô hình cho rằng câu nói tới một vật, robot hỏi lại người dùng chứ không tự làm.
+Từ hai đặc điểm trên, tầng hiểu lệnh để luật đọc trước và chỉ dùng VLM để chọn một trong các vật mà camera đã tìm thấy. Mô hình không đưa ra tọa độ hay góc khớp. Ở phiên bản 3.3, khi chỉ có mô hình cho rằng câu nói tới một vật, robot hỏi lại người dùng thay vì tự thực hiện.
 
 \subsubsection{Động học thuận và động học ngược}
 \label{sec:ly-thuyet-dong-hoc}
@@ -88,7 +88,7 @@ Với $g$ là gia tốc trọng trường và trục thứ ba hướng lên trê
 \subsubsection{Mô hình ngôn ngữ--hình ảnh--hành động}
 \label{sec:ly-thuyet-vla}
 
-Mô hình VLA nhận ảnh, câu lệnh và trạng thái của robot, rồi ra thẳng một chuỗi hành động như Hình~\ref{fig:vla-pipeline}. Nó học từ các lượt làm mẫu. SmolVLA là một mô hình nhỏ thuộc loại này, huấn luyện được trên một GPU \cite{aubakirova2025smolvla}.
+Mô hình VLA nhận ảnh, câu lệnh và trạng thái của robot, rồi sinh trực tiếp một chuỗi hành động như Hình~\ref{fig:vla-pipeline}. Mô hình học từ các lượt trình diễn mẫu. SmolVLA là một mô hình nhỏ thuộc loại này, huấn luyện được trên một GPU \cite{aubakirova2025smolvla}.
 
 \begin{figure}[H]
 \centering
@@ -98,22 +98,22 @@ Mô hình VLA nhận ảnh, câu lệnh và trạng thái của robot, rồi ra 
 \nguon{Nhóm thực hiện}
 \end{figure}
 
-Ba loại đầu vào được mã hóa, ghép lại rồi đưa qua một mạng duy nhất để sinh chuỗi hành động. Sau khi robot thực hiện, ảnh và trạng thái mới quay lại đầu vào (khung nét đứt) cho lần tính sau. Việc kiểm tra an toàn nằm ở phía sau mô hình: máy chủ kiểm tra từng đích trước khi robot chạy, vì bản thân mô hình không cho biết riêng vật nằm ở đâu hay đường đi có vướng không. Khi robot làm sai, vì thế khó biết lỗi nằm ở phần nhìn, phần hiểu hay phần chuyển động. Trong đồ án, SmolVLA không thuộc hệ phân tầng mà được tinh chỉnh để làm mốc so sánh giữa một mô hình duy nhất và một hệ thống chia thành nhiều tầng (mục~\ref{muc-16-2}).
+Ba loại đầu vào được mã hóa, ghép lại rồi đưa qua một mạng duy nhất để sinh chuỗi hành động. Sau khi robot thực hiện, ảnh và trạng thái mới quay lại đầu vào (khung nét đứt) cho lần tính sau. Việc kiểm tra an toàn nằm ở phía sau mô hình: máy chủ kiểm tra từng đích trước khi robot chạy, vì bản thân mô hình không cho biết riêng vị trí của vật hay tình trạng va chạm của đường đi. Do đó, khi robot thực hiện sai, khó xác định lỗi thuộc phần nhận thức, phần hiểu lệnh hay phần chuyển động. Trong đồ án, SmolVLA không thuộc hệ phân tầng mà được tinh chỉnh để làm mốc so sánh giữa một mô hình duy nhất và một hệ thống chia thành nhiều tầng (mục~\ref{muc-16-2}).
 
 \subsection{Công trình liên quan}
 \label{sec:lien-quan}
 
-Phần này điểm qua sáu hướng nghiên cứu gần với đồ án. Các công trình dùng robot và tác vụ khác nhau, nên báo cáo chỉ so cách làm, không so số liệu.
+Phần này trình bày sáu hướng nghiên cứu gần với đồ án. Các công trình dùng robot và tác vụ khác nhau, nên báo cáo chỉ so cách làm, không so số liệu.
 
 \textbf{Kiến trúc ba tầng.} Gat mô tả bộ điều khiển của robot di động gồm ba tầng: phản hồi nhanh, chọn hành vi và lập kế hoạch chậm \cite{gat1998threelayer}. Tầng dưới phải tự nhận ra khi mình thất bại, để các tầng trên tìm cách sửa. Đồ án theo nguyên tắc này và thêm một tầng an toàn có quyền từ chối cuối cùng.
 
-\textbf{Mô hình ngôn ngữ lập kế hoạch.} SayCan để mô hình ngôn ngữ chấm kỹ năng nào hợp với câu lệnh, và một hàm khác chấm kỹ năng nào làm được lúc này \cite{ahn2022saycan}. Inner Monologue đưa kết quả từng bước và lời người dùng trở lại mô hình, nên robot có thể thử lại, đổi kế hoạch hoặc hỏi \cite{huang2022innermonologue}. KnowNo quyết định khi nào phải hỏi người, kèm bảo đảm thống kê về tỉ lệ hoàn thành \cite{ren2023knowno}. Đồ án cũng đưa lỗi lên trên và hỏi người dùng, nhưng bằng luật viết sẵn và ngưỡng cố định, không có bảo đảm thống kê.
+\textbf{Mô hình ngôn ngữ lập kế hoạch.} SayCan dùng mô hình ngôn ngữ để đánh giá mức phù hợp của từng kỹ năng với câu lệnh, và một hàm khác để đánh giá khả năng thực hiện kỹ năng đó ở trạng thái hiện tại \cite{ahn2022saycan}. Inner Monologue đưa kết quả từng bước và lời người dùng trở lại mô hình, nên robot có thể thử lại, đổi kế hoạch hoặc hỏi \cite{huang2022innermonologue}. KnowNo quyết định khi nào phải hỏi người, kèm bảo đảm thống kê về tỉ lệ hoàn thành \cite{ren2023knowno}. Đồ án cũng đưa lỗi lên trên và hỏi người dùng, nhưng bằng luật viết sẵn và ngưỡng cố định, không có bảo đảm thống kê.
 
 \textbf{Mô hình VLA một tầng.} RT-2 dùng một mô hình duy nhất đi từ ảnh và câu lệnh tới hành động \cite{brohan2023rt2}. SmolVLA cùng hướng nhưng nhỏ hơn \cite{aubakirova2025smolvla}. Ở đồ án, mô hình trong tầng hiểu lệnh không ra hành động. Nó chỉ chọn số của vật trên ảnh có đánh số, theo cách của Set-of-Mark: đặt ký hiệu lên từng vùng ảnh để mô hình gọi đúng vùng \cite{yang2023som}.
 
-\textbf{VLA phân tầng.} Các hệ này đặt một mô hình ngôn ngữ--hình ảnh ở trên để chia việc thành câu lệnh ngắn, và một VLA ở dưới để thực hiện \cite{shi2025hirobot,hu2026hivla}. Một nghiên cứu năm 2026 thấy hệ hai tầng được ghép tốt vượt VLA một tầng, nhất là ở việc dài. Nghiên cứu này cũng thấy rằng tóm tắt những gì vừa xảy ra rồi đưa lại cho mô hình lập kế hoạch không giúp ích \cite{hu2026hivla}. Ở Hi Robot, hai tầng chỉ biết khả năng của nhau qua dữ liệu huấn luyện \cite{shi2025hirobot}. Đồ án cùng ý tưởng phân tầng, nhưng các tầng dưới là chương trình, và lý do thất bại đi tới luật viết sẵn chứ không tới mô hình. Đồ án chưa so hai cách này với nhau.
+\textbf{VLA phân tầng.} Các hệ này đặt một mô hình ngôn ngữ--hình ảnh ở trên để chia việc thành câu lệnh ngắn, và một VLA ở dưới để thực hiện \cite{shi2025hirobot,hu2026hivla}. Một nghiên cứu năm 2026 thấy hệ hai tầng được ghép tốt vượt VLA một tầng, nhất là ở các tác vụ dài. Nghiên cứu này cũng thấy rằng tóm tắt những gì vừa xảy ra rồi đưa lại cho mô hình lập kế hoạch không giúp ích \cite{hu2026hivla}. Ở Hi Robot, hai tầng chỉ biết khả năng của nhau qua dữ liệu huấn luyện \cite{shi2025hirobot}. Đồ án cùng ý tưởng phân tầng, nhưng các tầng dưới là chương trình, và lý do thất bại đi tới luật viết sẵn chứ không tới mô hình. Đồ án chưa so hai cách này với nhau.
 
-\textbf{Lập kế hoạch tác vụ và chuyển động.} Nhóm phương pháp này (Task and Motion Planning, TAMP) tìm cả thứ tự hành động lẫn chuyển động thực hiện được; ví dụ, robot tự dời khối đang chắn rồi mới gắp cái cốc \cite{garrett2021tamp}. Tầng nhiệm vụ (L2) của đồ án làm cùng loại việc đó, và hỏi người dùng trước khi dời vật không được nhắc tới. Nhưng nó chỉ thử vài cách định sẵn, nên có thể bỏ lỡ lời giải.
+\textbf{Lập kế hoạch tác vụ và chuyển động.} Nhóm phương pháp này (Task and Motion Planning, TAMP) tìm cả thứ tự hành động lẫn chuyển động thực hiện được; ví dụ, robot tự di dời khối đang cản trước khi gắp chiếc cốc \cite{garrett2021tamp}. Tầng nhiệm vụ (L2) của đồ án giải quyết cùng loại bài toán, và hỏi người dùng trước khi dời vật không được nhắc tới. Tuy nhiên, tầng này chỉ thử một số phương án định sẵn, nên có thể bỏ sót lời giải.
 
 \textbf{Lớp an toàn.} VLSA gắn một lớp an toàn vào VLA có sẵn. Lớp này chỉ sửa lệnh khi có nguy cơ va chạm, và được chứng minh là giữ tay kẹp không chạm vật cản nếu vật đó được nhận biết chính xác \cite{hu2026vlsa}. Tầng an toàn (L5) của đồ án cũng là một lớp riêng, nhưng không sửa đường đi: nó kiểm tra cả đường trước khi chạy, rồi cho phép hoặc từ chối kèm lý do. Đồ án không có chứng minh như vậy.
 
@@ -131,14 +131,14 @@ Kiến trúc ba tầng \cite{gat1998threelayer} & Tầng dưới nhận ra thấ
 Mô hình ngôn ngữ lập kế hoạch \cite{ahn2022saycan,huang2022innermonologue,ren2023knowno} & Phản hồi sau mỗi bước; hỏi người dùng khi chưa chắc & Dùng luật và ngưỡng cố định, không có bảo đảm thống kê \\
 VLA một tầng \cite{brohan2023rt2,aubakirova2025smolvla} & Tinh chỉnh SmolVLA làm mốc so sánh & Chỉ gắp vật đã biết trước, trong khi RT-2 xử lý được vật mới \\
 VLA phân tầng \cite{shi2025hirobot,hu2026hivla} & Tách phần hiểu lệnh khỏi phần thực hiện & Các tầng dưới là chương trình, không học từ dữ liệu \\
-Lập kế hoạch tác vụ và chuyển động \cite{garrett2021tamp} & Dời vật cản trước khi gắp hoặc đặt & Chỉ thử vài cách định sẵn \\
+Lập kế hoạch tác vụ và chuyển động \cite{garrett2021tamp} & Dời vật cản trước khi gắp hoặc đặt & Chỉ thử một số phương án định sẵn \\
 Lớp an toàn \cite{hu2026vlsa} & Lớp kiểm tra riêng, độc lập với mô hình & Chỉ cho phép hoặc từ chối, không có chứng minh \\
 \bottomrule
 \end{tabularx}
 \nguon{Nhóm tổng hợp từ các tài liệu được trích dẫn}
 \end{table}
 
-So với các công trình trên, đồ án còn hẹp về tác vụ và chưa rời mô phỏng. RT-2 xử lý được vật mới và câu lệnh không có trong dữ liệu robot \cite{brohan2023rt2}. SayCan được thử với 101 việc trên robot thật trong bếp \cite{ahn2022saycan}. Hi Robot dọn bàn, làm bánh mì kẹp và nghe lời sửa của người dùng khi đang làm \cite{shi2025hirobot}. Đồ án chỉ chạy trong mô phỏng, với ba khối màu và một lon đã biết trước; việc dài nhất là xếp ba khối thành tháp, chia ba khối về ba chỗ, hoặc đổi chỗ hai khối.
+So với các công trình trên, đồ án còn hẹp về tác vụ và chưa rời mô phỏng. RT-2 xử lý được vật mới và câu lệnh không có trong dữ liệu robot \cite{brohan2023rt2}. SayCan được thử với 101 tác vụ trên robot thật trong bếp \cite{ahn2022saycan}. Hi Robot dọn bàn, làm bánh mì kẹp và nghe lời sửa của người dùng khi đang làm \cite{shi2025hirobot}. Đồ án chỉ chạy trong mô phỏng, với ba khối màu và một lon đã biết trước; tác vụ dài nhất là xếp ba khối thành tháp, chia ba khối về ba vị trí, hoặc đổi chỗ hai khối.
 
 \subsection{So sánh và lựa chọn phương án}
 \label{sec:lua-chon}
@@ -155,19 +155,19 @@ Việc lựa chọn không dựa trên một chỉ số duy nhất mà cân nh�
 \toprule
 \textbf{Thành phần} & \textbf{Phương án chọn} & \textbf{Phương án khác} & \textbf{Căn cứ} \\
 \midrule
-Môi trường & Mô phỏng trước & Làm ngay trên robot thật & Giảm rủi ro phần cứng, lặp lại được thí nghiệm (MT01, MT07) \\
+Môi trường & Mô phỏng trước & Triển khai trực tiếp trên robot thật & Giảm rủi ro phần cứng, lặp lại được thí nghiệm (MT01, MT07) \\
 Hiểu lệnh & Bộ đọc theo luật; camera và VLM nhỏ chỉ để chọn vật khi luật không biết vật nào & Để VLM hoặc VLA hiểu cả câu & Dễ kiểm tra hành động có cấu trúc, cô lập lỗi ngôn ngữ, mô hình không sinh tọa độ (MT04) \\
 Nhận thức & Camera RGB-D cố định, nhận vật theo màu và hình dạng & Dán mã ArUco; bộ nhận diện học sâu & Giảm độ phức tạp khi hiệu chuẩn và định vị, không cần dữ liệu huấn luyện (MT03) \\
 Chuyển động & Động học ngược và tìm đường tránh vật cản & Kịch bản cố định; SmolVLA ra thẳng góc khớp & Tách quyết định về tác vụ khỏi giới hạn vật lý của robot (MT02) \\
 Bàn tay & Tay kẹp hai ngón & Bàn tay nhiều ngón & Giữ phạm vi phù hợp trước khi điều khiển từng ngón (MT05) \\
 An toàn & Lớp kiểm tra độc lập với mô hình học sâu & Gửi thẳng đầu ra của mô hình xuống bộ điều khiển & Ngăn hành động không hợp lệ tới bộ điều khiển (MT06) \\
-Đánh giá & Gắp và đặt nhiều lượt & Trình diễn một vài lượt & Đo được tỉ lệ thành công, độ trễ, sai số và các trường hợp hỏng (MT07) \\
+Đánh giá & Gắp và đặt nhiều lượt & Trình diễn một vài lượt & Đo được tỉ lệ thành công, độ trễ, sai số và các trường hợp thất bại (MT07) \\
 \bottomrule
 \end{tabularx}
 \nguon{Nhóm thực hiện}
 \end{table}
 
-Điểm chung của các phương án được chọn là mỗi khối có đầu vào và đầu ra rõ ràng, nên có thể kiểm tra và thay thế riêng. Đổi lại, hệ thống phải được cho biết trước màu, kích thước, khối lượng của vật và vị trí camera, và chủ yếu hiểu những cách nói mà luật bao phủ. Đây là lựa chọn phù hợp với phạm vi của Đồ án 1, không phải khẳng định rằng một công nghệ luôn tốt hơn công nghệ khác. Kịch bản cố định, hệ thống của đồ án và SmolVLA được đo trên cùng các cảnh ở mục~\ref{muc-16-2}. Lợi ích và cái giá của việc thêm VLM vào bộ đọc theo luật được đo ở mục~\ref{muc-16-8}.
+Điểm chung của các phương án được chọn là mỗi khối có đầu vào và đầu ra rõ ràng, nên có thể kiểm tra và thay thế riêng. Đổi lại, hệ thống phải được cho biết trước màu, kích thước, khối lượng của vật và vị trí camera, và chủ yếu hiểu những cách nói mà luật bao phủ. Đây là lựa chọn phù hợp với phạm vi của Đồ án 1, không phải khẳng định rằng một công nghệ luôn tốt hơn công nghệ khác. Kịch bản cố định, hệ thống của đồ án và SmolVLA được đo trên cùng các cảnh ở mục~\ref{muc-16-2}. Lợi ích và chi phí của việc thêm VLM vào bộ đọc theo luật được đo ở mục~\ref{muc-16-8}.
 
 \subsubsection{Rủi ro kỹ thuật và cách giảm thiểu}
 

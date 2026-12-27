@@ -32,7 +32,7 @@ Mô hình ngôn ngữ--hình ảnh & Qwen3-VL-2B-Instruct \\
 \subsection{Mã nhận dạng của các lần đo}
 \label{pl:ma-nhan-dang}
 
-Với các lần đo từ TN14 trở đi, danh sách cảnh, kế hoạch và mã nguồn được ghi lại bằng mã băm SHA-256 trong tệp \code{LOCKED.sha256}. Ai có tệp cảnh đều có thể tính lại mã băm và so với Bảng~\ref{bang:ma-bam} để biết mình dùng đúng bộ cảnh.
+Với các lần đo từ TN14 trở đi, danh sách cảnh, kế hoạch và mã nguồn được ghi lại bằng mã băm SHA-256 trong tệp \code{LOCKED.sha256}. Người đọc có thể tính lại mã băm của tệp cảnh và so với Bảng~\ref{bang:ma-bam} để xác nhận đúng bộ cảnh.
 
 \begin{table}[H]
 \caption{Mười hai ký tự đầu của mã nhận dạng bộ cảnh hoặc mã nguồn}
@@ -89,20 +89,20 @@ Cách này có hai giới hạn. Phần mã điều khiển nằm trong kho riê
 
 Phụ lục này chứa các bảng và hình mà Chương~\ref{sec:thu-nghiem} đã tóm tắt, xếp theo thứ tự kịch bản.
 
-\subsection{Phiên bản đầu: lượt hỏng, thời gian và độ bền}
+\subsection{Phiên bản đầu: lượt thất bại, thời gian và độ bền}
 \label{pl:ban-dau}
 
-Hình~\ref{hinh-nguyen-nhan-hong} phân loại lý do kết thúc của các lượt hỏng ở TN01 đến TN03.
+Hình~\ref{hinh-nguyen-nhan-hong} phân loại lý do kết thúc của các lượt thất bại ở TN01 đến TN03.
 
 \begin{figure}[H]
 \centering
 \includegraphics[width=\textwidth]{Figures/results/nguyen-nhan-hong.pdf}
-\caption{Lý do kết thúc của các lượt hỏng theo điều kiện, phiên bản đầu; chỉ hiện điều kiện có từ 5 lượt hỏng}
+\caption{Lý do kết thúc của các lượt thất bại theo điều kiện, phiên bản đầu; chỉ hiện điều kiện có từ 5 lượt thất bại}
 \label{hinh-nguyen-nhan-hong}
 \nguon{Nhóm thực hiện, TN01 đến TN03}
 \end{figure}
 
-Lon 150 g nổi bật vì gần như mọi lượt hỏng (33/34) có chung một lý do: camera không còn thấy vật. Hình~\ref{hinh-thoi-gian} cho biết thời gian của một nhiệm vụ được dùng vào đâu.
+Lon 150 g nổi bật vì gần như mọi lượt thất bại (33/34) có chung một lý do: camera không còn thấy vật. Hình~\ref{hinh-thoi-gian} cho biết thời gian của một nhiệm vụ được dùng vào đâu.
 
 \begin{figure}[H]
 \centering
@@ -113,7 +113,7 @@ Lon 150 g nổi bật vì gần như mọi lượt hỏng (33/34) có chung mộ
 \ghichu{Trong hình, ``Pipeline'' là phiên bản đầu của hệ phân tầng.}
 \end{figure}
 
-Phần tính toán rất nhỏ so với thời gian tay di chuyển, nên muốn robot nhanh hơn thì phải rút ngắn chuyển động. Hình~\ref{hinh-bo-tung-thanh-phan} vẽ lại số liệu của Bảng~\ref{bang-bo-thanh-phan}.
+Phần tính toán rất nhỏ so với thời gian tay di chuyển, nên để giảm thời gian cả lượt cần rút ngắn chuyển động. Hình~\ref{hinh-bo-tung-thanh-phan} vẽ lại số liệu của Bảng~\ref{bang-bo-thanh-phan}.
 
 \begin{figure}[H]
 \centering
@@ -184,7 +184,7 @@ Khối lượng (g) & Đạt & KTC 95\% (\%) & Nhấc được \\
 \nguon{Nhóm thực hiện, TN03}
 \end{table}
 
-Kết quả thấp ở 30 g và ở từ 200 g trở lên có vẻ có nguyên nhân khác nhau: khối 30 g luôn được nhấc lên rồi mới trượt, còn khối từ 200 g phần lớn không nhấc nổi.
+Kết quả thấp ở 30 g và ở từ 200 g trở lên có vẻ có nguyên nhân khác nhau: khối 30 g luôn được nhấc lên rồi mới trượt, còn khối từ 200 g phần lớn không nhấc lên được.
 
 \subsection{Sai số định vị theo vị trí trên bàn}
 \label{pl:dinh-vi}
@@ -199,7 +199,7 @@ Hình~\ref{hinh-ban-do-sai-so-nhan-dien} đặt sai số định vị khối c�
 \nguon{Nhóm thực hiện, TN04}
 \end{figure}
 
-Trong vùng đã đo, không có chỗ nào trên bàn mà camera định vị kém hẳn: hầu hết sai số dưới 3 mm, và các chấm đậm nằm rải rác.
+Trong vùng đã đo, không có khu vực nào trên bàn mà camera định vị kém rõ rệt: hầu hết sai số dưới 3 mm, và các chấm đậm nằm rải rác.
 
 \subsection{Hiểu câu lệnh theo nhóm câu}
 \label{pl:hieu-lenh}
@@ -237,7 +237,7 @@ Sơ đồ này là của v6, chỉ dùng để đọc kết quả TN06. Phiên b
 Bảng~\ref{bang-vong-hai-hieu-lenh} ghi kết quả của TN07 theo nhóm câu. Cột ``đúng'' tăng nhiều nhất ở câu về vật không có, còn câu chọn theo vị trí của bộ B lại giảm vì lỗi đọc tính từ tiếng Anh.
 
 \begin{table}[H]
-\caption{Tầng hiểu lệnh v6 và v7 trên 40 cảnh mới; ô ghi số câu đúng, trong ngoặc là số câu làm sai}
+\caption{Tầng hiểu lệnh v6 và v7 trên 40 cảnh mới; ô ghi số câu đúng, trong ngoặc là số câu thực hiện sai}
 \label{bang-vong-hai-hieu-lenh}
 \begin{tabularx}{\textwidth}{Xrrr}
 \toprule
@@ -262,7 +262,7 @@ Tổng bộ B & 613 & 481 (72) & 498 (10) \\
 Bảng~\ref{bang-ban-ba-hieu-lenh} ghi kết quả của TN08. Hai bộ A và B đã được dùng khi thiết kế v8, nên chỉ bộ C cho biết v8 xử lý câu mới ra sao.
 
 \begin{table}[H]
-\caption{Tầng hiểu lệnh v7 và v8 trên cảnh mới; ô ghi số câu đúng, trong ngoặc là số câu làm sai}
+\caption{Tầng hiểu lệnh v7 và v8 trên cảnh mới; ô ghi số câu đúng, trong ngoặc là số câu thực hiện sai}
 \label{bang-ban-ba-hieu-lenh}
 \begin{tabularx}{\textwidth}{Xrrrr}
 \toprule
@@ -332,7 +332,7 @@ Chỉ có 3 chuyển động thật sự chạm vật trong cả hai bộ cảnh
 \subsection{Phiên bản 3 và 3.1}
 \label{pl:ban-ba-mot}
 
-Hình~\ref{hinh-ban-ba-mot} vẽ lại số liệu của Bảng~\ref{bang-ban-ba-mot}, giúp thấy nhanh hai tình huống có khác biệt rõ là khối ở xa và khối trơn.
+Hình~\ref{hinh-ban-ba-mot} vẽ lại số liệu của Bảng~\ref{bang-ban-ba-mot}, làm rõ hai tình huống có khác biệt rõ là khối ở xa và khối trơn.
 
 \begin{figure}[H]
 \centering
@@ -368,7 +368,7 @@ Cả 90/90 lượt lặp lại đều nằm trong ngưỡng 4 cm, nhưng vị tr
 \subsection{Lệnh nhiều bước}
 \label{muc-16-18}
 
-Hình~\ref{hinh-xep-thap} là một lượt xếp tháp ba khối từ một câu lệnh. Hình~\ref{hinh-nhieu-buoc} cho biết robot đi được tới đâu trên 40 cảnh của mỗi loại lệnh.
+Hình~\ref{hinh-xep-thap} là một lượt xếp tháp ba khối từ một câu lệnh. Hình~\ref{hinh-nhieu-buoc} cho biết mức độ hoàn thành trên 40 cảnh của mỗi loại lệnh.
 
 \begin{figure}[H]
 \centering
@@ -386,7 +386,7 @@ Hình~\ref{hinh-xep-thap} là một lượt xếp tháp ba khối từ một câ
 \nguon{Nhóm thực hiện, TN11}
 \end{figure}
 
-Khi xếp tháp, tỉ lệ giảm dần theo số khối và còn 31/40 cảnh đủ cả ba khối; khi chia ba khối về ba chỗ, 38/40 cảnh hoàn thành. Trong 9 lượt xếp tháp hỏng, robot báo xong nhầm ở 2 lượt. Thời gian trung vị của hai loại lệnh là 47 và 49 giây.
+Khi xếp tháp, tỉ lệ giảm dần theo số khối và còn 31/40 cảnh đủ cả ba khối; khi chia ba khối về ba vị trí, 38/40 cảnh hoàn thành. Trong 9 lượt xếp tháp thất bại, robot báo hoàn thành nhầm ở 2 lượt. Thời gian trung vị của hai loại lệnh là 47 và 49 giây.
 
 \subsection{Chuyển động của robot}
 \label{muc-16-20}
@@ -403,7 +403,7 @@ Hình~\ref{hinh-duong-di-dau-kep} là đường đi của đầu kẹp trong 40 
 
 Trong 40 lượt này, tay nâng vật lên khoảng 15 cm rồi mới đi ngang.
 
-Trong lượt ở Hình~\ref{hinh-quy-dao-khop}, tốc độ khớp lớn nhất là 59,4 độ/giây. Mô-men lớn nhất ở sáu khớp lần lượt là 0,8; 7,7; 4,0; 0,8; 0,0 và 0,0 N·m: khớp thứ hai và thứ ba gánh phần lớn trọng lượng tay.
+Trong lượt ở Hình~\ref{hinh-quy-dao-khop}, tốc độ khớp lớn nhất là 59,4 độ/giây. Mô-men lớn nhất ở sáu khớp lần lượt là 0,8; 7,7; 4,0; 0,8; 0,0 và 0,0 N·m: khớp thứ hai và thứ ba chịu phần lớn trọng lượng của tay.
 
 \begin{figure}[H]
 \centering
@@ -454,7 +454,7 @@ Số lượt đạt là 77/150 khi đứng chờ, 76/150 khi lọc rộng, 83/15
 \subsection{Nhật ký một lượt có phục hồi}
 \label{pl:nhat-ky}
 
-Bảng~\ref{bang:nhat-ky} trích nhật ký thật của một lượt ở TN18 (cảnh plain\_335014, phiên bản 3.3), với câu lệnh ``gắp khối xanh dương rồi đặt sang bên trái''. Các dòng chỉ ghi phép tính động học ngược được lược bớt.
+Bảng~\ref{bang:nhat-ky} trích nhật ký của một lượt ở TN18 (cảnh plain\_335014, phiên bản 3.3), với câu lệnh ``gắp khối xanh dương rồi đặt sang bên trái''. Các dòng chỉ ghi phép tính động học ngược được lược bớt.
 
 \begin{longtable}{p{0.14\textwidth}p{0.30\textwidth}p{0.56\textwidth}}
 \caption{Nhật ký theo tầng của một lượt gắp hụt rồi gắp lại được}\label{bang:nhat-ky}\\
@@ -468,16 +468,16 @@ Thời điểm (s) & Tầng & Sự kiện \\
 0,43 & Robot & Tay bắt đầu cử động \\
 5,98 & An toàn (L5) & Chương trình gắp đã được chấp nhận và chạy xong \\
 5,98 & Kỹ năng (L3) & Kiểm tra tay kẹp: gắp hụt; quyết định thử lại lần 1 \\
-8,30 & Nhận thức & Nhìn lại, thấy khối ở (0,348; 0,062) m \\
+8,30 & Nhận thức & Quan sát lại, thấy khối ở (0,348; 0,062) m \\
 8,31 & Chuyển động (L4) & Tính lại các cách gắp từ vị trí mới \\
 14,02 & Kỹ năng (L3) & Đã gắp được khối \\
 21,42 & An toàn (L5) & Các chương trình mang và đặt đã chạy xong \\
-21,56 & Kỹ năng (L3) & Nhìn lại, xác nhận khối đã ở đúng chỗ \\
+21,56 & Kỹ năng (L3) & Quan sát lại, xác nhận khối đã ở đúng vị trí \\
 \bottomrule
 \end{longtable}
 \nguon{Nhóm thực hiện, TN18}
 
-Khối nằm cách đích 2,3 mm. Lần gắp hụt đã đẩy khối đi khoảng 1,7 cm, nên nếu robot gắp lại ở vị trí cũ thì có thể lại hụt. Nhật ký này cho thấy vì sao tầng kỹ năng phải nhìn lại trước khi thử lại.
+Khối nằm cách đích 2,3 mm. Lần gắp hụt đã đẩy khối đi khoảng 1,7 cm, nên việc gắp lại ở vị trí cũ có thể tiếp tục thất bại. Nhật ký này cho thấy sự cần thiết của bước quan sát lại trước khi thử lại.
 
 \section{Dữ liệu gốc và video}
 \label{pl:du-lieu}
@@ -558,7 +558,7 @@ Hình~\ref{hinh-web-dieu-khien} là trang điều khiển robot. Trang hiện m�
 \nguon{Nhóm thực hiện}
 \end{figure}
 
-Hình~\ref{hinh-web-thu-vla} là trang thử SmolVLA, cho chọn mô hình, gõ câu lệnh, xem ba camera và kết quả từng lần chạy. Các lần chạy trong hình là thử tay, không thuộc số liệu của TN01 hay TN19.
+Hình~\ref{hinh-web-thu-vla} là trang thử SmolVLA, cho chọn mô hình, gõ câu lệnh, xem ba camera và kết quả từng lần chạy. Các lần chạy trong hình là thử thủ công, không thuộc số liệu của TN01 hay TN19.
 
 \begin{figure}[H]
 \centering
